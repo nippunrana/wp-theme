@@ -7,7 +7,6 @@
 This file provides the **environmental ground rules** and **project identity** for the EgniTech One Child theme. For technical implementation procedures (creating templates, patterns, or asset loading), refer to the local `wp-block-theme` skill located in the directory `egnitech-one/.agent/skills/wp-block-theme/`.
 
 ## Project Identity
-- **Site Domain**: `peptidebeacon.com`
 - **Child Theme**: `EgniTech One Child` (Folder: `egnitech-one-child`)
 - **Parent Theme**: `EgniTech One` (Folder: `egnitech-one`)
 - **Architecture**: WordPress Full Site Editing (FSE) / Block Theme.
