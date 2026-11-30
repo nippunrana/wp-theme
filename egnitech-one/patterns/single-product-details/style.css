@@ -1112,3 +1112,10 @@
 	font-size: 0.8rem;
 	opacity: 0.75;
 }
+
+/* Mobile: the date line only */
+@media (max-width: 767px) {
+	.egnitech-delivery-estimate-note {
+		display: none;
+	}
+}
