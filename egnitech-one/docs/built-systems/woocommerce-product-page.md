@@ -1,6 +1,6 @@
 # WooCommerce product page
 
-Code: `templates/single-product.html`, `patterns/single-product.php`, `patterns/single-product-details.php` and its `style.css`, `patterns/product-gallery.php` with its `index.js` and `style.css`, the shortcodes and `render_block` filters in `inc/theme-setup.php`, `inc/woocommerce-cart-drawer.php`, `assets/js/woocommerce-mini-cart-auto-open.js`, `patterns/single-product-details/sticky-buy-now.js` and its `.css`, `inc/woocommerce-trust-badges.php` and `inc/woocommerce-trust-badges-admin.php` with `assets/{css,js}/admin-trust-badges.*`, `inc/woocommerce-reviews.php` with `patterns/single-product-details/reviews.{css,js}`. Quantity pricing is in `bulk-discounts.md`.
+Code: `templates/single-product.html`, `patterns/single-product.php`, `patterns/single-product-details.php` and its `style.css`, `patterns/product-gallery.php` with its `index.js` and `style.css`, the shortcodes and `render_block` filters in `inc/theme-setup.php`, `inc/woocommerce-cart-drawer.php`, `assets/js/woocommerce-mini-cart-auto-open.js`, `patterns/single-product-details/sticky-buy-now.js` and its `.css`, `inc/woocommerce-trust-badges.php` and `inc/woocommerce-trust-badges-admin.php` with `assets/{css,js}/admin-trust-badges.*`, `inc/woocommerce-reviews.php` with `patterns/single-product-details/reviews.{css,js}`, `inc/woocommerce-delivery-estimate.php` with `patterns/single-product-details/delivery-estimate.js`. Quantity pricing is in `bulk-discounts.md`.
 
 ## How the page is put together
 
@@ -71,6 +71,14 @@ Code: `templates/single-product.html`, `patterns/single-product.php`, `patterns/
 - **WooCommerce's star script (`wc-single-product`) does not load in a block theme**, which is why the rating was a bare "Rate…" list until 28 Nov 2026. `reviews.js` draws star buttons over it. The `<select>` stays in the form, visually hidden, and is still what is posted and what "required" checks. **Never** remove it or swap it for theme fields.
 - **WooCommerce styles the review list with two-id selectors** (`.woocommerce #reviews #comments …`). `reviews.css` matches that weight and wins only by loading later.
 - **The average and count are part of the cached page**, like the list. Nothing purges a product page when a review is approved (`page-cache.md`), so both stay stale until the cache is cleared.
+
+## Delivery estimate
+
+- **The dates are written by `delivery-estimate.js` from the shopper's clock, never in PHP.** The page is cached whole, so a date printed by PHP would freeze into the cache and drift a day further wrong each day until the next purge. PHP prints only the box, the "Get this product by" wording and the PIN-code note.
+- **The range is always today + 2 to today + 4 days** (owner's request, 30 Nov 2026), with no allowance for weekends, holidays, stock or the shopper's location. The exact date is left to checkout, which is what the note says.
+- **It sits under the bulk-discount box and outside the form** (`woocommerce_before_add_to_cart_form`, priority 20, after the box's 15). **Never** move it inside the form: the quantity and button row is an explicit two-column grid, and another child breaks it.
+- **The dates are English only** ("2nd to 4th December"): the ordinal endings are built by hand, so a translated site would show a translated "Get this product by" next to English dates.
+- **Products that need no shipping (virtual) show no estimate.**
 
 ## Add to cart and the cart drawer
 
