@@ -63,3 +63,6 @@ if ( is_admin() ) {
 // 13. Product page reviews: summary row and the review form drawer (called from the sections shortcode in theme-setup.php)
 require_once get_theme_file_path( 'inc/woocommerce-reviews.php' );
 
+
+// 14. Product page delivery estimate above the Buy Now row (the dates are filled in by script: the page is cached)
+require_once get_theme_file_path( 'inc/woocommerce-delivery-estimate.php' );

@@ -92,6 +92,19 @@ if ( ! function_exists( 'egnitech_one_enqueue_styles' ) ) {
 				)
 			);
 
+			// Delivery estimate dates (inc/woocommerce-delivery-estimate.php). Its CSS is in style.css.
+			$delivery_js_path = 'patterns/single-product-details/delivery-estimate.js';
+			wp_enqueue_script(
+				'egnitech-one-delivery-estimate',
+				get_theme_file_uri( $delivery_js_path ),
+				array(),
+				egnitech_one_asset_version( get_theme_file_path( $delivery_js_path ) ),
+				array(
+					'strategy'  => 'defer',
+					'in_footer' => true,
+				)
+			);
+
 			// Reviews summary and the review form drawer (inc/woocommerce-reviews.php).
 			if ( comments_open() ) {
 				$reviews_path = 'patterns/single-product-details/reviews';

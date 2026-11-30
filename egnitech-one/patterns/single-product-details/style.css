@@ -1061,3 +1061,52 @@
 		padding: 12px 8px;
 	}
 }
+
+/* ==========================================================================
+   Delivery estimate, between the bulk-discount box and the Buy Now row
+   (inc/woocommerce-delivery-estimate.php; dates filled in by delivery-estimate.js)
+   ========================================================================== */
+
+.egnitech-delivery-estimate {
+	display: flex;
+	align-items: flex-start;
+	gap: 12px;
+	margin: 0 0 var(--wp--preset--spacing--30);
+	padding: 12px 16px;
+	border: 1px solid color-mix(in srgb, var(--wp--preset--color--accent, #00D4AA) 25%, transparent);
+	border-radius: 12px;
+	background: color-mix(in srgb, var(--wp--preset--color--accent, #00D4AA) 6%, transparent);
+	color: var(--wp--preset--color--contrast);
+}
+
+.egnitech-delivery-estimate svg {
+	flex-shrink: 0;
+	margin-top: 1px;
+	color: var(--wp--preset--color--accent, #00D4AA);
+}
+
+.egnitech-delivery-estimate-text {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+.egnitech-delivery-estimate-date,
+.egnitech-delivery-estimate-note {
+	margin: 0;
+	line-height: 1.4;
+}
+
+.egnitech-delivery-estimate-date {
+	font-size: 0.95rem;
+}
+
+/* Keeps its height until the script has written the dates, so the Buy Now row does not move */
+.egnitech-delivery-estimate-date:not(.is-ready) {
+	visibility: hidden;
+}
+
+.egnitech-delivery-estimate-note {
+	font-size: 0.8rem;
+	opacity: 0.75;
+}
