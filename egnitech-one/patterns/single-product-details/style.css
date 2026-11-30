@@ -1069,7 +1069,7 @@
 
 .egnitech-delivery-estimate {
 	display: flex;
-	align-items: flex-start;
+	align-items: center;
 	gap: 12px;
 	margin: 0 0 var(--wp--preset--spacing--30);
 	padding: 12px 16px;
@@ -1079,10 +1079,12 @@
 	color: var(--wp--preset--color--contrast);
 }
 
-.egnitech-delivery-estimate svg {
+/* Tall enough to span both lines of text beside it. Two classes, to outweigh WooCommerce's
+   ".woocommerce img { height: auto }". */
+.egnitech-delivery-estimate .egnitech-delivery-estimate-icon {
 	flex-shrink: 0;
-	margin-top: 1px;
-	color: var(--wp--preset--color--accent, #00D4AA);
+	width: auto;
+	height: 48px;
 }
 
 .egnitech-delivery-estimate-text {
