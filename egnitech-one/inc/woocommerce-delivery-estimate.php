@@ -36,7 +36,10 @@ function egnitech_one_render_delivery_estimate(): void {
 				);
 				?>
 			</p>
-			<p class="egnitech-delivery-estimate-note"><?php esc_html_e( 'Exact delivery date will be shown when you enter your PIN code at checkout.', 'egnitech-one' ); ?></p>
+			<p class="egnitech-delivery-estimate-note">
+				<span class="egnitech-delivery-estimate-note-long"><?php esc_html_e( 'Exact delivery date will be shown when you enter your PIN code at checkout.', 'egnitech-one' ); ?></span>
+				<span class="egnitech-delivery-estimate-note-short"><?php esc_html_e( 'Exact date via PIN code at checkout.', 'egnitech-one' ); ?></span>
+			</p>
 		</div>
 	</div>
 	<?php
