@@ -2,9 +2,9 @@
 declare(strict_types=1);
 
 /**
- * Product page delivery estimate: "Get this product by …" above the quantity and Buy Now row.
+ * Product page delivery estimate: "Get it by …" above the quantity and Buy Now row.
  *
- * The date range is filled in by patterns/single-product-details/delivery-estimate.js from the
+ * The delivery date is filled in by patterns/single-product-details/delivery-estimate.js from the
  * shopper's own clock. The page is cached whole for every visitor, so a date printed here would
  * freeze into the cache (docs/built-systems/woocommerce-product-page.md).
  *
@@ -30,8 +30,8 @@ function egnitech_one_render_delivery_estimate(): void {
 			<p class="egnitech-delivery-estimate-date">
 				<?php
 				printf(
-					/* translators: %s: delivery date range, filled in by script, e.g. "12th to 14th December". */
-					esc_html__( 'Get this product by %s', 'egnitech-one' ),
+					/* translators: %s: estimated delivery date, filled in by script, e.g. "Thursday, 4th December". */
+					esc_html__( 'Get it by %s', 'egnitech-one' ),
 					'<strong class="egnitech-delivery-estimate-range"></strong>'
 				);
 				?>

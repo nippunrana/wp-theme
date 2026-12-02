@@ -74,10 +74,10 @@ Code: `templates/single-product.html`, `patterns/single-product.php`, `patterns/
 
 ## Delivery estimate
 
-- **The dates are written by `delivery-estimate.js` from the shopper's clock, never in PHP.** The page is cached whole, so a date printed by PHP would freeze into the cache and drift a day further wrong each day until the next purge. PHP prints only the box, the "Get this product by" wording and the PIN-code note.
-- **The range is always today + 2 to today + 4 days** (owner's request, 30 Nov 2026), with no allowance for weekends, holidays, stock or the shopper's location. The exact date is left to checkout, which is what the note says.
+- **The date is written by `delivery-estimate.js` from the shopper's clock, never in PHP.** The page is cached whole, so a date printed by PHP would freeze into the cache and drift a day further wrong each day until the next purge. PHP prints only the box, the "Get it by" wording and the PIN-code note.
+- **The estimate is always today + 2 days** (owner's request, 2 Dec 2026; changed from a today + 2 to + 4 range), with no allowance for weekends, holidays, stock or the shopper's location. The exact date is left to checkout, which is what the note says.
 - **It sits under the bulk-discount box and outside the form** (`woocommerce_before_add_to_cart_form`, priority 20, after the box's 15). **Never** move it inside the form: the quantity and button row is an explicit two-column grid, and another child breaks it.
-- **The dates are English only** ("2nd to 4th December"): the ordinal endings are built by hand, so a translated site would show a translated "Get this product by" next to English dates.
+- **The date is English only** ("Thursday, 4th December"): the ordinal endings are built by hand, so a translated site would show a translated "Get it by" next to an English date.
 - **Products that need no shipping (virtual) show no estimate.**
 
 ## Add to cart and the cart drawer
