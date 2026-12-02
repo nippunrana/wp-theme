@@ -1113,9 +1113,17 @@
 	opacity: 0.75;
 }
 
-/* Mobile: the date line only */
+.egnitech-delivery-estimate-note-short {
+	display: none;
+}
+
+/* Mobile: shorter PIN-code note to fit beside the truck icon */
 @media (max-width: 767px) {
-	.egnitech-delivery-estimate-note {
+	.egnitech-delivery-estimate-note-long {
 		display: none;
+	}
+
+	.egnitech-delivery-estimate-note-short {
+		display: inline;
 	}
 }
