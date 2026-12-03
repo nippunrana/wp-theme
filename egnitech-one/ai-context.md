@@ -71,6 +71,7 @@ Each file in `docs/built-systems/` holds only what the code cannot say: bans, de
 | Font overview | Built | `inc/font-manager.php` | Read-only list in Theme Options. Fonts are changed in the Site Editor; this file installs nothing |
 | Scroll-to-top, reading progress, breadcrumbs | Built | `inc/enqueue-assets.php`, `inc/theme-setup.php` | Switches under Theme Options > General. Their output is part of the cached page |
 | Add to Cart + Options migration | Roadmap | [docs/plans/2026-11-15-add-to-cart-options-migration.md](docs/plans/2026-11-15-add-to-cart-options-migration.md) | Waiting for WooCommerce to drop the block's Beta label. Read before touching the product page's add-to-cart form |
+| Product stories | Roadmap | [docs/plans/2026-12-03-product-stories.md](docs/plans/2026-12-03-product-stories.md) | Story bubbles with per-product videos and images, edited on the product screen. Waiting on owner decisions listed in the plan |
 | Child themes | Built | [docs/child-theme/README.md](docs/child-theme/README.md) | None ships here. Several parent behaviours change under a child: see the assets and dark-mode files |
 
 **Plans live in `docs/plans/`**, one file per plan named `YYYY-MM-DD-topic.md` (the day it was written), with a **Last reviewed** date and a status inside. Before starting work in an area, check that folder for a plan that touches it. When you act on a plan, update its **Last reviewed** line and status. Every plan has a `Roadmap` row above.
