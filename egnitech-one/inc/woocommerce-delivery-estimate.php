@@ -25,7 +25,7 @@ function egnitech_one_render_delivery_estimate(): void {
 	}
 	?>
 	<div class="egnitech-delivery-estimate">
-		<img class="egnitech-delivery-estimate-icon" src="<?php echo esc_url( get_theme_file_uri( 'assets/images/delivery-van.webp' ) ); ?>" width="360" height="258" alt="" decoding="async" />
+		<img class="egnitech-delivery-estimate-icon" src="<?php echo esc_url( get_theme_file_uri( 'assets/images/animated-deliveryvan.webp' ) ); ?>" width="48" height="48" alt="" decoding="async" />
 		<div class="egnitech-delivery-estimate-text">
 			<p class="egnitech-delivery-estimate-date">
 				<?php
