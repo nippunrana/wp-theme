@@ -1,4 +1,4 @@
-# Plan: featured customer reviews (three per product, beside the gallery on desktop, under Buy Now on phones)
+# Plan: featured customer reviews (three per product, placed per product and per device)
 
 - **Written:** 10 Dec 2026
 - **Last reviewed:** 10 Dec 2026 (WooCommerce 11.3.1, WordPress 7.1.4)
@@ -8,8 +8,10 @@
 
 Up to **three short customer reviews per product**, each with a name, the review text and an image, entered by the shop owner in a box on the product's edit screen (next to Product Trust Badges). They are typed in by hand, not picked from the product's WooCommerce reviews (owner's request, 10 Dec 2026).
 
-- **Desktop (992px and up):** under the product gallery, in the left column.
-- **Phones and tablets (below 992px):** under the Buy Now / Add to Cart button.
+- **Where they appear is chosen in the same box, once for desktop (992px and up) and once for phones and tablets (below 992px)** (owner's decision, 10 Dec 2026). Each has the same three choices:
+  1. **Below the product gallery.**
+  2. **Below the Buy Now / Add to Cart button.**
+  3. **Before the bulk-discount box ("Buy More, Save More").**
 - A product with none switched on shows nothing.
 
 ## What the research says (checked 10 Dec 2026)
@@ -50,9 +52,11 @@ Each has a recommendation. Record the answer and the date here before building.
 4. **What sits under the name.** *Recommended: a city ("Ludhiana"), optional. A label such as "Verified buyer" is **not** offered: the theme cannot verify it.*
 5. **Text length.** *Recommended: at most 200 characters, enforced by the sanitize callback and counted down in the box. That is two to three lines on a phone.*
 6. **Phone layout.** (a) The three stacked. (b) One row that swipes sideways, with the next one peeking in. *Recommended: (b). It costs one card's height under the button, and CSS scroll-snap needs no JavaScript.*
-7. **Phone position: above or below the trust badges.** Today the trust badges sit directly under the add-to-cart form. *Recommended: directly under the button, as asked, with the trust badges below.*
+7. **"Below the button": above or below the trust badges.** Today the trust badges sit directly under the add-to-cart form. *Recommended: directly under the button, with the trust badges below.*
 8. **Section heading.** *Recommended: "What customers say", editable per site in Theme Options > WooCommerce.*
-9. **Desktop: what happens if the reviews are hidden by the sticky gallery.** Decide after build step 3's measurement (see the first rule under "Product page").
+9. **Placement for a product that never chose one.** *Recommended: desktop below the gallery, phones below the button (the owner's first request). If build step 3 shows the sticky gallery hides them on laptops, make the desktop default "before the bulk-discount box" instead.*
+10. **A site-wide placement too?** (a) Per product only. (b) A site-wide default in Theme Options > WooCommerce that a product can override, as the trust-badge style works. *Recommended: (a) for the first version. (b) saves setting it on every product, and can be added later without changing saved data.*
+11. **Desktop: what happens if "below the gallery" is hidden by the sticky gallery.** Decide after build step 3's measurement (see the first rule under "Product page"). The owner can also just pick another placement on that product.
 
 ## Out of scope for this plan
 
@@ -71,6 +75,7 @@ These follow from rules already in `ai-context.md` and `docs/built-systems/`. Th
 
 - **One meta value per product, an ordered list of up to 3.** Each entry holds a name, the text, an optional city, an optional Media Library image id and an on/off switch. **Never** store an image URL: it breaks when the site moves or the file is replaced.
 - **Every write is cleaned by the meta's `register_post_meta()` sanitize callback**, as the trust badges are. It drops entries with no name or no text, empties an id that is not an image, strips HTML, cuts text to the length cap and the list to 3. **Never** clean it only in the save handler: WP-CLI and imports would skip it.
+- **The two placements are two more meta values per product, one for desktop and one for phones**, as the trust-badge style is its own meta value. Each holds one of three fixed names (gallery, button, before the bulk-discount box). The sanitize callback empties any other value, and empty means the default (decision 9). **Never** store a hook name or a CSS selector.
 - **"Never saved" and "empty list" are different, as for trust badges.** With the box on the page (the nonce), no posted list means every review was removed. Quick Edit posts no nonce and must leave the list alone.
 - **Never store these as WordPress comments or WooCommerce reviews.** That would change the product's average, its review count and the "Reviews" list.
 
@@ -81,17 +86,21 @@ These follow from rules already in `ai-context.md` and `docs/built-systems/`. Th
 
 ### Product page
 
-- **Desktop: the left column is sticky, and the gallery may already fill it.** From 992px `.egnitech-product-gallery-column` is `position: sticky`, and a 3:4 gallery is taller than most laptop screens (`woocommerce-product-page.md`). Anything under the gallery inside that column may never come into view until the right column ends. **Measure before choosing a fix** at 1366×768 and 1440×900, with a 1:1 and a 3:4 product. The candidate fixes, each changing a layout the owner chose:
+- **Desktop "below the gallery": the left column is sticky, and the gallery may already fill it.** From 992px `.egnitech-product-gallery-column` is `position: sticky`, and a 3:4 gallery is taller than most laptop screens (`woocommerce-product-page.md`). Anything under the gallery inside that column may never come into view until the right column ends. **Measure before choosing a fix** at 1366×768 and 1440×900, with a 1:1 and a 3:4 product. The candidate fixes, each changing a layout the owner chose:
   - keep the reviews compact enough to fit;
   - turn off the stickiness on products with reviews;
   - a short script that lets the column scroll until its bottom shows, then stick.
-- **The page is cached whole, so desktop or phone placement is never chosen in PHP.** The two spots are in different columns, so CSS alone cannot move one block between them.
-  - *Chosen approach:* print the list twice, under the gallery and under the button, and hide one copy at the 992px breakpoint with `display: none`. The extra markup is three short entries. A hidden copy's lazy images are not downloaded, and screen readers skip it.
-  - *Rejected:* moving the block with JavaScript after load. The page would jump on phones.
-  - Give the two copies no fixed element ids.
-- **Do not add a new Shortcode block to the product pattern for this.** A site whose Single Product template was saved in the Site Editor keeps its old copy and would never show the reviews (`templates-and-patterns.md`).
-  - **Under the button:** print on `woocommerce_after_add_to_cart_form`, which is outside the `<form>`. **Never** print inside the form: the quantity and button row is an explicit grid that another child breaks, and the Add to Cart + Options block falls back to a page reload when hooked output inside its form contains a field or button (`2026-11-15-add-to-cart-options-migration.md`).
-  - **Under the gallery:** use a `render_block` filter, as the price badge does. It must work in both **Gallery Layout** modes (the custom gallery and WooCommerce's), so test both.
+- **The page is cached whole, so PHP never decides which device is looking.** PHP reads the product's two placements and prints the list at each chosen spot. CSS at the 992px breakpoint decides which copy shows.
+  - **Same placement for both devices:** print the list once, with no hiding.
+  - **Different placements:** print it twice, one copy marked desktop-only and the other phone-only, hidden with `display: none` on the other side of 992px. The extra markup is three short entries. A hidden copy's lazy images are not downloaded, and screen readers skip it.
+  - *Rejected:* one copy moved with JavaScript after load. The page would jump, and the spots are in different columns, so CSS alone cannot move one block between them.
+  - Never more than two copies. Give the copies no fixed element ids.
+- **Do not add a new Shortcode block to the product pattern for this.** A site whose Single Product template was saved in the Site Editor keeps its old copy and would never show the reviews (`templates-and-patterns.md`). Each spot is a hook or filter:
+  - **Below the gallery:** a `render_block` filter, as the price badge does. It must work in both **Gallery Layout** modes (the custom gallery and WooCommerce's), so test both. On phones the gallery sits above the title, so this spot is between the gallery and the title.
+  - **Below the button:** `woocommerce_after_add_to_cart_form`, which is outside the `<form>`.
+  - **Before the bulk-discount box:** `woocommerce_before_add_to_cart_form` at a priority below the box's 15 (the delivery estimate is 20), so the order is reviews, box, estimate. A product with no discount tiers has no box, so the reviews then sit directly above the delivery estimate and the form.
+  - **Never** print inside the form: the quantity and button row is an explicit grid that another child breaks.
+- **Desktop and phone layout follow the spot, not the device alone.** In the right column (below the button, before the box) the list must fit the column's width, from 992px to the widest desktop. On phones every spot uses decision 6's layout.
 - **A product with no switched-on reviews prints nothing and loads no review CSS.** The stylesheet is registered once and enqueued only on products that have reviews (`assets-and-versioning.md`), versioned with `egnitech_one_asset_version()`.
 - **Images are small and lazy-loaded.** Tapping one opens it larger in a `<dialog>` printed once at the end of the page. **Never** reuse the gallery's lightbox or its fixed ids (`woocommerce-product-page.md`). No JavaScript loads on a product whose reviews have no images.
 - **No review or rating structured data for these entries.** **Never** add them to WooCommerce's product JSON-LD or print `Review` / `AggregateRating` markup for them. They are hand-entered by the seller, which is not what that markup is for.
@@ -100,14 +109,16 @@ These follow from rules already in `ai-context.md` and `docs/built-systems/`. Th
 
 ## Build steps
 
-1. **Storage and sanitize callback** (`inc/woocommerce-featured-reviews.php`). Verify with WP-CLI: write 5 entries, one with no text, one with a video id and one with HTML and 300 characters. Read back 3 or fewer clean entries.
-2. **Featured Reviews box** (its own admin PHP file, plus `assets/{css,js}/admin-featured-reviews.*`). Verify by hand: add, reorder, switch off, remove, save and reload; Quick Edit a product and check the list is unchanged.
-3. **Both copies on the product page.** Verify on a product with reviews and one without: the second prints no markup and loads no review CSS. Then measure the desktop sticky column (rule above) and bring the result to the owner for decision 9.
+1. **Storage and sanitize callbacks** (`inc/woocommerce-featured-reviews.php`). Verify with WP-CLI: write 5 entries, one with no text, one with a video id and one with HTML and 300 characters. Read back 3 or fewer clean entries. Write an unknown placement and read back empty.
+2. **Featured Reviews box** (its own admin PHP file, plus `assets/{css,js}/admin-featured-reviews.*`), with the two placement choices at its top. Verify by hand: add, reorder, switch off, remove, change both placements, save and reload; Quick Edit a product and check the list and placements are unchanged.
+3. **The three spots on the product page.** Verify on a product with reviews and one without: the second prints no markup and loads no review CSS. Try all three placements on each device, the same placement on both (one copy in the markup) and different ones (two copies, one showing), on a product with discount tiers and one without. Then measure the desktop sticky column (rule above) and bring the result to the owner for decisions 9 and 11.
 4. **Phone row and image dialog.** Verify at 375px and 600px: one copy shows, the row swipes, the hidden copy's images are not fetched (DevTools Network tab), and the image dialog opens, closes on Escape and returns focus.
 5. **Docs.** When built, move this plan's rules into `docs/built-systems/woocommerce-product-page.md` and change its row in `ai-context.md` to `Built`.
 
 ## Things to check when this is started
 
 - **Product stories** (`2026-12-03-product-stories.md`) also adds to the product page and is waiting on owner decisions. If both are built, check the details column is not overcrowded on phones.
-- **The Add to Cart + Options migration** changes the form the phone copy prints after. Re-check that `woocommerce_after_add_to_cart_form` still fires outside the new block's form.
+- **The Add to Cart + Options migration** changes the form two of the spots hang on.
+  - Re-check that `woocommerce_after_add_to_cart_form` still fires outside the new block's form.
+  - **"Before the bulk-discount box" will need a new hook.** The new block fires `woocommerce_before_add_to_cart_form` *inside* its form, and the image buttons in the reviews would switch it to its page-reload fallback, the same trap as the bulk-discount box itself (item 1 in `2026-11-15-add-to-cart-options-migration.md`).
 - **The reviews summary row and the "Write a review" drawer** (`inc/woocommerce-reviews.php`) are unchanged by this feature. The real rating under the title must keep counting only WooCommerce reviews.
