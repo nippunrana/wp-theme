@@ -8,10 +8,15 @@
 
 Up to **three short customer reviews per product**, each with a name, the review text and an image, entered by the shop owner in a box on the product's edit screen (next to Product Trust Badges). They are typed in by hand, not picked from the product's WooCommerce reviews (owner's request, 10 Dec 2026).
 
-- **Where they appear is chosen in the same box, once for desktop (992px and up) and once for phones and tablets (below 992px)** (owner's decision, 10 Dec 2026). Each has the same three choices:
+- **Where they appear is chosen once for desktop (992px and up) and once for phones and tablets (below 992px)** (owner's decision, 10 Dec 2026). Each has the same three choices:
   1. **Below the product gallery.**
   2. **Below the Buy Now / Add to Cart button.**
   3. **Before the bulk-discount box ("Buy More, Save More").**
+- **The placement is a site setting that a product can override** (owner's decision, 10 Dec 2026):
+  - The site setting is in **Theme Options > WooCommerce**, in its own **Featured Reviews** card next to Product Page Button and the trust-badge style.
+  - Each product's box has the same two dropdowns. Their first option is "Site default (Below the gallery)", naming what the site setting currently is.
+  - This is how the trust-badge style already works.
+  - **Why:** big themes and review apps keep the layout site-wide and the content per product. A placement can only be tested site-wide, because one product page rarely gets enough orders to compare two placements. Shoppers also learn where to look when it is the same on every product. A per-product placement is the exception.
 - A product with none switched on shows nothing.
 
 ## What the research says (checked 10 Dec 2026)
@@ -54,9 +59,8 @@ Each has a recommendation. Record the answer and the date here before building.
 6. **Phone layout.** (a) The three stacked. (b) One row that swipes sideways, with the next one peeking in. *Recommended: (b). It costs one card's height under the button, and CSS scroll-snap needs no JavaScript.*
 7. **"Below the button": above or below the trust badges.** Today the trust badges sit directly under the add-to-cart form. *Recommended: directly under the button, with the trust badges below.*
 8. **Section heading.** *Recommended: "What customers say", editable per site in Theme Options > WooCommerce.*
-9. **Placement for a product that never chose one.** *Recommended: desktop below the gallery, phones below the button (the owner's first request). If build step 3 shows the sticky gallery hides them on laptops, make the desktop default "before the bulk-discount box" instead.*
-10. **A site-wide placement too?** (a) Per product only. (b) A site-wide default in Theme Options > WooCommerce that a product can override, as the trust-badge style works. *Recommended: (a) for the first version. (b) saves setting it on every product, and can be added later without changing saved data.*
-11. **Desktop: what happens if "below the gallery" is hidden by the sticky gallery.** Decide after build step 3's measurement (see the first rule under "Product page"). The owner can also just pick another placement on that product.
+9. **The site setting's starting value**, used until the owner saves Theme Options. *Recommended: desktop below the gallery, phones below the button (the owner's first request). If build step 4 shows the sticky gallery hides them on laptops, start desktop at "before the bulk-discount box" instead.*
+10. **Desktop: what happens if "below the gallery" is hidden by the sticky gallery.** Decide after build step 4's measurement (see the first rule under "Product page"). The owner can also pick another placement, for the site or for that product.
 
 ## Out of scope for this plan
 
@@ -75,12 +79,26 @@ These follow from rules already in `ai-context.md` and `docs/built-systems/`. Th
 
 - **One meta value per product, an ordered list of up to 3.** Each entry holds a name, the text, an optional city, an optional Media Library image id and an on/off switch. **Never** store an image URL: it breaks when the site moves or the file is replaced.
 - **Every write is cleaned by the meta's `register_post_meta()` sanitize callback**, as the trust badges are. It drops entries with no name or no text, empties an id that is not an image, strips HTML, cuts text to the length cap and the list to 3. **Never** clean it only in the save handler: WP-CLI and imports would skip it.
-- **The two placements are two more meta values per product, one for desktop and one for phones**, as the trust-badge style is its own meta value. Each holds one of three fixed names (gallery, button, before the bulk-discount box). The sanitize callback empties any other value, and empty means the default (decision 9). **Never** store a hook name or a CSS selector.
+- **The two placements are two more meta values per product, one for desktop and one for phones**, as the trust-badge style is its own meta value. Each holds one of three fixed names (gallery, button, before the bulk-discount box). The sanitize callback empties any other value. **Never** store a hook name or a CSS selector.
+- **Empty means "use the site setting". "Site default" is saved as empty, never as a copy of the site's value.** A copy would stop following the site setting, so changing it later would silently skip that product.
+  - **Never** add an "apply to all products" button. It writes that copy into every product, with the same effect.
+  - Read a product's placement through one function that falls back to the site setting, so the box and the page cannot disagree.
 - **"Never saved" and "empty list" are different, as for trust badges.** With the box on the page (the nonce), no posted list means every review was removed. Quick Edit posts no nonce and must leave the list alone.
 - **Never store these as WordPress comments or WooCommerce reviews.** That would change the product's average, its review count and the "Reviews" list.
 
+### Theme Options (the site setting)
+
+Read `docs/built-systems/theme-options.md` first: one form rewrites every setting on each save.
+
+- **Two settings, desktop and phone placement, each limited to the three fixed names**, plus the heading (decision 8). Each sanitizer returns the starting value (decision 9) for anything else, as the trust-badge style's does.
+- **Register them only while WooCommerce is active, the same condition the WooCommerce tab is printed under.** A setting registered without its field on the form is blanked by every save.
+- **Give each default the same value in all three places**: `register_setting`, the page's own `get_option()`, and the front-end reader. Add the settings to `egnitech_one_prime_options()`.
+- **Saving a changed value clears the whole page cache**, as the trust-badge style does (`update_option_` and `add_option_` hooks). Every cached product page holds the old placement.
+
 ### Product edit box
 
+- **The two placement dropdowns sit at the top of the box.** Their first option is "Site default (…)", naming the current site value, and it is selected when the product's value is empty.
+- **The "Change site default" link to Theme Options > WooCommerce is printed only for users with `manage_options`.** Shop Managers can edit products but cannot open Theme Options, so for them the link would lead to an error.
 - **Plain JavaScript and native HTML, no React and no jQuery dependency.** The image picker is `wp.media()` after `wp_enqueue_media()`, as `assets/js/admin-options.js` does for the logo.
 - **It sits inside the product form:** every button is `type="button"`, there is no nested `<form>`, and the row `<template>` holds no `id`s. Move up / Move down buttons are required.
 
@@ -90,7 +108,7 @@ These follow from rules already in `ai-context.md` and `docs/built-systems/`. Th
   - keep the reviews compact enough to fit;
   - turn off the stickiness on products with reviews;
   - a short script that lets the column scroll until its bottom shows, then stick.
-- **The page is cached whole, so PHP never decides which device is looking.** PHP reads the product's two placements and prints the list at each chosen spot. CSS at the 992px breakpoint decides which copy shows.
+- **The page is cached whole, so PHP never decides which device is looking.** PHP reads the product's two placements (the site's where the product has none) and prints the list at each chosen spot. CSS at the 992px breakpoint decides which copy shows.
   - **Same placement for both devices:** print the list once, with no hiding.
   - **Different placements:** print it twice, one copy marked desktop-only and the other phone-only, hidden with `display: none` on the other side of 992px. The extra markup is three short entries. A hidden copy's lazy images are not downloaded, and screen readers skip it.
   - *Rejected:* one copy moved with JavaScript after load. The page would jump, and the spots are in different columns, so CSS alone cannot move one block between them.
@@ -104,16 +122,17 @@ These follow from rules already in `ai-context.md` and `docs/built-systems/`. Th
 - **A product with no switched-on reviews prints nothing and loads no review CSS.** The stylesheet is registered once and enqueued only on products that have reviews (`assets-and-versioning.md`), versioned with `egnitech_one_asset_version()`.
 - **Images are small and lazy-loaded.** Tapping one opens it larger in a `<dialog>` printed once at the end of the page. **Never** reuse the gallery's lightbox or its fixed ids (`woocommerce-product-page.md`). No JavaScript loads on a product whose reviews have no images.
 - **No review or rating structured data for these entries.** **Never** add them to WooCommerce's product JSON-LD or print `Review` / `AggregateRating` markup for them. They are hand-entered by the seller, which is not what that markup is for.
-- **The reviews are part of the cached page.** Saving the product purges its own page (`page-cache.md`), so that is enough. Changing the site-wide heading in Theme Options must clear the whole page cache, as the trust-badge style does.
+- **The reviews are part of the cached page.** Saving the product purges its own page (`page-cache.md`), so that is enough for a product's own changes. The site settings clear the whole cache (see "Theme Options").
 - **Standing theme rules apply:** CSS scoped to the feature's own classes, `light-dark()` for colours, `:focus-visible` rings, inline SVG icons with `width` and `height`, PHP 8.4 and WordPress 7.0 features only, `declare(strict_types=1);`, no new file over 600 lines.
 
 ## Build steps
 
 1. **Storage and sanitize callbacks** (`inc/woocommerce-featured-reviews.php`). Verify with WP-CLI: write 5 entries, one with no text, one with a video id and one with HTML and 300 characters. Read back 3 or fewer clean entries. Write an unknown placement and read back empty.
-2. **Featured Reviews box** (its own admin PHP file, plus `assets/{css,js}/admin-featured-reviews.*`), with the two placement choices at its top. Verify by hand: add, reorder, switch off, remove, change both placements, save and reload; Quick Edit a product and check the list and placements are unchanged.
-3. **The three spots on the product page.** Verify on a product with reviews and one without: the second prints no markup and loads no review CSS. Try all three placements on each device, the same placement on both (one copy in the markup) and different ones (two copies, one showing), on a product with discount tiers and one without. Then measure the desktop sticky column (rule above) and bring the result to the owner for decisions 9 and 11.
-4. **Phone row and image dialog.** Verify at 375px and 600px: one copy shows, the row swipes, the hidden copy's images are not fetched (DevTools Network tab), and the image dialog opens, closes on Escape and returns focus.
-5. **Docs.** When built, move this plan's rules into `docs/built-systems/woocommerce-product-page.md` and change its row in `ai-context.md` to `Built`.
+2. **Theme Options card** (`inc/admin-options.php`). Verify: change both placements, save, reload, and check the values stuck and the page cache was cleared. Then save the General tab only and check the placements are unchanged.
+3. **Featured Reviews box** (its own admin PHP file, plus `assets/{css,js}/admin-featured-reviews.*`), with the two placement dropdowns at its top. Verify by hand: add, reorder, switch off, remove, change both placements, save and reload; set a product back to "Site default" and check its meta is empty; Quick Edit a product and check the list and placements are unchanged; log in as a Shop Manager and check there is no Theme Options link.
+4. **The three spots on the product page.** Verify on a product with reviews and one without: the second prints no markup and loads no review CSS. Try all three placements on each device, the same placement on both (one copy in the markup) and different ones (two copies, one showing), on a product with discount tiers and one without. Change the site setting and check a "Site default" product follows it while an overridden one does not. Then measure the desktop sticky column (rule above) and bring the result to the owner for decisions 9 and 10.
+5. **Phone row and image dialog.** Verify at 375px and 600px: one copy shows, the row swipes, the hidden copy's images are not fetched (DevTools Network tab), and the image dialog opens, closes on Escape and returns focus.
+6. **Docs.** When built, move this plan's rules into `docs/built-systems/woocommerce-product-page.md` and change its row in `ai-context.md` to `Built`.
 
 ## Things to check when this is started
 
