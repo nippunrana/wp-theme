@@ -66,3 +66,9 @@ require_once get_theme_file_path( 'inc/woocommerce-reviews.php' );
 
 // 14. Product page delivery estimate above the Buy Now row (the dates are filled in by script: the page is cached)
 require_once get_theme_file_path( 'inc/woocommerce-delivery-estimate.php' );
+
+// 15. Featured reviews: the product page slider and its data; the meta box and Theme Options card in wp-admin
+require_once get_theme_file_path( 'inc/woocommerce-featured-reviews.php' );
+if ( is_admin() ) {
+	require_once get_theme_file_path( 'inc/woocommerce-featured-reviews-admin.php' );
+}

@@ -1,0 +1,266 @@
+/* Featured Reviews rows (inc/woocommerce-featured-reviews-admin.php): the product's Featured Reviews
+   box, and the site-wide reviews in Theme Options > WooCommerce. */
+
+.egnitech-featured-reviews-editor [hidden] {
+	display: none;
+}
+
+.egnitech-featured-reviews-box > .description {
+	margin: 4px 0 12px;
+}
+
+/* Where this product's reviews show, the site-wide switch and the Theme Options link. */
+.egnitech-featured-reviews-box__settings {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	gap: 12px 16px;
+	margin-bottom: 16px;
+	padding-bottom: 16px;
+	border-bottom: 1px solid #f0f0f1;
+}
+
+.egnitech-featured-reviews-box__setting {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.egnitech-featured-reviews-box__label {
+	font-weight: 600;
+}
+
+.egnitech-featured-reviews-box__site {
+	display: flex;
+	flex-basis: 100%;
+	align-items: center;
+	gap: 6px;
+}
+
+.egnitech-featured-reviews-box__site input[type="checkbox"] {
+	margin: 0;
+}
+
+.egnitech-featured-reviews-box__link {
+	flex-basis: 100%;
+}
+
+/* Review rows. */
+.egnitech-featured-reviews-editor__list {
+	display: grid;
+	gap: 8px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.egnitech-featured-review-item {
+	display: grid;
+	gap: 8px;
+	margin: 0;
+	padding: 10px;
+	border: 1px solid #dcdcde;
+	border-radius: 8px;
+	background: #fff;
+	transition: border-color 0.15s;
+}
+
+.egnitech-featured-review-item:hover,
+.egnitech-featured-review-item:focus-within {
+	border-color: #8c8f94;
+}
+
+/* A switched-off review is dimmed but stays editable. */
+.egnitech-featured-review-item:has(.egnitech-featured-review-switch input:not(:checked)) :is(.egnitech-featured-review-item__photo, .egnitech-featured-review-item__name, .egnitech-featured-review-item__subtitle, .egnitech-featured-review-item__stars, .egnitech-featured-review-item__text) {
+	opacity: 0.5;
+}
+
+.egnitech-featured-review-item__head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+
+.egnitech-featured-review-item__name,
+.egnitech-featured-review-item__subtitle {
+	flex: 1 1 160px;
+	min-width: 0;
+}
+
+.egnitech-featured-review-item__tools {
+	display: flex;
+	gap: 2px;
+	margin-left: auto;
+}
+
+/* The reviewer's photo, or their initials until one is chosen. */
+.egnitech-featured-review-item__photo {
+	display: grid;
+	flex-shrink: 0;
+	place-items: center;
+	width: 40px;
+	height: 40px;
+	padding: 0;
+	overflow: hidden;
+	border: 1px dashed #8c8f94;
+	border-radius: 50%;
+	background: #f0f0f1;
+	color: #1d2327;
+	font-size: 14px;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.egnitech-featured-review-item__photo:hover {
+	border-color: var(--wp-admin-theme-color, #2271b1);
+}
+
+.egnitech-featured-review-item__photo img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.egnitech-featured-review-item__text {
+	width: 100%;
+	resize: vertical;
+}
+
+.egnitech-featured-review-item__foot {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+.egnitech-featured-review-item__chars {
+	margin-left: auto;
+	color: #646970;
+	font-size: 12px;
+	font-variant-numeric: tabular-nums;
+}
+
+.egnitech-featured-review-item__chars.is-over {
+	color: #d63638;
+	font-weight: 600;
+}
+
+.wp-core-ui .egnitech-featured-review-item__remove-photo {
+	color: #d63638;
+	font-size: 12px;
+}
+
+.egnitech-featured-review-item__tool {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 32px;
+	padding: 0;
+	border: 0;
+	border-radius: 4px;
+	background: none;
+	color: #50575e;
+	cursor: pointer;
+}
+
+.egnitech-featured-review-item__tool:hover:not(:disabled) {
+	background: #f0f0f1;
+	color: #1d2327;
+}
+
+.egnitech-featured-review-item__tool.is-remove:hover:not(:disabled) {
+	color: #d63638;
+}
+
+.egnitech-featured-review-item__tool:disabled {
+	cursor: default;
+	opacity: 0.3;
+}
+
+.egnitech-featured-review-item__photo:focus-visible,
+.egnitech-featured-review-item__tool:focus-visible {
+	outline: 2px solid var(--wp-admin-theme-color, #2271b1);
+	outline-offset: 1px;
+}
+
+/* Show switch: the checkbox drawn as a switch, as in the trust badge box. */
+.egnitech-featured-review-switch {
+	display: inline-flex;
+	align-items: center;
+	cursor: pointer;
+}
+
+.egnitech-featured-review-switch input[type="checkbox"] {
+	appearance: none;
+	position: relative;
+	width: 36px;
+	min-width: 36px;
+	height: 20px;
+	margin: 0;
+	border: 0;
+	border-radius: 10px;
+	background: #8c8f94;
+	transition: background-color 0.15s;
+}
+
+.egnitech-featured-review-switch input[type="checkbox"]::before,
+.egnitech-featured-review-switch input[type="checkbox"]:checked::before {
+	content: "";
+	display: block;
+	position: absolute;
+	top: 2px;
+	left: 2px;
+	float: none;
+	width: 16px;
+	height: 16px;
+	margin: 0;
+	border-radius: 50%;
+	background: #fff;
+	transition: transform 0.15s;
+}
+
+.egnitech-featured-review-switch input[type="checkbox"]:checked {
+	background: var(--wp-admin-theme-color, #2271b1);
+}
+
+.egnitech-featured-review-switch input[type="checkbox"]:checked::before {
+	transform: translateX(16px);
+}
+
+/* Empty state, Add button and counter. */
+.egnitech-featured-reviews-editor__empty {
+	display: none;
+	margin: 0;
+	padding: 16px;
+	border: 1px dashed #c3c4c7;
+	border-radius: 8px;
+	color: #646970;
+	text-align: center;
+}
+
+.egnitech-featured-reviews-editor.is-empty .egnitech-featured-reviews-editor__empty {
+	display: block;
+}
+
+.egnitech-featured-reviews-editor__footer {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	margin-top: 12px;
+}
+
+.wp-core-ui .egnitech-featured-reviews-editor__add {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+}
+
+.wp-core-ui .egnitech-featured-reviews-editor__add .dashicons {
+	line-height: 1;
+}
+
+.egnitech-featured-reviews-editor__count {
+	color: #646970;
+}

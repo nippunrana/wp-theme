@@ -126,6 +126,31 @@ if ( ! function_exists( 'egnitech_one_enqueue_styles' ) ) {
 				);
 			}
 
+			// Featured reviews (inc/woocommerce-featured-reviews.php): the slider's style wherever one
+			// shows, its script only when there is more than one review to slide through.
+			$featured_reviews = egnitech_one_featured_reviews_to_show( (int) get_the_ID() );
+			if ( $featured_reviews ) {
+				$featured_path = 'patterns/single-product-details/featured-reviews';
+				wp_enqueue_style(
+					'egnitech-one-featured-reviews',
+					get_theme_file_uri( $featured_path . '.css' ),
+					array(),
+					egnitech_one_asset_version( get_theme_file_path( $featured_path . '.css' ) )
+				);
+				if ( count( $featured_reviews ) > 1 ) {
+					wp_enqueue_script(
+						'egnitech-one-featured-reviews',
+						get_theme_file_uri( $featured_path . '.js' ),
+						array(),
+						egnitech_one_asset_version( get_theme_file_path( $featured_path . '.js' ) ),
+						array(
+							'strategy'  => 'defer',
+							'in_footer' => true,
+						)
+					);
+				}
+			}
+
 			// Enqueue bulk discount script if product has active discount tiers.
 			$product_id = get_the_ID();
 			$has_tiers  = false;
@@ -401,6 +426,43 @@ if ( ! function_exists( 'egnitech_one_trust_badges_admin_assets' ) ) {
 	}
 }
 add_action( 'admin_enqueue_scripts', 'egnitech_one_trust_badges_admin_assets' );
+
+/**
+ * Enqueue the Featured Reviews rows' assets on the product edit screen and on Theme Options,
+ * where the site-wide reviews are edited (WooCommerce tab, so only while WooCommerce is active).
+ *
+ * @param string $hook The admin page hook.
+ */
+if ( ! function_exists( 'egnitech_one_featured_reviews_admin_assets' ) ) {
+	function egnitech_one_featured_reviews_admin_assets( string $hook ): void {
+		$is_product = in_array( $hook, array( 'post.php', 'post-new.php' ), true ) && 'product' === get_current_screen()?->post_type;
+		if ( ! class_exists( 'WooCommerce' ) || ( ! $is_product && 'appearance_page_egnitech-one-options' !== $hook ) ) {
+			return;
+		}
+
+		// The photo picker. Theme Options already loads it; a second call does nothing.
+		wp_enqueue_media();
+
+		wp_enqueue_style(
+			'egnitech-one-admin-featured-reviews',
+			get_theme_file_uri( 'assets/css/admin-featured-reviews.css' ),
+			array(),
+			egnitech_one_asset_version( get_theme_file_path( 'assets/css/admin-featured-reviews.css' ) )
+		);
+
+		wp_enqueue_script(
+			'egnitech-one-admin-featured-reviews',
+			get_theme_file_uri( 'assets/js/admin-featured-reviews.js' ),
+			array( 'wp-a11y' ),
+			egnitech_one_asset_version( get_theme_file_path( 'assets/js/admin-featured-reviews.js' ) ),
+			array(
+				'strategy'  => 'defer',
+				'in_footer' => true,
+			)
+		);
+	}
+}
+add_action( 'admin_enqueue_scripts', 'egnitech_one_featured_reviews_admin_assets' );
 
 /**
  * Enqueue reading progress bar if enabled.

@@ -290,6 +290,15 @@
             });
         });
 
+        // Open the tab a link asks for (the product's Featured Reviews box links to #tab-woocommerce).
+        var requested = Array.prototype.find.call(tabs, function (tab) {
+            return window.location.hash && tab.getAttribute('href') === window.location.hash;
+        });
+        if (requested) {
+            requested.click();
+            return;
+        }
+
         // Restore last active tab.
         var saved = window.sessionStorage ? sessionStorage.getItem('egnitech_active_tab') : null;
         if (saved) {
