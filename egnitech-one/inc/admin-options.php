@@ -505,6 +505,38 @@ register_setting( 'egnitech_one_options', EGNITECH_ONE_TRUST_BADGE_STYLE_OPTION,
 'default'           => EGNITECH_ONE_TRUST_BADGE_STYLE,
 'sanitize_callback' => 'egnitech_one_sanitize_trust_badge_style',
 ] );
+// Featured reviews: sanitizers and defaults in inc/woocommerce-featured-reviews.php, the card in
+// inc/woocommerce-featured-reviews-admin.php.
+register_setting( 'egnitech_one_options', EGNITECH_ONE_FEATURED_REVIEWS_HEADING_OPTION, [
+'type'              => 'string',
+'default'           => '',
+'sanitize_callback' => 'egnitech_one_sanitize_featured_reviews_heading',
+] );
+register_setting( 'egnitech_one_options', EGNITECH_ONE_FEATURED_REVIEWS_DESKTOP_OPTION, [
+'type'              => 'string',
+'default'           => EGNITECH_ONE_FEATURED_REVIEWS_DESKTOP,
+'sanitize_callback' => 'egnitech_one_sanitize_featured_reviews_desktop',
+] );
+register_setting( 'egnitech_one_options', EGNITECH_ONE_FEATURED_REVIEWS_MOBILE_OPTION, [
+'type'              => 'string',
+'default'           => EGNITECH_ONE_FEATURED_REVIEWS_MOBILE,
+'sanitize_callback' => 'egnitech_one_sanitize_featured_reviews_mobile',
+] );
+register_setting( 'egnitech_one_options', EGNITECH_ONE_FEATURED_REVIEWS_AUTOSLIDE_OPTION, [
+'type'              => 'string',
+'default'           => '',
+'sanitize_callback' => 'egnitech_one_sanitize_featured_reviews_autoslide',
+] );
+register_setting( 'egnitech_one_options', EGNITECH_ONE_FEATURED_REVIEWS_INTERVAL_OPTION, [
+'type'              => 'integer',
+'default'           => EGNITECH_ONE_FEATURED_REVIEWS_INTERVAL,
+'sanitize_callback' => 'egnitech_one_sanitize_featured_reviews_interval',
+] );
+register_setting( 'egnitech_one_options', EGNITECH_ONE_FEATURED_REVIEWS_OPTION, [
+'type'              => 'array',
+'default'           => [],
+'sanitize_callback' => 'egnitech_one_sanitize_featured_reviews',
+] );
 }
 
 /* ----- FastCGI Cache ----- */
@@ -1544,6 +1576,8 @@ esc_html_e( 'Customize the "Built by EgniTech" text. HTML allowed.', 'egnitech-o
 			</div>
 		</div>
 	</div>
+
+	<?php egnitech_one_render_featured_reviews_options_card(); ?>
 </div> <!-- end tab-woocommerce -->
 <?php endif; ?>
 

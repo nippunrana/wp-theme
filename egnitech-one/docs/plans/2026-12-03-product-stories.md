@@ -86,5 +86,6 @@ These follow from rules already in `ai-context.md` and `docs/built-systems/`. Th
 ## Things to check when this is started
 
 - **The Add to Cart + Options migration** (`2026-11-15-add-to-cart-options-migration.md`) replaces the button the viewer presses. If that migration starts first, the viewer's button is built against the new block.
+- **Featured reviews** (built 10 Dec 2026) can sit below the buy button on phones, under the bulk-discount box and the delivery estimate. Check the details column is not overcrowded there.
 - **The upload limit on homegears.in.** Check it before telling the owner how large a video can be.
 - **Safari on iPhone** plays inline video only with `playsinline` and `muted` for autoplay. Test there first.
