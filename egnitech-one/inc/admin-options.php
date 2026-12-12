@@ -555,6 +555,11 @@ register_setting( 'egnitech_one_options', EGNITECH_ONE_PRODUCT_STORIES_MOBILE_OP
 'default'           => EGNITECH_ONE_PRODUCT_STORIES_PLACEMENT,
 'sanitize_callback' => 'egnitech_one_sanitize_site_product_story_placement',
 ] );
+register_setting( 'egnitech_one_options', EGNITECH_ONE_PRODUCT_STORIES_OPTION, [
+'type'              => 'array',
+'default'           => [],
+'sanitize_callback' => 'egnitech_one_sanitize_site_product_stories',
+] );
 }
 
 /* ----- FastCGI Cache ----- */

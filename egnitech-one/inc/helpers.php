@@ -158,6 +158,7 @@ if ( ! function_exists( 'egnitech_one_prime_options' ) ) {
 				'egnitech_one_woocommerce_featured_reviews_mobile',
 				'egnitech_one_woocommerce_featured_reviews_autoslide',
 				'egnitech_one_woocommerce_featured_reviews_interval',
+				'egnitech_one_woocommerce_product_stories',
 				'egnitech_one_woocommerce_product_stories_desktop',
 				'egnitech_one_woocommerce_product_stories_mobile',
 				'egnitech_one_turnstile_enabled',

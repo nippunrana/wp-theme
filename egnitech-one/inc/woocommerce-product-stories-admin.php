@@ -37,7 +37,7 @@ function egnitech_one_add_product_stories_metabox(): void {
 add_action( 'add_meta_boxes', 'egnitech_one_add_product_stories_metabox' );
 
 /**
- * Prints the box: where the circles show, then the product's stories.
+ * Prints the box: where the circles show, the site-wide switch, then the product's own stories.
  */
 function egnitech_one_render_product_stories_metabox( \WP_Post $post ): void {
 	wp_nonce_field( 'egnitech_save_product_stories', 'egnitech_product_stories_nonce' );
@@ -47,6 +47,9 @@ function egnitech_one_render_product_stories_metabox( \WP_Post $post ): void {
 		'desktop' => __( 'On computers', 'egnitech-one' ),
 		'mobile'  => __( 'On phones and tablets', 'egnitech-one' ),
 	);
+	$site_count = count( array_filter( egnitech_one_get_site_product_stories(), static fn( array $story ): bool => $story['active'] ) );
+	// A shared link works only on a page shoppers can open.
+	$link = 'publish' === get_post_status( $post ) ? (string) get_permalink( $post ) : '';
 	?>
 	<div class="egnitech-product-stories-box">
 		<p class="description">
@@ -54,7 +57,7 @@ function egnitech_one_render_product_stories_metabox( \WP_Post $post ): void {
 			echo esc_html(
 				sprintf(
 					/* translators: %s: largest file the site accepts, e.g. "64 MB". */
-					__( 'Short videos or pictures of this product, shown as circles on its page that open full screen. Upright phone videos in MP4 work best. This site accepts files up to %s.', 'egnitech-one' ),
+					__( 'Short videos or pictures of this product, shown as circles on its page that open full screen. Upright phone videos in MP4 work best. This site accepts files up to %s. Once the product is published, a saved story\'s Copy link gives a link that opens it, for WhatsApp or Instagram.', 'egnitech-one' ),
 					size_format( wp_max_upload_size() )
 				)
 			);
@@ -77,12 +80,25 @@ function egnitech_one_render_product_stories_metabox( \WP_Post $post ): void {
 				</label>
 			<?php endforeach; ?>
 
+			<label class="egnitech-product-stories-box__site">
+				<input type="checkbox" name="egnitech_product_stories_site" value="yes" <?php checked( egnitech_one_shows_site_product_stories( $post->ID ) ); ?> />
+				<?php
+				echo esc_html(
+					sprintf(
+						/* translators: %d: number of site-wide stories switched on in Theme Options. */
+						_n( 'Also show the site-wide story (%d is set), after this product\'s own', 'Also show the site-wide stories (%d are set), after this product\'s own', $site_count, 'egnitech-one' ),
+						$site_count
+					)
+				);
+				?>
+			</label>
+
 			<?php if ( current_user_can( 'manage_options' ) ) : ?>
-				<a class="egnitech-product-stories-box__link" href="<?php echo esc_url( admin_url( 'themes.php?page=egnitech-one-options#tab-woocommerce' ) ); ?>"><?php esc_html_e( 'Change the site default', 'egnitech-one' ); ?></a>
+				<a class="egnitech-product-stories-box__link" href="<?php echo esc_url( admin_url( 'themes.php?page=egnitech-one-options#tab-woocommerce' ) ); ?>"><?php esc_html_e( 'Change the site default and site-wide stories', 'egnitech-one' ); ?></a>
 			<?php endif; ?>
 		</div>
 
-		<?php egnitech_one_render_product_stories_editor( 'egnitech_product_stories', egnitech_one_get_product_stories( $post->ID ), $post->ID ); ?>
+		<?php egnitech_one_render_product_stories_editor( 'egnitech_product_stories', egnitech_one_get_product_stories( $post->ID ), $post->ID, EGNITECH_ONE_PRODUCT_STORIES_LIMIT, $link ); ?>
 	</div>
 	<?php
 }
@@ -113,6 +129,9 @@ function egnitech_one_save_product_stories( int $post_id ): void {
 	// '' (Site default) and anything not offered mean the site's placement.
 	update_post_meta( $post_id, EGNITECH_ONE_PRODUCT_STORIES_DESKTOP_META, $_POST['egnitech_product_stories_desktop'] ?? '' );
 	update_post_meta( $post_id, EGNITECH_ONE_PRODUCT_STORIES_MOBILE_META, $_POST['egnitech_product_stories_mobile'] ?? '' );
+
+	// Always 'yes' or 'no', so an unticked box is remembered.
+	update_post_meta( $post_id, EGNITECH_ONE_PRODUCT_STORIES_SITE_META, isset( $_POST['egnitech_product_stories_site'] ) ? 'yes' : 'no' );
 }
 add_action( 'save_post_product', 'egnitech_one_save_product_stories' );
 
@@ -145,13 +164,16 @@ function egnitech_one_product_story_file( int $id ): array {
 }
 
 /**
- * Prints the story rows, the Add button and the row template the script clones.
+ * Prints the story rows, the Add button and the row template the script clones. Serves the
+ * product's box and the site-wide list in Theme Options.
  *
  * @param string $name    The posted field: rows post as {$name}[n][…].
- * @param list<array{id: int, cover: int, label: string, active: bool}> $stories The stories, in order.
- * @param int    $post_id The product new covers are attached to.
+ * @param list<array{id: int, cover: int, label: string, caption: string, active: bool}> $stories The stories, in order.
+ * @param int    $post_id The product new covers are attached to; 0 for the site-wide list.
+ * @param int    $limit   Most stories the list can hold.
+ * @param string $link    The published product's address, for its saved rows' Copy link; '' for none.
  */
-function egnitech_one_render_product_stories_editor( string $name, array $stories, int $post_id ): void {
+function egnitech_one_render_product_stories_editor( string $name, array $stories, int $post_id, int $limit, string $link ): void {
 	$count = count( $stories );
 
 	/* translators: 1: number of stories, 2: most stories allowed. */
@@ -182,20 +204,23 @@ function egnitech_one_render_product_stories_editor( string $name, array $storie
 		'long'         => sprintf( __( 'Over %d seconds: most shoppers stop watching well before the end.', 'egnitech-one' ), EGNITECH_ONE_PRODUCT_STORY_WARN_SECONDS ),
 		'sideways'     => __( 'Sideways: stories fill an upright phone screen, so this one shows with black bars above and below.', 'egnitech-one' ),
 		'mov'          => __( 'A .mov file: some phones and browsers cannot play it. Save it as MP4 and add that instead.', 'egnitech-one' ),
+		'copied'       => __( 'Link copied. It opens this story while the story is switched on.', 'egnitech-one' ),
+		'copyThis'     => __( 'Copy this link:', 'egnitech-one' ),
 	);
 
 	$empty_story = array(
-		'id'     => 0,
-		'cover'  => 0,
-		'label'  => '',
-		'active' => true,
+		'id'      => 0,
+		'cover'   => 0,
+		'label'   => '',
+		'caption' => '',
+		'active'  => true,
 	);
 	?>
-	<div class="egnitech-product-stories-editor<?php echo 0 === $count ? ' is-empty' : ''; ?>" data-limit="<?php echo (int) EGNITECH_ONE_PRODUCT_STORIES_LIMIT; ?>" data-next-index="<?php echo (int) $count; ?>" data-post="<?php echo (int) $post_id; ?>" data-warn-bytes="<?php echo (int) ( EGNITECH_ONE_PRODUCT_STORY_WARN_MB * MB_IN_BYTES ); ?>" data-warn-seconds="<?php echo (int) EGNITECH_ONE_PRODUCT_STORY_WARN_SECONDS; ?>" data-i18n="<?php echo esc_attr( (string) wp_json_encode( $i18n ) ); ?>">
+	<div class="egnitech-product-stories-editor<?php echo 0 === $count ? ' is-empty' : ''; ?>" data-limit="<?php echo (int) $limit; ?>" data-next-index="<?php echo (int) $count; ?>" data-post="<?php echo (int) $post_id; ?>" data-warn-bytes="<?php echo (int) ( EGNITECH_ONE_PRODUCT_STORY_WARN_MB * MB_IN_BYTES ); ?>" data-warn-seconds="<?php echo (int) EGNITECH_ONE_PRODUCT_STORY_WARN_SECONDS; ?>" data-i18n="<?php echo esc_attr( (string) wp_json_encode( $i18n ) ); ?>">
 		<ul class="egnitech-product-stories-editor__list">
 			<?php
 			foreach ( $stories as $index => $story ) {
-				egnitech_one_render_product_story_item( $name, (string) $index, $story );
+				egnitech_one_render_product_story_item( $name, (string) $index, $story, $link );
 			}
 			?>
 		</ul>
@@ -203,15 +228,15 @@ function egnitech_one_render_product_stories_editor( string $name, array $storie
 		<p class="egnitech-product-stories-editor__empty"><?php esc_html_e( 'No stories yet.', 'egnitech-one' ); ?></p>
 
 		<div class="egnitech-product-stories-editor__footer">
-			<button type="button" class="button egnitech-product-stories-editor__add" <?php disabled( $count >= EGNITECH_ONE_PRODUCT_STORIES_LIMIT ); ?>>
+			<button type="button" class="button egnitech-product-stories-editor__add" <?php disabled( $count >= $limit ); ?>>
 				<span class="dashicons dashicons-plus-alt2" aria-hidden="true"></span>
 				<?php esc_html_e( 'Add story', 'egnitech-one' ); ?>
 			</button>
-			<span class="egnitech-product-stories-editor__count"><?php echo esc_html( sprintf( $count_format, $count, EGNITECH_ONE_PRODUCT_STORIES_LIMIT ) ); ?></span>
+			<span class="egnitech-product-stories-editor__count"><?php echo esc_html( sprintf( $count_format, $count, $limit ) ); ?></span>
 		</div>
 
 		<template class="egnitech-product-stories-editor__template">
-			<?php egnitech_one_render_product_story_item( $name, '__INDEX__', $empty_story ); ?>
+			<?php egnitech_one_render_product_story_item( $name, '__INDEX__', $empty_story, '' ); ?>
 		</template>
 	</div>
 	<?php
@@ -223,9 +248,10 @@ function egnitech_one_render_product_stories_editor( string $name, array $storie
  *
  * @param string $name  The posted field the row belongs to.
  * @param string $index Position in the posted list.
- * @param array{id: int, cover: int, label: string, active: bool} $story The story.
+ * @param array{id: int, cover: int, label: string, caption: string, active: bool} $story The story.
+ * @param string $link  The published product's address, for a saved row's Copy link; '' for none.
  */
-function egnitech_one_render_product_story_item( string $name, string $index, array $story ): void {
+function egnitech_one_render_product_story_item( string $name, string $index, array $story, string $link ): void {
 	$field = $name . '[' . $index . ']';
 	$file  = $story['id'] ? egnitech_one_product_story_file( $story['id'] ) : array(
 		'type'    => '',
@@ -271,9 +297,14 @@ function egnitech_one_render_product_story_item( string $name, string $index, ar
 			</span>
 		</div>
 
+		<input type="text" name="<?php echo esc_attr( $field ); ?>[caption]" value="<?php echo esc_attr( $story['caption'] ); ?>" class="egnitech-product-story-item__caption" maxlength="<?php echo (int) EGNITECH_ONE_PRODUCT_STORY_CAPTION_LIMIT; ?>" aria-label="<?php esc_attr_e( 'Caption shown in the story (optional)', 'egnitech-one' ); ?>" placeholder="<?php esc_attr_e( 'Caption shown in the story (optional)', 'egnitech-one' ); ?>" />
+
 		<div class="egnitech-product-story-item__foot">
 			<button type="button" class="button-link" data-action="cover"><?php esc_html_e( 'Choose cover', 'egnitech-one' ); ?></button>
 			<button type="button" class="button-link egnitech-product-story-item__remove-cover" data-action="remove-cover"<?php echo $story['cover'] ? '' : ' hidden'; ?>><?php esc_html_e( 'Remove cover', 'egnitech-one' ); ?></button>
+			<?php if ( '' !== $link && $story['id'] ) : ?>
+				<button type="button" class="button-link" data-action="copy-link" data-link="<?php echo esc_url( $link . '#story-' . egnitech_one_product_story_key( $story ) ); ?>"><?php esc_html_e( 'Copy link', 'egnitech-one' ); ?></button>
+			<?php endif; ?>
 			<span class="egnitech-product-story-item__status"></span>
 		</div>
 
@@ -307,7 +338,7 @@ function egnitech_one_render_product_stories_options_card(): void {
 	<div class="egnitech-card">
 		<div class="egnitech-card-header">
 			<h2 class="egnitech-card-title"><?php esc_html_e( 'Product Stories', 'egnitech-one' ); ?></h2>
-			<p class="egnitech-card-desc"><?php esc_html_e( 'Short videos or pictures shown as circles on product pages. Each product adds its own in its Product Stories box, and can choose its own place for them. Where featured reviews share a place, the stories come after them. Saving a change clears the page cache, so visitors see it straight away.', 'egnitech-one' ); ?></p>
+			<p class="egnitech-card-desc"><?php esc_html_e( 'Short videos or pictures shown as circles on product pages. Each product adds its own in its Product Stories box, and can choose its own place for them; the site-wide stories below follow them. Where featured reviews share a place, the stories come after them. Saving a change clears the page cache, so visitors see it straight away.', 'egnitech-one' ); ?></p>
 		</div>
 		<div class="egnitech-card-body">
 			<?php foreach ( $devices as $device => $details ) : ?>
@@ -325,6 +356,14 @@ function egnitech_one_render_product_stories_options_card(): void {
 					</div>
 				</div>
 			<?php endforeach; ?>
+
+			<div class="egnitech-option-row egnitech-option-row-vertical">
+				<div class="egnitech-option-info">
+					<label><?php esc_html_e( 'Site-wide stories', 'egnitech-one' ); ?></label>
+					<p class="description"><?php esc_html_e( 'Shown after a product\'s own stories, on every product whose "Also show the site-wide stories" box is ticked (it is, until someone unticks it). They appear on every product, so make them about the shop, such as packing, delivery or how to order, not one product.', 'egnitech-one' ); ?></p>
+				</div>
+				<?php egnitech_one_render_product_stories_editor( EGNITECH_ONE_PRODUCT_STORIES_OPTION, egnitech_one_get_site_product_stories(), 0, EGNITECH_ONE_SITE_PRODUCT_STORIES_LIMIT, '' ); ?>
+			</div>
 		</div>
 	</div>
 	<?php

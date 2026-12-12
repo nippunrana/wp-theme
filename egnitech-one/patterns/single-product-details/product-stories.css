@@ -120,6 +120,17 @@
 	color: var(--egnitech-on-accent, #000000);
 }
 
+/* Seen in this browser: a thinner grey ring, a change of shape as well as colour. The gap grows
+   to match, so the cover keeps its size. */
+.egnitech-product-story.is-seen .egnitech-product-story__ring {
+	padding: 1px;
+	background: color-mix(in srgb, var(--wp--preset--color--contrast, #000) 50%, var(--wp--preset--color--base, #fff));
+}
+
+.egnitech-product-story.is-seen :is(.egnitech-product-story__cover, .egnitech-product-story__placeholder) {
+	border-width: 5px;
+}
+
 .egnitech-product-story__label {
 	max-width: 100%;
 	overflow: hidden;
@@ -407,19 +418,30 @@ html.egnitech-story-viewer-open {
 	}
 }
 
-/* Buy Now along the bottom, on a shade of its own. */
+/* The caption and Buy Now along the bottom, on a shade of their own. Hidden only when both are:
+   a product that cannot be bought still shows its stories' captions. */
 .egnitech-story-viewer__foot {
 	position: absolute;
 	right: 0;
 	bottom: 0;
 	left: 0;
 	z-index: 2;
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
 	padding: 28px 16px calc(16px + env(safe-area-inset-bottom, 0px));
 	background: linear-gradient(transparent, rgb(0 0 0 / 0.55));
 }
 
-.egnitech-story-viewer__foot:has(.egnitech-story-viewer__buy[hidden]) {
+.egnitech-story-viewer__foot:has(.egnitech-story-viewer__buy[hidden]):has(.egnitech-story-viewer__caption[hidden]) {
 	display: none;
+}
+
+.egnitech-story-viewer__caption {
+	margin: 0;
+	font-size: 0.9375rem;
+	line-height: 1.4;
+	text-shadow: 0 1px 2px rgb(0 0 0 / 0.6);
 }
 
 .egnitech-story-viewer__buy {

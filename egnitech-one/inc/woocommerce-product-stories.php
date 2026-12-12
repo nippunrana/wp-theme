@@ -2,8 +2,8 @@
 declare(strict_types=1);
 
 /**
- * Product stories: up to five short videos or pictures per product, shown on the product page as
- * a row of circles that open a story viewer. This file holds the data (cleaning, reading, where the
+ * Product stories: up to five short videos or pictures per product, and three site-wide, shown on
+ * the product page as a row of circles that open a story viewer. This file holds the data (cleaning, reading, where the
  * circles go); the product page is in inc/woocommerce-product-stories-display.php, and the
  * product's box, its save handler and the Theme Options card in
  * inc/woocommerce-product-stories-admin.php. The settings are registered in inc/admin-options.php.
@@ -19,18 +19,24 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-/** Most stories a product can hold. Enforced on save, not only in the box. */
-const EGNITECH_ONE_PRODUCT_STORIES_LIMIT = 5;
+/** Most stories a product can hold, and the site-wide list. Enforced on save, not only in the box. */
+const EGNITECH_ONE_PRODUCT_STORIES_LIMIT      = 5;
+const EGNITECH_ONE_SITE_PRODUCT_STORIES_LIMIT = 3;
 
 /** Longest label under a circle, in characters: about what fits under it on one line. */
 const EGNITECH_ONE_PRODUCT_STORY_LABEL_LIMIT = 24;
 
-/** Product meta: the story list, and its placement per screen ('' means the site's). */
+/** Longest caption, in characters: what a shopper reads in a picture's 5 seconds (about 17 a second). */
+const EGNITECH_ONE_PRODUCT_STORY_CAPTION_LIMIT = 80;
+
+/** Product meta: the story list, its placement per screen ('' means the site's) and the site-wide switch ('no' means off). */
 const EGNITECH_ONE_PRODUCT_STORIES_META         = '_egnitech_product_stories';
 const EGNITECH_ONE_PRODUCT_STORIES_DESKTOP_META = '_egnitech_product_stories_desktop';
 const EGNITECH_ONE_PRODUCT_STORIES_MOBILE_META  = '_egnitech_product_stories_mobile';
+const EGNITECH_ONE_PRODUCT_STORIES_SITE_META    = '_egnitech_product_stories_site';
 
 /** Theme Options settings (registered in inc/admin-options.php), and the placement used until they are saved. */
+const EGNITECH_ONE_PRODUCT_STORIES_OPTION         = 'egnitech_one_woocommerce_product_stories';
 const EGNITECH_ONE_PRODUCT_STORIES_DESKTOP_OPTION = 'egnitech_one_woocommerce_product_stories_desktop';
 const EGNITECH_ONE_PRODUCT_STORIES_MOBILE_OPTION  = 'egnitech_one_woocommerce_product_stories_mobile';
 const EGNITECH_ONE_PRODUCT_STORIES_PLACEMENT      = 'above_title';
@@ -51,14 +57,18 @@ function egnitech_one_product_story_placements(): array {
 }
 
 /**
- * Cleans a story list: the product meta's sanitize callback, and run again on every read. Keeps a
- * story only while its id is an image or video in the Media Library (a deleted file drops out),
- * empties a cover that is not an image, cleans the label, and keeps at most the limit.
+ * Cleans a story list, and is run again on every read. Keeps a story only while its id is an image
+ * or video in the Media Library (a deleted file drops out), empties a cover that is not an image,
+ * cleans the label and caption, and keeps at most the limit.
  *
- * @param mixed $stories Raw list: array of array{id, cover, label, active}.
- * @return list<array{id: int, cover: int, label: string, active: bool}>
+ * Not a sanitize callback itself: WordPress passes a meta callback the meta key second. Use the
+ * product and site-wide wrappers below.
+ *
+ * @param mixed $stories Raw list: array of array{id, cover, label, caption, active}.
+ * @param int   $limit   Most stories to keep.
+ * @return list<array{id: int, cover: int, label: string, caption: string, active: bool}>
  */
-function egnitech_one_sanitize_product_stories( mixed $stories ): array {
+function egnitech_one_clean_product_stories( mixed $stories, int $limit ): array {
 	if ( ! is_array( $stories ) ) {
 		return array();
 	}
@@ -76,17 +86,43 @@ function egnitech_one_sanitize_product_stories( mixed $stories ): array {
 		$cover = is_numeric( $story['cover'] ?? null ) ? absint( $story['cover'] ) : 0;
 
 		$clean[] = array(
-			'id'     => $id,
-			'cover'  => $cover > 0 && wp_attachment_is_image( $cover ) ? $cover : 0,
-			'label'  => egnitech_one_featured_review_line( $story['label'] ?? '', EGNITECH_ONE_PRODUCT_STORY_LABEL_LIMIT ),
-			'active' => ! empty( $story['active'] ),
+			'id'      => $id,
+			'cover'   => $cover > 0 && wp_attachment_is_image( $cover ) ? $cover : 0,
+			'label'   => egnitech_one_featured_review_line( $story['label'] ?? '', EGNITECH_ONE_PRODUCT_STORY_LABEL_LIMIT ),
+			'caption' => egnitech_one_featured_review_line( $story['caption'] ?? '', EGNITECH_ONE_PRODUCT_STORY_CAPTION_LIMIT ),
+			'active'  => ! empty( $story['active'] ),
 		);
 
-		if ( count( $clean ) === EGNITECH_ONE_PRODUCT_STORIES_LIMIT ) {
+		if ( count( $clean ) === $limit ) {
 			break;
 		}
 	}
 	return $clean;
+}
+
+/**
+ * Cleans a product's story list: the product meta's sanitize callback.
+ *
+ * @return list<array{id: int, cover: int, label: string, caption: string, active: bool}>
+ */
+function egnitech_one_sanitize_product_stories( mixed $stories ): array {
+	return egnitech_one_clean_product_stories( $stories, EGNITECH_ONE_PRODUCT_STORIES_LIMIT );
+}
+
+/**
+ * Cleans the site-wide story list: the Theme Options setting's sanitize callback.
+ *
+ * @return list<array{id: int, cover: int, label: string, caption: string, active: bool}>
+ */
+function egnitech_one_sanitize_site_product_stories( mixed $stories ): array {
+	return egnitech_one_clean_product_stories( $stories, EGNITECH_ONE_SITE_PRODUCT_STORIES_LIMIT );
+}
+
+/**
+ * Cleans a product's site-wide switch (the meta's sanitize callback): only 'no' is off.
+ */
+function egnitech_one_sanitize_product_stories_site_switch( mixed $value ): string {
+	return 'no' === $value ? 'no' : 'yes';
 }
 
 /**
@@ -130,6 +166,15 @@ function egnitech_one_register_product_stories_meta(): void {
 			)
 		);
 	}
+	register_post_meta(
+		'product',
+		EGNITECH_ONE_PRODUCT_STORIES_SITE_META,
+		array(
+			'type'              => 'string',
+			'single'            => true,
+			'sanitize_callback' => 'egnitech_one_sanitize_product_stories_site_switch',
+		)
+	);
 }
 add_action( 'init', 'egnitech_one_register_product_stories_meta' );
 
@@ -156,21 +201,56 @@ function egnitech_one_product_story_placement( int $product_id, string $device )
 }
 
 /**
- * A product's stories, in order, switched-off ones included.
+ * A product's own stories, in order, switched-off ones included.
  *
- * @return list<array{id: int, cover: int, label: string, active: bool}>
+ * @return list<array{id: int, cover: int, label: string, caption: string, active: bool}>
  */
 function egnitech_one_get_product_stories( int $product_id ): array {
 	return egnitech_one_sanitize_product_stories( get_post_meta( $product_id, EGNITECH_ONE_PRODUCT_STORIES_META, true ) );
 }
 
 /**
- * The stories a product's page shows: its switched-on ones, in order.
+ * The site-wide stories, in order, switched-off ones included. Cleaned here as well as on save:
+ * the setting's sanitizer exists only inside wp-admin.
  *
- * @return list<array{id: int, cover: int, label: string, active: bool}>
+ * @return list<array{id: int, cover: int, label: string, caption: string, active: bool}>
+ */
+function egnitech_one_get_site_product_stories(): array {
+	return egnitech_one_sanitize_site_product_stories( egnitech_one_get_option( EGNITECH_ONE_PRODUCT_STORIES_OPTION, array() ) );
+}
+
+/**
+ * Whether a product shows the site-wide stories after its own. On unless switched off and saved.
+ */
+function egnitech_one_shows_site_product_stories( int $product_id ): bool {
+	return 'no' !== get_post_meta( $product_id, EGNITECH_ONE_PRODUCT_STORIES_SITE_META, true );
+}
+
+/**
+ * The stories a product's page shows: its own switched-on ones, then, unless the product says
+ * otherwise, the switched-on site-wide ones. The only place the two lists meet, so the files
+ * loaded, the circles and the viewer always agree.
+ *
+ * @return list<array{id: int, cover: int, label: string, caption: string, active: bool}>
  */
 function egnitech_one_product_stories_to_show( int $product_id ): array {
-	return array_values( array_filter( egnitech_one_get_product_stories( $product_id ), static fn( array $story ): bool => $story['active'] ) );
+	$stories = egnitech_one_get_product_stories( $product_id );
+	if ( egnitech_one_shows_site_product_stories( $product_id ) ) {
+		$stories = array_merge( $stories, egnitech_one_get_site_product_stories() );
+	}
+	return array_values( array_filter( $stories, static fn( array $story ): bool => $story['active'] ) );
+}
+
+/**
+ * A story's key: what a shared link (#story-{key}) and the shopper's seen list name it by. Never
+ * its position, so reordering keeps old links working. The source comes first, so the ids of
+ * sources added later (YouTube, Instagram) cannot collide with a Media Library id. Letters, digits
+ * and hyphens only. Changing it breaks every link already shared.
+ *
+ * @param array{id: int, cover: int, label: string, caption: string, active: bool} $story The story.
+ */
+function egnitech_one_product_story_key( array $story ): string {
+	return 'media-' . $story['id'];
 }
 
 /**
@@ -202,7 +282,7 @@ function egnitech_one_product_story_spots( int $product_id ): array {
 }
 
 /**
- * Cached product pages carry the placements, so clear them when either changes.
+ * Cached product pages carry the placements and the site-wide stories, so clear them when any changes.
  */
 function egnitech_one_purge_cache_on_product_stories_change(): void {
 	if ( function_exists( 'egnitech_one_purge_all_site_cache' ) ) {
@@ -213,3 +293,5 @@ add_action( 'update_option_egnitech_one_woocommerce_product_stories_desktop', 'e
 add_action( 'add_option_egnitech_one_woocommerce_product_stories_desktop', 'egnitech_one_purge_cache_on_product_stories_change' );
 add_action( 'update_option_egnitech_one_woocommerce_product_stories_mobile', 'egnitech_one_purge_cache_on_product_stories_change' );
 add_action( 'add_option_egnitech_one_woocommerce_product_stories_mobile', 'egnitech_one_purge_cache_on_product_stories_change' );
+add_action( 'update_option_egnitech_one_woocommerce_product_stories', 'egnitech_one_purge_cache_on_product_stories_change' );
+add_action( 'add_option_egnitech_one_woocommerce_product_stories', 'egnitech_one_purge_cache_on_product_stories_change' );
