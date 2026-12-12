@@ -72,3 +72,14 @@ require_once get_theme_file_path( 'inc/woocommerce-featured-reviews.php' );
 if ( is_admin() ) {
 	require_once get_theme_file_path( 'inc/woocommerce-featured-reviews-admin.php' );
 }
+
+// 16. Product stories: the product page circles, viewer and data; the meta box and Theme Options card in wp-admin.
+// After 15: labels are cleaned by its egnitech_one_featured_review_line().
+require_once get_theme_file_path( 'inc/woocommerce-product-stories.php' );
+require_once get_theme_file_path( 'inc/woocommerce-product-stories-display.php' );
+if ( is_admin() ) {
+	require_once get_theme_file_path( 'inc/woocommerce-product-stories-admin.php' );
+}
+
+// 17. Google Analytics 4: Google's tag for the Measurement ID saved in Theme Options > Advanced
+require_once get_theme_file_path( 'inc/google-analytics.php' );

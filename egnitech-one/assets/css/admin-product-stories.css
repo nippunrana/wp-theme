@@ -1,0 +1,189 @@
+/* Product Stories rows (inc/woocommerce-product-stories-admin.php), in the product's Product Stories
+   box. The show switch and the move and remove buttons are the Featured Reviews box's
+   (admin-featured-reviews.css, which this file depends on). */
+
+.egnitech-product-stories-editor [hidden] {
+	display: none;
+}
+
+.egnitech-product-stories-box > .description {
+	margin: 4px 0 12px;
+}
+
+/* Where this product's circles show, and the Theme Options link. */
+.egnitech-product-stories-box__settings {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	gap: 12px 16px;
+	margin-bottom: 16px;
+	padding-bottom: 16px;
+	border-bottom: 1px solid #f0f0f1;
+}
+
+.egnitech-product-stories-box__setting {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.egnitech-product-stories-box__label {
+	font-weight: 600;
+}
+
+.egnitech-product-stories-box__link {
+	flex-basis: 100%;
+}
+
+/* Story rows. */
+.egnitech-product-stories-editor__list {
+	display: grid;
+	gap: 8px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.egnitech-product-story-item {
+	display: grid;
+	gap: 8px;
+	margin: 0;
+	padding: 10px;
+	border: 1px solid #dcdcde;
+	border-radius: 8px;
+	background: #fff;
+	transition: border-color 0.15s;
+}
+
+.egnitech-product-story-item:hover,
+.egnitech-product-story-item:focus-within {
+	border-color: #8c8f94;
+}
+
+/* A switched-off story is dimmed but stays editable. */
+.egnitech-product-story-item:has(.egnitech-featured-review-switch input:not(:checked)) :is(.egnitech-product-story-item__cover, .egnitech-product-story-item__file, .egnitech-product-story-item__label) {
+	opacity: 0.5;
+}
+
+.egnitech-product-story-item__head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+
+/* The cover as the circle shows it, or a video sign until there is one. */
+.egnitech-product-story-item__cover {
+	display: grid;
+	flex-shrink: 0;
+	place-items: center;
+	width: 48px;
+	height: 48px;
+	overflow: hidden;
+	border-radius: 50%;
+	background: #f0f0f1;
+	color: #50575e;
+}
+
+.egnitech-product-story-item__cover img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.egnitech-product-story-item__file {
+	display: flex;
+	flex: 1 1 160px;
+	flex-direction: column;
+	min-width: 0;
+}
+
+.egnitech-product-story-item__name {
+	overflow: hidden;
+	font-weight: 600;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.egnitech-product-story-item__facts {
+	color: #646970;
+	font-size: 12px;
+}
+
+.egnitech-product-story-item__label {
+	flex: 0 1 200px;
+	min-width: 0;
+}
+
+.egnitech-product-story-item__foot {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px 12px;
+	font-size: 12px;
+}
+
+.wp-core-ui .egnitech-product-story-item__foot .button-link {
+	font-size: 12px;
+}
+
+.wp-core-ui .egnitech-product-story-item__remove-cover {
+	color: #d63638;
+}
+
+.egnitech-product-story-item__status {
+	color: #646970;
+}
+
+.egnitech-product-story-item__warnings {
+	margin: 0;
+	padding: 8px 12px;
+	border-left: 4px solid #dba617;
+	background: #fcf9e8;
+	list-style: none;
+}
+
+.egnitech-product-story-item__warnings li {
+	margin: 0;
+}
+
+.egnitech-product-story-item__warnings li + li {
+	margin-top: 4px;
+}
+
+/* Empty state, Add button and counter. */
+.egnitech-product-stories-editor__empty {
+	display: none;
+	margin: 0;
+	padding: 16px;
+	border: 1px dashed #c3c4c7;
+	border-radius: 8px;
+	color: #646970;
+	text-align: center;
+}
+
+.egnitech-product-stories-editor.is-empty .egnitech-product-stories-editor__empty {
+	display: block;
+}
+
+.egnitech-product-stories-editor__footer {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	margin-top: 12px;
+}
+
+.wp-core-ui .egnitech-product-stories-editor__add {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+}
+
+.wp-core-ui .egnitech-product-stories-editor__add .dashicons {
+	line-height: 1;
+}
+
+.egnitech-product-stories-editor__count {
+	color: #646970;
+}

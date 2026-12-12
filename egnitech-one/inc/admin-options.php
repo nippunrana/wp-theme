@@ -365,6 +365,12 @@ register_setting( 'egnitech_one_options', 'egnitech_one_custom_scripts', [
 'default'           => '',
 'sanitize_callback' => 'egnitech_one_sanitize_scripts',
 ] );
+// Sanitizer and front-end reader in inc/google-analytics.php.
+register_setting( 'egnitech_one_options', 'egnitech_one_ga4_measurement_id', [
+'type'              => 'string',
+'default'           => '',
+'sanitize_callback' => 'egnitech_one_sanitize_ga4_measurement_id',
+] );
 
 /* ----- Integrations ----- */
 register_setting(
@@ -536,6 +542,18 @@ register_setting( 'egnitech_one_options', EGNITECH_ONE_FEATURED_REVIEWS_OPTION, 
 'type'              => 'array',
 'default'           => [],
 'sanitize_callback' => 'egnitech_one_sanitize_featured_reviews',
+] );
+// Product stories: sanitizer and default in inc/woocommerce-product-stories.php, the card in
+// inc/woocommerce-product-stories-admin.php.
+register_setting( 'egnitech_one_options', EGNITECH_ONE_PRODUCT_STORIES_DESKTOP_OPTION, [
+'type'              => 'string',
+'default'           => EGNITECH_ONE_PRODUCT_STORIES_PLACEMENT,
+'sanitize_callback' => 'egnitech_one_sanitize_site_product_story_placement',
+] );
+register_setting( 'egnitech_one_options', EGNITECH_ONE_PRODUCT_STORIES_MOBILE_OPTION, [
+'type'              => 'string',
+'default'           => EGNITECH_ONE_PRODUCT_STORIES_PLACEMENT,
+'sanitize_callback' => 'egnitech_one_sanitize_site_product_story_placement',
 ] );
 }
 
@@ -792,6 +810,7 @@ $custom_scripts       = json_decode( $custom_scripts_raw, true );
 if ( ! is_array( $custom_scripts ) ) {
     $custom_scripts = array();
 }
+$ga4_measurement_id   = get_option( 'egnitech_one_ga4_measurement_id', '' );
 
 // Phase 2 options.
 $blog_layout          = get_option( 'egnitech_one_blog_layout', 'list' );
@@ -1578,6 +1597,8 @@ esc_html_e( 'Customize the "Built by EgniTech" text. HTML allowed.', 'egnitech-o
 	</div>
 
 	<?php egnitech_one_render_featured_reviews_options_card(); ?>
+
+	<?php egnitech_one_render_product_stories_options_card(); ?>
 </div> <!-- end tab-woocommerce -->
 <?php endif; ?>
 
@@ -1589,6 +1610,15 @@ esc_html_e( 'Customize the "Built by EgniTech" text. HTML allowed.', 'egnitech-o
 <p class="egnitech-card-desc"><?php esc_html_e( 'Easily integrate third-party services like Google Analytics, Tag Manager, Facebook Pixel, or any custom code snippets.', 'egnitech-one' ); ?></p>
 </div>
 <div class="egnitech-card-body">
+<div class="egnitech-option-row">
+<div class="egnitech-option-info">
+<label for="egnitech-ga4-measurement-id"><?php esc_html_e( 'Google Analytics 4 Measurement ID', 'egnitech-one' ); ?></label>
+<p class="description"><?php esc_html_e( 'The ID starting with G- from Google Analytics > Admin > Data streams. Every page then loads Google\'s tag. Remove any other Google Analytics code, in the snippets below or from a plugin such as Site Kit, or each visit is counted twice. Only a G- ID is saved.', 'egnitech-one' ); ?></p>
+</div>
+<div class="egnitech-option-control">
+<input type="text" id="egnitech-ga4-measurement-id" name="egnitech_one_ga4_measurement_id" value="<?php echo esc_attr( $ga4_measurement_id ); ?>" placeholder="G-XXXXXXXXXX" class="egnitech-input" autocomplete="off" spellcheck="false" />
+</div>
+</div>
 <div class="egnitech-scripts-manager">
 <div class="egnitech-scripts-header">
 <h3><?php esc_html_e( 'Manage Code Snippets', 'egnitech-one' ); ?></h3>
