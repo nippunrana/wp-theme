@@ -85,5 +85,5 @@ Each needs its own plan if the owner wants it later.
   - the slider and auto-slide rules, in light and dark mode;
   - add to cart, the bulk tiles and the sticky Buy Now bar, with the slider in each right-hand spot.
 
-  Not tested: a real phone, Safari, and the pause while the browser tab is hidden.
+  Not tested: a real phone, Safari, and the pause while the browser tab is hidden. The owner tests these in one pass with product stories, after its last phase ("Owner's test pass" in `2026-12-03-product-stories.md`).
 - **Two choices wait on the owner:** decision 10, and whether the "Also show the site-wide reviews" switch should start on (the developer's choice) or off.

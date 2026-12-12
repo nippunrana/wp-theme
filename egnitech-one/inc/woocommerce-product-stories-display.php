@@ -8,7 +8,8 @@ declare(strict_types=1);
  * only on products with a story to show.
  *
  * Nothing heavy loads with the page: covers are lazy, and a video's file is requested only when
- * its story opens. Circles never play anything.
+ * its story opens. Circles never play anything. Which stories the shopper has seen, and a shared
+ * link's story, are worked out in the browser: the page is cached for everyone.
  *
  * @package EgniTech_One
  */
@@ -20,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * A story's cover: the one chosen for it, else the picture itself, else 0 (a play sign shows).
  *
- * @param array{id: int, cover: int, label: string, active: bool} $story The story.
+ * @param array{id: int, cover: int, label: string, caption: string, active: bool} $story The story.
  */
 function egnitech_one_product_story_cover( array $story ): int {
 	if ( $story['cover'] ) {
@@ -33,33 +34,37 @@ function egnitech_one_product_story_cover( array $story ): int {
  * What the viewer needs to show one story. Addresses are looked up here, at page time, from the
  * stored ids.
  *
- * @param array{id: int, cover: int, label: string, active: bool} $story The story.
+ * @param array{id: int, cover: int, label: string, caption: string, active: bool} $story The story.
  * @return array<string, string>
  */
 function egnitech_one_product_story_viewer_data( array $story ): array {
+	$shared = array(
+		'key'     => egnitech_one_product_story_key( $story ),
+		'label'   => $story['label'],
+		'caption' => $story['caption'],
+	);
 	if ( wp_attachment_is( 'video', $story['id'] ) ) {
 		$cover = egnitech_one_product_story_cover( $story );
 		return array(
 			'type'   => 'video',
 			'src'    => (string) wp_get_attachment_url( $story['id'] ),
 			'poster' => $cover ? (string) wp_get_attachment_image_url( $cover, 'large' ) : '',
-			'label'  => $story['label'],
-		);
+		) + $shared;
 	}
 	return array(
 		'type'   => 'image',
 		'src'    => (string) wp_get_attachment_image_url( $story['id'], 'large' ),
 		'srcset' => (string) wp_get_attachment_image_srcset( $story['id'], 'large' ),
 		'alt'    => trim( wp_strip_all_tags( (string) get_post_meta( $story['id'], '_wp_attachment_image_alt', true ) ) ),
-		'label'  => $story['label'],
-	);
+	) + $shared;
 }
 
 /**
  * The row of circles. Each opens the viewer at its story; the copy for the other screen size has
- * the same story numbers.
+ * the same story numbers. The script marks the ones the shopper has seen: a thinner grey ring, and
+ * the hidden "seen" note read out.
  *
- * @param list<array{id: int, cover: int, label: string, active: bool}> $stories The stories, in order.
+ * @param list<array{id: int, cover: int, label: string, caption: string, active: bool}> $stories The stories, in order.
  * @param string $screens 'both', 'desktop' or 'mobile': which side of 992px this copy shows on.
  */
 function egnitech_one_render_product_stories( array $stories, string $screens ): string {
@@ -72,7 +77,7 @@ function egnitech_one_render_product_stories( array $stories, string $screens ):
 			<?php foreach ( $stories as $index => $story ) : ?>
 				<?php $cover = egnitech_one_product_story_cover( $story ); ?>
 				<li>
-					<button type="button" class="egnitech-product-story" data-story="<?php echo (int) $index; ?>">
+					<button type="button" class="egnitech-product-story" data-story="<?php echo (int) $index; ?>" data-key="<?php echo esc_attr( egnitech_one_product_story_key( $story ) ); ?>">
 						<span class="egnitech-product-story__ring">
 							<?php if ( $cover ) : ?>
 								<?php echo wp_get_attachment_image( $cover, 'thumbnail', false, array( 'class' => 'egnitech-product-story__cover', 'alt' => '', 'loading' => 'lazy', 'decoding' => 'async' ) ); ?>
@@ -85,6 +90,8 @@ function egnitech_one_render_product_stories( array $stories, string $screens ):
 						<?php if ( '' !== $story['label'] ) : ?>
 							<span class="egnitech-product-story__label"><?php echo esc_html( $story['label'] ); ?></span>
 						<?php endif; ?>
+						<?php /* translators: read out after a story circle the shopper has already watched. */ ?>
+						<span class="egnitech-product-story__sr egnitech-product-story__seen" hidden><?php esc_html_e( '(seen)', 'egnitech-one' ); ?></span>
 					</button>
 				</li>
 			<?php endforeach; ?>
@@ -234,6 +241,7 @@ function egnitech_one_render_product_story_viewer(): void {
 				</div>
 			</div>
 			<div class="egnitech-story-viewer__foot">
+				<p class="egnitech-story-viewer__caption" hidden></p>
 				<button type="button" class="wp-element-button egnitech-story-viewer__buy"></button>
 			</div>
 		</div>

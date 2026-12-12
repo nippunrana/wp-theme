@@ -487,14 +487,16 @@ if ( ! function_exists( 'egnitech_one_featured_reviews_admin_assets' ) ) {
 add_action( 'admin_enqueue_scripts', 'egnitech_one_featured_reviews_admin_assets' );
 
 /**
- * Enqueue the Product Stories box's assets on the product edit screen. Its rows reuse the Featured
- * Reviews rows' switch and buttons, so that stylesheet comes first.
+ * Enqueue the story rows' assets on the product edit screen (Product Stories box) and on Theme
+ * Options (site-wide stories). Its rows reuse the Featured Reviews rows' switch and buttons, so
+ * that stylesheet, loaded on the same screens, comes first.
  *
  * @param string $hook The admin page hook.
  */
 if ( ! function_exists( 'egnitech_one_product_stories_admin_assets' ) ) {
 	function egnitech_one_product_stories_admin_assets( string $hook ): void {
-		if ( ! class_exists( 'WooCommerce' ) || ! in_array( $hook, array( 'post.php', 'post-new.php' ), true ) || 'product' !== get_current_screen()?->post_type ) {
+		$is_product = in_array( $hook, array( 'post.php', 'post-new.php' ), true ) && 'product' === get_current_screen()?->post_type;
+		if ( ! class_exists( 'WooCommerce' ) || ( ! $is_product && 'appearance_page_egnitech-one-options' !== $hook ) ) {
 			return;
 		}
 

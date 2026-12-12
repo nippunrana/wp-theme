@@ -2,7 +2,7 @@
 
 - **Written:** 3 Dec 2026
 - **Last reviewed:** 12 Dec 2026 (WooCommerce 11.3.1 and WordPress 7.1.4, as last checked on 10 Dec)
-- **Status:** The owner answered the decisions on 12 Dec 2026. Phase 1 (Media Library stories) was built and tested in a local copy on 12 Dec 2026. Phases 2 to 5 are not started.
+- **Status:** The owner answered the decisions on 12 Dec 2026. Phases 1 (Media Library stories) and 2 (site-wide stories, captions, shared links and the seen ring) were built and tested in a local copy on 12 Dec 2026. Phases 3 to 5 are not started. The owner tests every phase in one pass after phase 5 ("Owner's test pass" below).
 
 ## What we are building
 
@@ -61,7 +61,13 @@ A row of round story circles on the product page, one per story. Tapping a circl
 - **Thin progress bars along the top stay, alongside the ring.** The bars show which story of how many; the ring shows the seconds.
 - **The ring sits top right, beside the sound and close buttons, and also pauses and resumes.** A visible pause is required for content that moves by itself (WCAG 2.2.2). The ring's green is the fixed green of the price's discount badge (`.egnitech-price-discount`), on a dark see-through disc so it reads over any video.
 - **The viewer's Buy Now is a button alone, with no price beside it.** The owner described a button, and a price would have to follow the shopper's option choices.
-- **A shared link names the story by its media id, not its position**, so reordering stories does not change what an old link opens. Each row in the edit box has a Copy link button.
+- **A shared link names the story by its source and media id, not its position** (`#story-media-<id>`), so reordering stories does not change what an old link opens.
+  - **Copy link shows only on saved stories of a published product.** A draft's address changes when it is published, and a story added since the last save is not on the page yet. Where the browser gives no clipboard (a site without HTTPS), the box shows the link to copy by hand.
+  - **Site-wide stories have no Copy link**: they show on every product, so there is no one page to link to.
+  - **The `#story-…` part is removed from the address as soon as the story opens**, so a reload, or the address copied from the bar, does not open the story again.
+  - **A file in both a product's list and the site-wide list shows twice.** Both circles share the key, so both get the seen ring, and a link opens the product's own copy.
+- **A caption holds up to 80 characters**, about what can be read in a 5-second picture story, and sits at the bottom of the story above Buy Now.
+- **A story counts as seen as soon as it is shown**, as on Instagram, not when watched to the end. A seen story's ring turns thin and grey, and screen readers hear "(seen)" after its label.
 - **An Instagram story waits for the shopper.** The viewer cannot know when an Instagram video ends, so it never moves on from one by itself; the shopper taps Next, and the loop carries on from there.
 - **A duplicated product keeps its stories** (WooCommerce copies the meta). Unlike a customer's review, an unboxing or how-to video usually suits the copy too.
 
@@ -173,7 +179,7 @@ These follow from the decisions above and from rules already in `ai-context.md` 
 
 ## Build phases
 
-Each phase works on its own and is tested before the next one starts.
+Each phase works on its own and is tested in a local copy before the next one starts. **The owner tests on real devices and the live site only once, after phase 5** (owner's decision, 12 Dec 2026): never ask for a test between phases. Add each phase's checks that need a real device, the live site or the owner's accounts to "Owner's test pass" below.
 
 1. **Media Library stories, end to end.** Storage and the sanitize callback (`inc/woocommerce-product-stories.php`), the Product Stories box with covers and warnings, circles at the five spots on each device with the site setting and product override, the viewer (bars, ring, sound, loop, keyboard, reduced motion) and Buy Now. **Built 12 Dec 2026.** Every check below passed in a local copy (WordPress 7.1.4, WooCommerce 11.3.2, PHP 8.4), in Microsoft Edge at desktop and phone sizes, as Administrator and as Shop Manager. Not yet tried: Safari on an iPhone, any real phone, and the live site. Verify:
    - with WP-CLI, write a list with a bad id, an address and 8 entries, and read back a clean list of 5 or fewer;
@@ -181,10 +187,27 @@ Each phase works on its own and is tested before the next one starts.
    - a product without stories prints no story markup and loads no story files;
    - videos download only after the viewer opens;
    - Buy Now on a simple and a variable product, with Buy Now set to the side cart and to checkout.
-2. **Site-wide stories, captions, shared links and the seen ring.** Verify the order (the product's own, then site-wide), the per-product switch, and that an old shared link still opens the right story after reordering.
+2. **Site-wide stories, captions, shared links and the seen ring.** **Built 12 Dec 2026.** Every check below passed in the same local copy and browser as phase 1, and phase 1's checks passed again. Not yet tried: a real phone, and links opened from WhatsApp and Instagram. Verify:
+   - the order (the product's own, then site-wide), and the per-product switch, which Quick Edit leaves alone;
+   - with WP-CLI, write 6 site-wide entries and read back 3; a phase 1 list without captions reads back clean;
+   - a product with no stories of its own prints nothing and loads no story files when its switch is off or no site-wide stories are set;
+   - an old shared link still opens the right story after reordering; a link to an unknown or switched-off story opens nothing; where the browser refuses to start a video by itself, the linked story opens paused with Play on the ring;
+   - the seen ring survives a reload and carries a site-wide story's seen state to other products, and the viewer still works with the browser's storage blocked;
+   - saving a changed site-wide list in Theme Options clears the page cache, including removing every story; an unchanged save does not.
 3. **YouTube and Instagram links.** Verify that nothing loads from YouTube or Instagram before their story opens, that nothing of ours sits over a YouTube player, and that an Instagram story waits for Next.
 4. **Google Analytics events**, once the GA4 Measurement ID field is built. Verify in GA4's DebugView on a test property.
 5. **Docs.** Move this plan's rules into `docs/built-systems/woocommerce-product-page.md` and change its row in `ai-context.md` to `Built`.
+
+## Owner's test pass, after phase 5
+
+One pass covers this plan, featured reviews (`2026-12-10-featured-reviews.md`) and the GA4 field (`2026-12-12-ga4-measurement-id.md`). Clear the whole page cache once after the code reaches the site.
+
+- **Product stories, phase 1. Safari on an iPhone first, then an Android phone:** videos play inside the viewer, not full screen, and start muted; the sound button; tap, swipe and hold to pause; the ring counts down; the viewer moves on by itself and loops; Buy Now opens the side cart.
+- **Product stories, phase 1, the edit box on the live site:** add a video recorded on a phone. Its cover comes out upright, and big or long files get warnings.
+- **Product stories, phase 2, on a phone:** a story link sent through WhatsApp, and one opened inside Instagram, opens that story; a watched story keeps its seen ring after a reload; a caption reads clearly over a bright video. Open a story link once more on an iPhone in Low Power Mode, which may refuse to start a video by itself: the story should open with Play on the ring, and one tap plays it.
+- **Product stories, phase 2, the edit box on the live site:** Copy link puts the story's link on the clipboard.
+- **Featured reviews:** a real phone and Safari, and the slider pausing while the tab is hidden.
+- **GA4:** with the owner's ID saved, Reports > Realtime or DebugView shows a visit. Saving the ID is not part of the test: GA4 records only from the day an ID is saved, so save it as soon as the code is live.
 
 ## Things to check when this is started
 

@@ -10,7 +10,7 @@
 	margin: 4px 0 12px;
 }
 
-/* Where this product's circles show, and the Theme Options link. */
+/* Where this product's circles show, the site-wide switch and the Theme Options link. */
 .egnitech-product-stories-box__settings {
 	display: flex;
 	flex-wrap: wrap;
@@ -29,6 +29,17 @@
 
 .egnitech-product-stories-box__label {
 	font-weight: 600;
+}
+
+.egnitech-product-stories-box__site {
+	display: flex;
+	flex-basis: 100%;
+	align-items: center;
+	gap: 6px;
+}
+
+.egnitech-product-stories-box__site input[type="checkbox"] {
+	margin: 0;
 }
 
 .egnitech-product-stories-box__link {
@@ -61,7 +72,7 @@
 }
 
 /* A switched-off story is dimmed but stays editable. */
-.egnitech-product-story-item:has(.egnitech-featured-review-switch input:not(:checked)) :is(.egnitech-product-story-item__cover, .egnitech-product-story-item__file, .egnitech-product-story-item__label) {
+.egnitech-product-story-item:has(.egnitech-featured-review-switch input:not(:checked)) :is(.egnitech-product-story-item__cover, .egnitech-product-story-item__file, .egnitech-product-story-item__label, .egnitech-product-story-item__caption) {
 	opacity: 0.5;
 }
 
@@ -113,6 +124,10 @@
 .egnitech-product-story-item__label {
 	flex: 0 1 200px;
 	min-width: 0;
+}
+
+.egnitech-product-story-item__caption {
+	width: 100%;
 }
 
 .egnitech-product-story-item__foot {

@@ -1,7 +1,8 @@
 /**
  * Product Stories rows (inc/woocommerce-product-stories-admin.php), in the product's Product
- * Stories box: add stories from the Media Library, remove and reorder them, choose a cover, and
- * warn about files that will play badly.
+ * Stories box and the site-wide list in Theme Options: add stories from the Media Library, remove
+ * and reorder them, choose a cover, warn about files that will play badly, and copy a saved story's
+ * shared link.
  *
  * The rows are ordinary fields of the product form, named {field}[n][…]. The form posts them in
  * on-screen order, which is the order the product page shows. A new row is a clone of the editor's
@@ -277,6 +278,13 @@
 			} else if ( 'down' === button.dataset.action ) {
 				list.insertBefore( row.nextElementSibling, row );
 				afterMove( row, button );
+			} else if ( 'copy-link' === button.dataset.action ) {
+				// Without a secure page the browser offers no clipboard: show the link to copy by hand.
+				const { link } = button.dataset;
+				( navigator.clipboard ? navigator.clipboard.writeText( link ) : Promise.reject( new Error( 'no clipboard' ) ) ).then( () => {
+					status( row, i18n.copied );
+					announce( i18n.copied );
+				}, () => status( row, `${ i18n.copyThis } ${ link }` ) );
 			} else if ( 'remove' === button.dataset.action ) {
 				const next = row.nextElementSibling || row.previousElementSibling;
 				row.remove();

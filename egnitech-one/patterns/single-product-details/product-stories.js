@@ -14,6 +14,10 @@
  *
  * Every video plays in the one <video> element, whose source changes, so that on iPhone the sound
  * the shopper turned on stays allowed.
+ *
+ * Seen rings and shared links live only in the browser, never in the cached page: the stories this
+ * browser has shown are kept in localStorage by key, and a link ending #story-{key} opens that
+ * story. The key names the file, not its position, so reordering keeps old links working.
  */
 ( () => {
 	const viewer = document.querySelector( '.egnitech-story-viewer' );
@@ -24,6 +28,8 @@
 	const IMAGE_SECONDS = 5;
 	const HOLD_MS = 250;
 	const SWIPE_PX = 50;
+	const SEEN_STORE = 'egnitech-one-stories-seen';
+	const SEEN_LIMIT = 200; // Keys kept, newest last, so the list never grows without end.
 
 	const stories = JSON.parse( viewer.dataset.stories );
 	const i18n = JSON.parse( viewer.dataset.i18n );
@@ -31,8 +37,10 @@
 	const root = document.documentElement;
 	const reduceMotion = window.matchMedia( '(prefers-reduced-motion: reduce)' );
 
+	const circles = [ ...document.querySelectorAll( '.egnitech-product-story' ) ];
 	const bars = [ ...viewer.querySelectorAll( '.egnitech-story-viewer__bar > span' ) ];
 	const label = viewer.querySelector( '.egnitech-story-viewer__label' );
+	const caption = viewer.querySelector( '.egnitech-story-viewer__caption' );
 	const status = viewer.querySelector( '.egnitech-story-viewer__status' );
 	const timer = viewer.querySelector( '.egnitech-story-viewer__timer' );
 	const ringFill = timer.querySelector( '.egnitech-story-viewer__ring-fill' );
@@ -76,6 +84,34 @@
 	const fill = ( format, ...values ) => values.reduce( ( text, value, i ) => text.replace( new RegExp( `%${ i + 1 }\\$[ds]` ), value ), format );
 
 	const running = () => viewer.open && ! userPaused && ! holding && ! document.hidden;
+
+	// The seen list. Storage can be blocked (private modes, strict privacy settings), and then
+	// every read and write throws: the rings simply stay unseen.
+	const readSeen = () => {
+		try {
+			const seen = JSON.parse( window.localStorage.getItem( SEEN_STORE ) || '[]' );
+			return Array.isArray( seen ) ? seen : [];
+		} catch {
+			return [];
+		}
+	};
+
+	// Both copies of the row (one per screen size) show the same rings.
+	const markSeen = ( key ) => {
+		circles.filter( ( circle ) => circle.dataset.key === key ).forEach( ( circle ) => {
+			circle.classList.add( 'is-seen' );
+			circle.querySelector( '.egnitech-product-story__seen' ).hidden = false;
+		} );
+	};
+
+	const remember = ( key ) => {
+		markSeen( key );
+		const seen = readSeen().filter( ( item ) => item !== key );
+		seen.push( key );
+		try {
+			window.localStorage.setItem( SEEN_STORE, JSON.stringify( seen.slice( -SEEN_LIMIT ) ) );
+		} catch {}
+	};
 
 	// Seconds into the current story.
 	const position = () => {
@@ -167,6 +203,9 @@
 		} );
 		label.textContent = story.label;
 		label.hidden = '' === story.label;
+		caption.textContent = story.caption;
+		caption.hidden = '' === story.caption;
+		remember( story.key );
 		status.textContent = fill( i18n.position, index + 1, count ) + ( story.label ? `: ${ story.label }` : '' );
 		// Under reduced motion an image never moves on, so it has no countdown. A button hidden
 		// here cannot keep the focus: it goes to Close, which is always there. Read before hiding:
@@ -417,4 +456,22 @@
 			sync();
 		}
 	} );
+
+	// A shared link opens its story when the page loads, or when the address changes to one (a
+	// link on the page itself). The fragment is removed first, so a reload, or Back from the
+	// checkout, does not open it again. A story not on this page opens nothing.
+	const openFromLink = () => {
+		const match = /^#story-([A-Za-z0-9-]+)$/.exec( window.location.hash );
+		const i = match ? stories.findIndex( ( item ) => item.key === match[ 1 ] ) : -1;
+		if ( -1 === i || viewer.open ) {
+			return;
+		}
+		window.history.replaceState( window.history.state, '', window.location.pathname + window.location.search );
+		// Closing returns the focus to the copy of the circle that is showing.
+		open( i, circles.find( ( circle ) => Number( circle.dataset.story ) === i && null !== circle.offsetParent ) || null );
+	};
+
+	readSeen().forEach( markSeen );
+	openFromLink();
+	window.addEventListener( 'hashchange', openFromLink );
 } )();
