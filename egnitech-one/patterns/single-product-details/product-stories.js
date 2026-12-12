@@ -1,0 +1,420 @@
+/**
+ * Product stories (inc/woocommerce-product-stories-display.php): a story circle opens the story
+ * viewer, a <dialog> printed once at the end of the page, which plays the product's stories in
+ * order from that one and loops back to the first. Loaded only on products with a story to show.
+ *
+ * An image shows for 5 seconds; a video plays to its end, muted until the shopper turns sound on.
+ * Sound then stays on until the viewer closes. The ring shows the seconds left and is also the pause
+ * button. Holding a finger or the mouse down pauses too, and so does hiding the tab (WCAG 2.2.2).
+ * With prefers-reduced-motion nothing moves on by itself: the shopper taps Next.
+ *
+ * Buy Now has no cart logic of its own. Once the viewer has closed, it presses the page's real
+ * button, as the sticky Buy Now bar does: the side cart is an ordinary page element, so it would
+ * open underneath a modal dialog, out of reach.
+ *
+ * Every video plays in the one <video> element, whose source changes, so that on iPhone the sound
+ * the shopper turned on stays allowed.
+ */
+( () => {
+	const viewer = document.querySelector( '.egnitech-story-viewer' );
+	if ( ! viewer || 'function' !== typeof viewer.showModal ) {
+		return;
+	}
+
+	const IMAGE_SECONDS = 5;
+	const HOLD_MS = 250;
+	const SWIPE_PX = 50;
+
+	const stories = JSON.parse( viewer.dataset.stories );
+	const i18n = JSON.parse( viewer.dataset.i18n );
+	const count = stories.length;
+	const root = document.documentElement;
+	const reduceMotion = window.matchMedia( '(prefers-reduced-motion: reduce)' );
+
+	const bars = [ ...viewer.querySelectorAll( '.egnitech-story-viewer__bar > span' ) ];
+	const label = viewer.querySelector( '.egnitech-story-viewer__label' );
+	const status = viewer.querySelector( '.egnitech-story-viewer__status' );
+	const timer = viewer.querySelector( '.egnitech-story-viewer__timer' );
+	const ringFill = timer.querySelector( '.egnitech-story-viewer__ring-fill' );
+	const secondsLeft = timer.querySelector( '.egnitech-story-viewer__seconds' );
+	const sound = viewer.querySelector( '.egnitech-story-viewer__sound' );
+	const image = viewer.querySelector( '.egnitech-story-viewer__image' );
+	const video = viewer.querySelector( '.egnitech-story-viewer__video' );
+	const prevButton = viewer.querySelector( '.egnitech-story-viewer__nav.is-prev' );
+	const nextButton = viewer.querySelector( '.egnitech-story-viewer__nav.is-next' );
+	const buy = viewer.querySelector( '.egnitech-story-viewer__buy' );
+	const closeButton = viewer.querySelector( '.egnitech-story-viewer__close' );
+	const ringLength = 2 * Math.PI * ringFill.r.baseVal.value;
+	ringFill.style.strokeDasharray = String( ringLength );
+
+	// The page's main button, found as the sticky Buy Now bar finds it: Buy Now when it is on,
+	// otherwise Add to Cart. None when the product cannot be bought, and none for a grouped
+	// product, whose button needs quantities chosen first.
+	const form = document.querySelector( 'form.cart' );
+	const realButton = form && ! form.classList.contains( 'grouped_form' )
+		? form.querySelector( '.egnitech-buy-now-button' ) || form.querySelector( '.single_add_to_cart_button' )
+		: null;
+	buy.hidden = ! realButton;
+
+	let index = 0;
+	let story = stories[ 0 ];
+	let opener = null;
+	let duration = 0; // Seconds the story lasts; a video's is known once its metadata loads.
+	let elapsed = 0; // An image's seconds shown so far, while its clock is stopped.
+	let startedAt = 0; // When an image's clock last started (performance.now()).
+	let clock = false; // An image's clock is running.
+	let imageReady = false;
+	let userPaused = false;
+	let holding = false;
+	let soundOn = false;
+	let buyAfterClose = false;
+	let failures = 0;
+	let frame = 0;
+	let shownSeconds = null;
+
+	// Fills a translated string's %1$d and %2$s.
+	const fill = ( format, ...values ) => values.reduce( ( text, value, i ) => text.replace( new RegExp( `%${ i + 1 }\\$[ds]` ), value ), format );
+
+	const running = () => viewer.open && ! userPaused && ! holding && ! document.hidden;
+
+	// Seconds into the current story.
+	const position = () => {
+		if ( 'video' === story.type ) {
+			return video.currentTime || 0;
+		}
+		return clock ? elapsed + ( performance.now() - startedAt ) / 1000 : elapsed;
+	};
+
+	const setSound = ( on ) => {
+		soundOn = on;
+		video.muted = ! on;
+		sound.setAttribute( 'aria-pressed', String( on ) );
+	};
+
+	// Draws the bar and the ring, and moves an image on when its time is up.
+	const paint = () => {
+		frame = 0;
+		const done = duration ? Math.min( 1, position() / duration ) : 0;
+		bars[ index ].style.transform = `scaleX(${ done })`;
+		ringFill.style.strokeDashoffset = String( ringLength * done );
+		const left = duration ? String( Math.max( 0, Math.ceil( duration - position() ) ) ) : '';
+		if ( left !== shownSeconds ) {
+			secondsLeft.textContent = left;
+			shownSeconds = left;
+		}
+		if ( clock && done >= 1 ) {
+			next();
+			return;
+		}
+		if ( running() ) {
+			frame = window.requestAnimationFrame( paint );
+		}
+	};
+
+	// Plays the video, muted where the browser refuses sound, and leaves it paused (the ring
+	// then offers Play) where the browser refuses to start it by itself at all.
+	const play = () => {
+		video.play().catch( ( error ) => {
+			// Only NotAllowedError is a refusal. AbortError: a newer source or a pause() came
+			// first. NotSupportedError: the file cannot play, and its error event skips it.
+			if ( 'NotAllowedError' !== error.name ) {
+				return;
+			}
+			if ( ! video.muted ) {
+				setSound( false );
+				play();
+				return;
+			}
+			userPaused = true;
+			sync();
+		} );
+	};
+
+	// Starts or stops the current story to match the reasons to pause, then repaints.
+	const sync = () => {
+		const run = running();
+		timer.classList.toggle( 'is-paused', userPaused );
+		timer.setAttribute( 'aria-label', userPaused ? i18n.play : i18n.pause );
+		if ( 'video' === story.type ) {
+			if ( run && video.paused && ! video.ended ) {
+				play();
+			} else if ( ! run && ! video.paused ) {
+				video.pause();
+			}
+		} else if ( run && imageReady && ! clock && ! reduceMotion.matches ) {
+			startedAt = performance.now();
+			clock = true;
+		} else if ( ! run && clock ) {
+			elapsed = position();
+			clock = false;
+		}
+		window.cancelAnimationFrame( frame );
+		paint();
+	};
+
+	const show = ( i ) => {
+		window.cancelAnimationFrame( frame );
+		index = ( i + count ) % count;
+		story = stories[ index ];
+		duration = 'image' === story.type ? IMAGE_SECONDS : 0;
+		elapsed = 0;
+		clock = false;
+		imageReady = false;
+		shownSeconds = null;
+
+		bars.forEach( ( bar, b ) => {
+			bar.style.transform = `scaleX(${ b < index ? 1 : 0 })`;
+		} );
+		label.textContent = story.label;
+		label.hidden = '' === story.label;
+		status.textContent = fill( i18n.position, index + 1, count ) + ( story.label ? `: ${ story.label }` : '' );
+		// Under reduced motion an image never moves on, so it has no countdown. A button hidden
+		// here cannot keep the focus: it goes to Close, which is always there. Read before hiding:
+		// the browser drops the focus as soon as the button hides.
+		const focused = document.activeElement;
+		timer.hidden = 'image' === story.type && reduceMotion.matches;
+		sound.hidden = 'video' !== story.type;
+		if ( ( timer === focused && timer.hidden ) || ( sound === focused && sound.hidden ) ) {
+			closeButton.focus();
+		}
+
+		if ( 'video' === story.type ) {
+			image.hidden = true;
+			video.hidden = false;
+			video.poster = story.poster;
+			video.src = story.src;
+		} else {
+			video.pause();
+			video.removeAttribute( 'src' );
+			video.load();
+			video.hidden = true;
+			image.hidden = false;
+			image.alt = story.alt;
+			if ( story.srcset ) {
+				image.srcset = story.srcset;
+			} else {
+				image.removeAttribute( 'srcset' );
+			}
+			image.src = story.src;
+			// A picture the browser already holds (shown before, or the same one again) may fire
+			// no load event, so check now as well.
+			imageReady = image.complete && image.naturalWidth > 0;
+		}
+		sync();
+	};
+
+	const next = () => show( index + 1 );
+	const prev = () => show( index - 1 );
+
+	// A story that cannot load is skipped, unless every story has failed in a row: then stop.
+	const failed = () => {
+		failures++;
+		if ( failures < count ) {
+			next();
+		} else {
+			userPaused = true;
+			sync();
+		}
+	};
+
+	image.addEventListener( 'load', () => {
+		if ( 'image' === story.type && viewer.open ) {
+			imageReady = true;
+			failures = 0;
+			sync();
+		}
+	} );
+	image.addEventListener( 'error', () => {
+		if ( 'image' === story.type && viewer.open ) {
+			failed();
+		}
+	} );
+
+	video.addEventListener( 'loadedmetadata', () => {
+		duration = Number.isFinite( video.duration ) ? video.duration : 0;
+	} );
+	video.addEventListener( 'playing', () => {
+		failures = 0;
+		window.cancelAnimationFrame( frame );
+		paint();
+	} );
+	video.addEventListener( 'ended', () => {
+		if ( reduceMotion.matches ) {
+			paint();
+		} else {
+			next();
+		}
+	} );
+	video.addEventListener( 'error', () => {
+		if ( 'video' === story.type && viewer.open && video.getAttribute( 'src' ) ) {
+			failed();
+		}
+	} );
+
+	const open = ( i, from ) => {
+		opener = from;
+		userPaused = false;
+		holding = false;
+		failures = 0;
+		setSound( false );
+		if ( realButton ) {
+			buy.textContent = realButton.textContent.trim();
+		}
+		viewer.showModal();
+		root.classList.add( 'egnitech-story-viewer-open' );
+		show( i );
+	};
+
+	// As the sticky Buy Now bar does: nothing while an add is on its way, the option choices when
+	// none is chosen yet, otherwise the real button.
+	const pressBuy = () => {
+		if ( realButton.classList.contains( 'loading' ) ) {
+			return;
+		}
+		if ( realButton.disabled || realButton.classList.contains( 'disabled' ) ) {
+			( form.querySelector( '.variations' ) || form ).scrollIntoView( { behavior: 'smooth', block: 'center' } );
+			return;
+		}
+		realButton.click();
+	};
+
+	viewer.addEventListener( 'close', () => {
+		window.cancelAnimationFrame( frame );
+		clock = false;
+		video.pause();
+		video.removeAttribute( 'src' );
+		video.load();
+		root.classList.remove( 'egnitech-story-viewer-open' );
+		opener?.focus( { preventScroll: true } );
+		if ( buyAfterClose ) {
+			buyAfterClose = false;
+			pressBuy();
+		}
+	} );
+
+	document.addEventListener( 'click', ( event ) => {
+		const circle = event.target.closest( '.egnitech-product-story' );
+		if ( circle ) {
+			open( Number( circle.dataset.story ), circle );
+		}
+	} );
+
+	buy.addEventListener( 'click', () => {
+		buyAfterClose = true;
+		viewer.close();
+	} );
+
+	closeButton.addEventListener( 'click', () => viewer.close() );
+
+	// From 992px the dialog's own area is the dimmed page around the panel.
+	viewer.addEventListener( 'click', ( event ) => {
+		if ( event.target === viewer ) {
+			viewer.close();
+		}
+	} );
+
+	timer.addEventListener( 'click', () => {
+		if ( 'video' === story.type && video.ended ) {
+			userPaused = false;
+			video.currentTime = 0;
+		} else {
+			userPaused = ! userPaused;
+		}
+		sync();
+	} );
+
+	sound.addEventListener( 'click', () => {
+		setSound( ! soundOn );
+	} );
+
+	// Holding pauses; a sideways swipe moves to the next or previous story. Either way the click
+	// that follows does nothing. Both start on the story or the Previous and Next buttons, never
+	// on the other buttons (they act on click) or on the dimmed page around the panel (closes).
+	let pointer = null;
+	let gesture = false;
+
+	viewer.addEventListener( 'pointerdown', ( event ) => {
+		if ( event.target === viewer || event.target.closest( 'button:not(.egnitech-story-viewer__nav)' ) ) {
+			return;
+		}
+		gesture = false;
+		pointer = {
+			x: event.clientX,
+			y: event.clientY,
+			hold: window.setTimeout( () => {
+				holding = true;
+				gesture = true;
+				sync();
+			}, HOLD_MS ),
+		};
+	} );
+
+	[ prevButton, nextButton ].forEach( ( zone ) => {
+		// detail 0 is a key press, which no hold or swipe came before.
+		zone.addEventListener( 'click', ( event ) => {
+			if ( gesture && event.detail ) {
+				gesture = false;
+			} else if ( zone === nextButton ) {
+				next();
+			} else {
+				prev();
+			}
+		} );
+	} );
+
+	viewer.addEventListener( 'pointermove', ( event ) => {
+		if ( pointer && Math.hypot( event.clientX - pointer.x, event.clientY - pointer.y ) > 10 ) {
+			window.clearTimeout( pointer.hold );
+		}
+	} );
+
+	const release = ( event ) => {
+		if ( ! pointer ) {
+			return;
+		}
+		window.clearTimeout( pointer.hold );
+		const dx = event.clientX - pointer.x;
+		const dy = event.clientY - pointer.y;
+		pointer = null;
+		if ( holding ) {
+			holding = false;
+			sync();
+		}
+		if ( Math.abs( dx ) > SWIPE_PX && Math.abs( dx ) > Math.abs( dy ) ) {
+			gesture = true;
+			if ( dx < 0 ) {
+				next();
+			} else {
+				prev();
+			}
+		}
+	};
+	viewer.addEventListener( 'pointerup', release );
+	viewer.addEventListener( 'pointercancel', release );
+
+	// Left and Right move. Space pauses, unless it is pressing a focused button. Escape closes
+	// (the dialog's own cancel). Heard on the whole page: a click on the story itself leaves the
+	// focus on no element, and the keys then go to the page's body.
+	document.addEventListener( 'keydown', ( event ) => {
+		if ( ! viewer.open ) {
+			return;
+		}
+		if ( 'ArrowRight' === event.key ) {
+			event.preventDefault();
+			next();
+		} else if ( 'ArrowLeft' === event.key ) {
+			event.preventDefault();
+			prev();
+		} else if ( ' ' === event.key && ! event.target.closest( 'button' ) ) {
+			event.preventDefault();
+			userPaused = ! userPaused;
+			sync();
+		}
+	} );
+
+	document.addEventListener( 'visibilitychange', () => {
+		if ( viewer.open ) {
+			sync();
+		}
+	} );
+} )();

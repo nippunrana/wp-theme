@@ -151,6 +151,28 @@ if ( ! function_exists( 'egnitech_one_enqueue_styles' ) ) {
 				}
 			}
 
+			// Product stories (inc/woocommerce-product-stories-display.php): the circles' style and the
+			// viewer's script, only on a product with a story to show.
+			if ( egnitech_one_product_stories_to_show( (int) get_the_ID() ) ) {
+				$stories_path = 'patterns/single-product-details/product-stories';
+				wp_enqueue_style(
+					'egnitech-one-product-stories',
+					get_theme_file_uri( $stories_path . '.css' ),
+					array(),
+					egnitech_one_asset_version( get_theme_file_path( $stories_path . '.css' ) )
+				);
+				wp_enqueue_script(
+					'egnitech-one-product-stories',
+					get_theme_file_uri( $stories_path . '.js' ),
+					array(),
+					egnitech_one_asset_version( get_theme_file_path( $stories_path . '.js' ) ),
+					array(
+						'strategy'  => 'defer',
+						'in_footer' => true,
+					)
+				);
+			}
+
 			// Enqueue bulk discount script if product has active discount tiers.
 			$product_id = get_the_ID();
 			$has_tiers  = false;
@@ -463,6 +485,43 @@ if ( ! function_exists( 'egnitech_one_featured_reviews_admin_assets' ) ) {
 	}
 }
 add_action( 'admin_enqueue_scripts', 'egnitech_one_featured_reviews_admin_assets' );
+
+/**
+ * Enqueue the Product Stories box's assets on the product edit screen. Its rows reuse the Featured
+ * Reviews rows' switch and buttons, so that stylesheet comes first.
+ *
+ * @param string $hook The admin page hook.
+ */
+if ( ! function_exists( 'egnitech_one_product_stories_admin_assets' ) ) {
+	function egnitech_one_product_stories_admin_assets( string $hook ): void {
+		if ( ! class_exists( 'WooCommerce' ) || ! in_array( $hook, array( 'post.php', 'post-new.php' ), true ) || 'product' !== get_current_screen()?->post_type ) {
+			return;
+		}
+
+		// The story and cover picker. A second call does nothing.
+		wp_enqueue_media();
+
+		wp_enqueue_style(
+			'egnitech-one-admin-product-stories',
+			get_theme_file_uri( 'assets/css/admin-product-stories.css' ),
+			array( 'egnitech-one-admin-featured-reviews' ),
+			egnitech_one_asset_version( get_theme_file_path( 'assets/css/admin-product-stories.css' ) )
+		);
+
+		// wp-api-fetch uploads the cover made from a video.
+		wp_enqueue_script(
+			'egnitech-one-admin-product-stories',
+			get_theme_file_uri( 'assets/js/admin-product-stories.js' ),
+			array( 'wp-a11y', 'wp-api-fetch' ),
+			egnitech_one_asset_version( get_theme_file_path( 'assets/js/admin-product-stories.js' ) ),
+			array(
+				'strategy'  => 'defer',
+				'in_footer' => true,
+			)
+		);
+	}
+}
+add_action( 'admin_enqueue_scripts', 'egnitech_one_product_stories_admin_assets' );
 
 /**
  * Enqueue reading progress bar if enabled.
