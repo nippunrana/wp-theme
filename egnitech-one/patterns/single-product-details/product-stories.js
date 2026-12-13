@@ -24,6 +24,9 @@
  * Seen rings and shared links live only in the browser, never in the cached page: the stories this
  * browser has shown are kept in localStorage by key, and a link ending #story-{key} opens that
  * story. The key names its source and id, not its position, so reordering keeps old links working.
+ *
+ * What happens in the viewer is reported to product-stories-analytics.js, which sends it to Google
+ * Analytics through the page's own Google tag, if it has one.
  */
 ( () => {
 	const viewer = document.querySelector( '.egnitech-story-viewer' );
@@ -56,6 +59,7 @@
 	const video = viewer.querySelector( '.egnitech-story-viewer__video' );
 	const embedBox = viewer.querySelector( '.egnitech-story-viewer__embed' );
 	const embeds = window.egnitechOneStoryEmbeds; // Only on a product with a YouTube or Instagram story.
+	const analytics = window.egnitechOneStoryAnalytics; // Missing if a content blocker stopped its file.
 	const prevButton = viewer.querySelector( '.egnitech-story-viewer__nav.is-prev' );
 	const nextButton = viewer.querySelector( '.egnitech-story-viewer__nav.is-next' );
 	const buy = viewer.querySelector( '.egnitech-story-viewer__buy' );
@@ -156,6 +160,7 @@
 			shownSeconds = left;
 		}
 		if ( clock && done >= 1 ) {
+			analytics?.completed( story, index );
 			next();
 			return;
 		}
@@ -186,6 +191,7 @@
 	// Starts or stops the current story to match the reasons to pause, then repaints.
 	const sync = () => {
 		const run = running();
+		analytics?.playing( run );
 		timer.classList.toggle( 'is-paused', userPaused );
 		timer.setAttribute( 'aria-label', userPaused ? i18n.play : i18n.pause );
 		if ( 'video' === story.type ) {
@@ -271,6 +277,9 @@
 			// A picture the browser already holds (shown before, or the same one again) may fire
 			// no load event, so check now as well.
 			imageReady = image.complete && image.naturalWidth > 0;
+			if ( imageReady ) {
+				started();
+			}
 		}
 		sync();
 	};
@@ -289,11 +298,27 @@
 		}
 	};
 
+	// The story has loaded or started playing: the failures in a row are over, and it counts as seen.
+	const started = () => {
+		failures = 0;
+		analytics?.shown( story, index );
+	};
+
+	// A video, or a YouTube video, has played to its end.
+	const ended = () => {
+		analytics?.completed( story, index );
+		if ( reduceMotion.matches ) {
+			paint();
+		} else {
+			next();
+		}
+	};
+
 	// What the YouTube and Instagram players tell the viewer (product-stories-embeds.js).
 	const fromEmbed = {
 		wantsSound: () => soundOn,
 		loaded: () => {
-			failures = 0;
+			started();
 			window.cancelAnimationFrame( frame );
 			paint();
 		},
@@ -307,14 +332,14 @@
 			userPaused = false;
 			sync();
 		},
-		ended: () => ( reduceMotion.matches ? paint() : next() ),
+		ended,
 		failed,
 	};
 
 	image.addEventListener( 'load', () => {
 		if ( 'image' === story.type && viewer.open ) {
 			imageReady = true;
-			failures = 0;
+			started();
 			sync();
 		}
 	} );
@@ -328,17 +353,11 @@
 		duration = Number.isFinite( video.duration ) ? video.duration : 0;
 	} );
 	video.addEventListener( 'playing', () => {
-		failures = 0;
+		started();
 		window.cancelAnimationFrame( frame );
 		paint();
 	} );
-	video.addEventListener( 'ended', () => {
-		if ( reduceMotion.matches ) {
-			paint();
-		} else {
-			next();
-		}
-	} );
+	video.addEventListener( 'ended', ended );
 	video.addEventListener( 'error', () => {
 		if ( 'video' === story.type && viewer.open && video.getAttribute( 'src' ) ) {
 			failed();
@@ -356,6 +375,7 @@
 		}
 		viewer.showModal();
 		root.classList.add( 'egnitech-story-viewer-open' );
+		analytics?.opened( stories[ i ], i );
 		show( i );
 	};
 
@@ -373,6 +393,7 @@
 	};
 
 	viewer.addEventListener( 'close', () => {
+		analytics?.closed( story, index );
 		window.cancelAnimationFrame( frame );
 		clock = false;
 		video.pause();
@@ -396,6 +417,7 @@
 	} );
 
 	buy.addEventListener( 'click', () => {
+		analytics?.buyPressed( story, index );
 		buyAfterClose = true;
 		viewer.close();
 	} );
@@ -425,6 +447,9 @@
 	// YouTube's own mute button may have changed the sound since: go by what its player says.
 	sound.addEventListener( 'click', () => {
 		setSound( 'youtube' === story.type ? embeds.muted() : ! soundOn );
+		if ( soundOn ) {
+			analytics?.soundTurnedOn( story, index );
+		}
 	} );
 
 	// Holding pauses; a sideways swipe moves to the next or previous story. Either way the click

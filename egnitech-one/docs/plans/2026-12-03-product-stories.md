@@ -2,7 +2,7 @@
 
 - **Written:** 3 Dec 2026
 - **Last reviewed:** 12 Dec 2026 (WooCommerce 11.3.1 and WordPress 7.1.4, as last checked on 10 Dec)
-- **Status:** The owner answered the decisions on 12 Dec 2026. Phases 1 (Media Library stories) and 2 (site-wide stories, captions, shared links and the seen ring) were built and tested in a local copy on 12 Dec 2026, and phase 3 (YouTube and Instagram links) on 13 Dec 2026. Phases 4 and 5 are not started. The owner tests every phase in one pass after phase 5 ("Owner's test pass" below).
+- **Status:** The owner answered the decisions on 12 Dec 2026. Phases 1 (Media Library stories) and 2 (site-wide stories, captions, shared links and the seen ring) were built and tested in a local copy on 12 Dec 2026, and phases 3 (YouTube and Instagram links) and 4 (Google Analytics events) on 13 Dec 2026. Phase 5 is not started. The owner tests every phase in one pass after phase 5 ("Owner's test pass" below).
 
 ## What we are building
 
@@ -174,11 +174,20 @@ These follow from the decisions above and from rules already in `ai-context.md` 
   - **Never** write into the Custom Scripts option from code (`custom-scripts.md`).
 - **The tag comes from the GA4 Measurement ID field**, built 12 Dec 2026. Its rules are in `docs/built-systems/google-analytics.md`.
 - **homegears.in loaded no Google tag on 12 Dec 2026.** The logged-out home and product pages had no Google script and no After DOM or Delayed snippets. Nothing is recorded there until a Measurement ID is saved.
-- **Events** (exact names fixed at build): viewer opened, each story shown, story watched to the end, sound turned on, Buy Now pressed, viewer closed with the seconds watched. Each carries the product, the story's label, position and source. No personal data.
+- **Events** (built 13 Dec 2026, `patterns/single-product-details/product-stories-analytics.js`): viewer opened (`story_viewer_open`), story shown (`story_view`), watched to the end (`story_complete`), sound turned on (`story_sound_on`), Buy Now pressed (`story_buy_click`), viewer closed (`story_viewer_close`, with `story_seconds_watched`). No personal data.
+- **The viewer calls the analytics file only as `analytics?.`. Never drop the `?.`**: a content blocker may block a file whose name says analytics (EasyPrivacy's list did not match it on 13 Dec 2026), and without the file every call would throw and stop the viewer.
+- **Never rename an event or a parameter.** GA4 keeps reports and custom definitions by name: a renamed one starts again from nothing, and a custom definition's parameter cannot be changed once saved. The `story_` prefix lets one Tag Manager trigger catch them all, and keeps them apart from GA4's own events such as `video_start`.
+- **Each event names its story: `story_key` (as in shared links, so it survives relabelling and reordering), `story_label`, `story_type` (image, video, youtube or instagram) and `story_position`.** **No product parameter** (developer's choice): GA4 records the page's address and title with every event, and the page names the product.
+- **A story's view and its end count once per opening.** The viewer loops for as long as it is open, so counting every lap would let one idle shopper add views without end.
+- **A story counts as shown once it has really started**: a picture once its file has loaded, a video or YouTube video once it plays, an Instagram post once Instagram's script has run. A story skipped because it cannot load is never counted; one the browser would not start counts once the shopper presses Play.
+- **"Watched to the end" is never sent for an Instagram post** (no website can tell when one ends), nor for a picture under reduced motion, which never runs out.
+- **Seconds watched count only while the stories play**: not while paused, held or in a hidden tab. An Instagram post counts as playing for as long as it is on show.
 - **Known limits:**
   - a tag set to "Delayed" in Custom Scripts misses any event sent before it loads;
-  - with Tag Manager, the owner adds one trigger in GTM;
-  - GA4 shows event counts by itself, but a breakdown by story needs a custom dimension registered once in GA4. The steps will be written at build.
+  - a shopper who leaves the page with the viewer open sends no close event;
+  - sound turned on with YouTube's own button is not counted, only the viewer's.
+- **A breakdown by story needs the parameters registered once in GA4** (event counts by event name, or by page, need nothing): Admin > Data display > Custom definitions. Under Custom dimensions, one per parameter, scope Event: `story_key`, `story_label`, `story_type`, `story_position`. Under Custom metrics, `story_seconds_watched`, unit Seconds. Reports show them 24–48 hours later.
+- **With Tag Manager instead of the GA4 field**, the owner adds a Custom Event trigger matching the regex `^story_`, a GA4 Event tag sending the event name `{{Event}}` on that trigger, and a Data Layer Variable for each parameter above.
 
 ## Build phases
 
@@ -197,7 +206,7 @@ Each phase works on its own and is tested in a local copy before the next one st
    - an old shared link still opens the right story after reordering; a link to an unknown or switched-off story opens nothing; where the browser refuses to start a video by itself, the linked story opens paused with Play on the ring;
    - the seen ring survives a reload and carries a site-wide story's seen state to other products, and the viewer still works with the browser's storage blocked;
    - saving a changed site-wide list in Theme Options clears the page cache, including removing every story; an unchanged save does not.
-3. **YouTube and Instagram links.** **Built 13 Dec 2026.** Every check below passed in the same local copy, in Microsoft Edge at desktop and phone sizes and in WebKit (Playwright's build at iPhone 13 size), and phases 1 and 2's checks passed again. That WebKit started YouTube muted by itself, so a refused start was checked in Edge set to need a tap for any playback. Not yet tried: Safari on a real iPhone, and addresses copied in the YouTube and Instagram apps. Verify:
+3. **YouTube and Instagram links.** **Built 13 Dec 2026.** Every check below passed in the same local copy, in Microsoft Edge at desktop and phone sizes and in WebKit (Playwright's build at iPhone 13 size), and phases 1 and 2's checks passed again. That WebKit started YouTube muted by itself in phase 3's runs but refused to in phase 4's, with phase 3's viewer as well, so the start is YouTube's and WebKit's choice; a refused start shows Play on the ring and one tap plays it, in WebKit and in Edge set to need a tap for any playback. Not yet tried: Safari on a real iPhone, and addresses copied in the YouTube and Instagram apps. Verify:
    - nothing loads from YouTube or Instagram before their story opens, and a product without such a story loads no script for them;
    - with WP-CLI, ids that do not fit YouTube's or Instagram's pattern are dropped, and an id such as `12_abc` is never read as attachment 12;
    - nothing of ours lies over a YouTube player or Instagram post, and each button gets its own taps, at 360×640, 390×664, 1280×900 and 1366×650;
@@ -205,7 +214,14 @@ Each phase works on its own and is tested in a local copy before the next one st
    - an Instagram story waits for Next, has no ring or sound button, plays with a tap inside it without leaving the page, and its frame is gone after Next, Previous, Close or Buy Now;
    - a YouTube id YouTube rejects, and YouTube's or Instagram's script blocked, skip the story; when every story fails, the viewer stops on the last with Play on the ring; links to a YouTube id with `_` and to an Instagram post open those stories;
    - the box takes 18 forms of pasted address and refuses 12, Enter in its field never saves the product, and links save on a product and in the site-wide list.
-4. **Google Analytics events**, once the GA4 Measurement ID field is built. Verify in GA4's DebugView on a test property.
+4. **Google Analytics events.** **Built 13 Dec 2026.** Every check below passed in the same local copy, in Microsoft Edge, with Google's own gtag.js for a made-up Measurement ID, served from a copy; its requests were answered inside the test browser, so no event reached Google. Phases 1 to 3's checks passed again. **Not done:** GA4's DebugView or Realtime on a real property (the owner's, in the test pass). Verify:
+   - with an ID saved, the hits Google's tag builds carry each event's name and parameters; a story without a label sends no label; only the close event carries the seconds;
+   - a story's view and end count once per opening, and again in the next opening; a story skipped because it cannot load sends no view; an Instagram post never sends an end, nor a picture under reduced motion;
+   - the seconds leave out time paused with the ring and time in a hidden tab;
+   - a shared link sends the open event for its story; Buy Now sends its press and then the close, and both still leave when Buy Now goes straight to checkout;
+   - a video the browser would not start sends its view only once Play is pressed;
+   - with only a `dataLayer` on the page, every push carries every parameter; with neither, no `dataLayer` or `gtag` appears and nothing is sent;
+   - with the analytics file blocked, the viewer works as before and sends nothing.
 5. **Docs.** Move this plan's rules into `docs/built-systems/woocommerce-product-page.md` and change its row in `ai-context.md` to `Built`.
 
 ## Owner's test pass, after phase 5
@@ -218,6 +234,7 @@ One pass covers this plan, featured reviews (`2026-12-10-featured-reviews.md`) a
 - **Product stories, phase 2, the edit box on the live site:** Copy link puts the story's link on the clipboard.
 - **Product stories, phase 3, on a phone, Safari on an iPhone first:** a YouTube story plays inside the viewer, or opens with Play on the ring where the phone will not start it, and one tap plays it; the sound button turns its sound on; the round arrows either side of Buy Now move between stories. An Instagram reel plays with a tap inside its frame without leaving the page, and the frame scrolls to "View more on Instagram". Open a YouTube story once more in Low Power Mode.
 - **Product stories, phase 3, the edit box on the live site:** paste an address from the YouTube app's Share > Copy link, and one from the Instagram app's; each adds a row. If Instagram gives a `/share/` address, the box asks for the opened address instead.
+- **Product stories, phase 4, with the GA4 ID saved:** open a story, let one play to its end, turn sound on and press Buy Now; GA4's Reports > Realtime lists `story_viewer_open`, `story_view`, `story_complete`, `story_sound_on`, `story_buy_click` and `story_viewer_close`. Register the custom definitions ("Google Analytics events" above) the same day. Then play a YouTube story to its end: GA4's own YouTube tracking ("Video engagement", on by default) is left out of the copy of Google's tag a made-up ID gets, so it was never tested with the viewer. If the ring stands still or the story never moves on, switch Video engagement off: Admin > Data collection and modification > Data streams > the web stream > Enhanced measurement.
 - **Featured reviews:** a real phone and Safari, and the slider pausing while the tab is hidden.
 - **GA4:** with the owner's ID saved, Reports > Realtime or DebugView shows a visit. Saving the ID is not part of the test: GA4 records only from the day an ID is saved, so save it as soon as the code is live.
 

@@ -152,18 +152,28 @@ if ( ! function_exists( 'egnitech_one_enqueue_styles' ) ) {
 			}
 
 			// Product stories (inc/woocommerce-product-stories-display.php): the circles' style and the
-			// viewer's script, only on a product with a story to show. The YouTube and Instagram
-			// players' script only where one of those stories is shown; it loads nothing from
-			// YouTube or Instagram until such a story opens.
+			// viewer's script with its Google Analytics events, only on a product with a story to
+			// show. The YouTube and Instagram players' script only where one of those stories is
+			// shown; it loads nothing from YouTube or Instagram until such a story opens.
 			$shown_stories = egnitech_one_product_stories_to_show( (int) get_the_ID() );
 			if ( $shown_stories ) {
 				$stories_path = 'patterns/single-product-details/product-stories';
-				$stories_deps = array();
+				$stories_deps = array( 'egnitech-one-product-stories-analytics' );
 				wp_enqueue_style(
 					'egnitech-one-product-stories',
 					get_theme_file_uri( $stories_path . '.css' ),
 					array(),
 					egnitech_one_asset_version( get_theme_file_path( $stories_path . '.css' ) )
+				);
+				wp_enqueue_script(
+					'egnitech-one-product-stories-analytics',
+					get_theme_file_uri( $stories_path . '-analytics.js' ),
+					array(),
+					egnitech_one_asset_version( get_theme_file_path( $stories_path . '-analytics.js' ) ),
+					array(
+						'strategy'  => 'defer',
+						'in_footer' => true,
+					)
 				);
 				if ( array_filter( $shown_stories, static fn( array $story ): bool => 'media' !== $story['source'] ) ) {
 					wp_enqueue_script(
