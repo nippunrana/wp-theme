@@ -34,6 +34,7 @@ Also read that release's notes for changes to the block's Interactivity API stor
 6. **The "Buy Now" label** comes from `woocommerce_product_single_add_to_cart_text`. Confirm the new block's button reads that filter.
 7. **The second Buy Now button** (Add to Cart and Buy Now both on) is a `<button>` printed on `woocommerce_after_add_to_cart_button`. Inside the new block that forces legacy mode, as in item 1, so it must be rebuilt on the new block's own markup. Its per-click checkout marker (`egnitech-buy-now`) must be carried over as well.
 8. **The sticky Buy Now bar** (`sticky-buy-now.js`) finds `form.cart`, its buy button and the stepper's −/+ buttons by their current classes, and presses them. It reads the cart script's `loading` class to block a second tap. It must be pointed at the new block's controls.
+9. **Product stories** (added 13 Dec 2026; `inc/woocommerce-product-stories-display.php`, `patterns/single-product-details/product-stories.js`). The story viewer finds `form.cart` and its buy button as the sticky bar does, and presses it. The circles are `<button>`s printed on `woocommerce_before_add_to_cart_form` (the spot before the bulk-discount box), which would trip legacy mode as in item 1, and on `woocommerce_after_add_to_cart_form`: re-check that this second hook still fires outside the form.
 
 ## Goal
 

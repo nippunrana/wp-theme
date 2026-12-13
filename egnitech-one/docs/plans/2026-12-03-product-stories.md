@@ -1,8 +1,8 @@
 # Plan: product stories (story circles with videos and images on the product page)
 
 - **Written:** 3 Dec 2026
-- **Last reviewed:** 12 Dec 2026 (WooCommerce 11.3.1 and WordPress 7.1.4, as last checked on 10 Dec)
-- **Status:** The owner answered the decisions on 12 Dec 2026. Phases 1 (Media Library stories) and 2 (site-wide stories, captions, shared links and the seen ring) were built and tested in a local copy on 12 Dec 2026, and phases 3 (YouTube and Instagram links) and 4 (Google Analytics events) on 13 Dec 2026. Phase 5 is not started. The owner tests every phase in one pass after phase 5 ("Owner's test pass" below).
+- **Last reviewed:** 13 Dec 2026 (built and tested on WordPress 7.1.4 and WooCommerce 11.3.2 in a local copy)
+- **Status:** The owner answered the decisions on 12 Dec 2026. Phases 1 to 4 were built and tested in a local copy on 12–13 Dec 2026, and phase 5 moved the rules to `docs/built-systems/woocommerce-product-page.md` (Product stories) on 13 Dec 2026. The owner tests every phase in one pass ("Owner's test pass" below), once the code is on the live site.
 
 ## What we are building
 
@@ -41,7 +41,7 @@ A row of round story circles on the product page, one per story. Tapping a circl
 6. **The viewer's Buy Now button does what the page's own Buy Now does, by pressing it.** On homegears.in that adds to cart and opens the side cart (Theme Options, checked 12 Dec 2026). On a site whose Buy Now goes to checkout, the viewer goes to checkout too, so one label never means two things.
 7. **Videos start muted, with a button to turn sound on.**
 8. **On desktop the viewer is a phone-shaped panel in the middle of the dimmed page**, not full screen. Phones get the full screen.
-9. **The owner can pick a cover for any story.** Without one, the theme picks whatever costs the page least (see "Edit box").
+9. **The owner can pick a cover for any story.** Without one, the theme picks whatever costs the page least (`docs/built-systems/woocommerce-product-page.md`, Product stories).
 10. **Also in this plan** (owner said yes to each):
     - **site-wide stories**, as above;
     - **a link that opens a story**, for sharing on WhatsApp or Instagram;
@@ -105,89 +105,9 @@ Each needs its own plan if the owner wants it later.
 - **Taps on a YouTube or Instagram video go to that site's player, not to the viewer.** Tap-to-skip, hold-to-pause and swipe work only outside the video there, so on phones Previous and Next become round arrows either side of Buy Now instead of invisible tap zones over the story. The on-screen arrows and Close always work; the keys too, except while the focus is inside the player (Developer's choices).
 - **An Instagram story has no ring, no auto-advance and no sound button**, shows Instagram's own frame (account name, "View profile", likes, "View more on Instagram"), and needs a cover picked by the owner. Only posts and reels can be linked, never Instagram Stories.
 
-## Rules the build must follow
+## Rules
 
-These follow from the decisions above and from rules already in `ai-context.md` and `docs/built-systems/`. They are not open for decision in this plan.
-
-### Storage
-
-- **One meta value per product holds its ordered list; the site-wide list is one Theme Options setting in the same shape.** Each entry has a source (Media Library, YouTube or Instagram), the item's id, an optional cover image id, an optional label and caption, and an on/off switch.
-- **Never store an address.** A Media Library item is its attachment id. A YouTube story stores the 11-character video id; an Instagram story stores the post or reel code and which of the two it is. Both are parsed from the pasted link. An address breaks when the site moves or a file is replaced, and a stored link could point anywhere.
-- **Every write is cleaned by the sanitize callback registered with the meta and the setting**, as for featured reviews. It drops ids that are not images or videos and codes that do not match YouTube's or Instagram's pattern, and cuts the list to 5 (product) or 3 (site-wide). The site-wide list is cleaned again on every read, because Theme Options sanitizers exist only in wp-admin (`theme-options.md`). **Never** clean only in the save handler or the script.
-- **Labels and captions are cleaned as featured reviews' text is (`egnitech_one_featured_review_line()`), never with `sanitize_text_field()`**, which deletes "%" plus two hex characters.
-- **"Never saved" and "empty list" differ**, as for trust badges. With the box on the page (its nonce), no posted list means every story was removed. Quick Edit posts no nonce and must leave the list alone.
-- **A product's empty placement means the site's.** "Site default" is stored empty, never as a copy of the site's value. **Never** add an "apply to all products" button: it writes that copy into every product (`woocommerce-product-page.md`, Featured reviews).
-- **The per-product site-wide switch is on unless stored as `no`**, and the save handler always stores `yes` or `no`, as featured reviews' does.
-
-### Edit box and Theme Options card
-
-- **One editor serves the product box and the Theme Options card**, as featured reviews' editor does. Plain JavaScript and native HTML, with no React and no jQuery dependency. It uses `wp.media()` for picking, gives every button `type="button"`, has no nested `<form>` and no `id`s in the row `<template>`, has Move up / Move down, and announces changes through `wp-a11y`.
-- **Covers are made when a story is added, never on the product page.**
-  - An image story uses the image itself.
-  - A Media Library video with no cover chosen: the owner's browser takes a frame about one second in, uploads it to the Media Library and fills the cover field, which the owner can replace. If that browser cannot decode the video, the box says so and the page shows a plain placeholder.
-  - A YouTube or Instagram story: the box asks for a cover; without one the page shows the placeholder. **Never** use YouTube's thumbnail as a circle's cover: YouTube's rules set a 120×70 minimum for a thumbnail that starts playback (research above). Instagram supplies no thumbnail at all.
-  - **Never** make covers in PHP from the video: it needs FFmpeg on the server, which breaks the no-manual-setup rule. **Never** show a video's first frame on the product page with `preload="metadata"`: it downloads video with the page.
-- **Warnings appear under a story's row in the box:**
-  - the server's upload limit, printed live with `wp_max_upload_size()`, so it is right on any server;
-  - a video over 20MB or longer than 60 seconds (developer's starting numbers), from what WordPress records for the file;
-  - a sideways video or picture, which gets black bars in an upright story. For a video this comes from the frame the browser decodes when the story is added. **Never** take it from the width and height WordPress records: phones store an upright video sideways with a note to turn it, so the recorded size would flag every phone video. Checked 12 Dec 2026 with such a file: WordPress recorded 1280×720, and the browser decoded and played it at 720×1280. This warning therefore shows only when the story is added, not after a reload;
-  - a `.mov` file, which not every browser plays. The box suggests saving it as MP4.
-  - **Never** ask site owners to change a server limit (owner's rule: no manual setup).
-- **The Theme Options traps apply to the new card** (`theme-options.md`):
-  - register each setting under the same condition its field is printed under (WooCommerce active);
-  - give each default the same value in all three places;
-  - an unticked box is stored as `''`, never `no`;
-  - add every setting the front end reads to `egnitech_one_prime_options()`.
-- **Changing any stories setting clears the whole page cache**, as featured reviews' settings do (`page-cache.md`). Saving a product already purges that product's page.
-
-### Product page
-
-- **Print the circles from a `render_block` filter or a WooCommerce hook. Never add a Shortcode block to the pattern**: a Single Product template saved in the Site Editor keeps its old copy (`templates-and-patterns.md`).
-  - **Above the title:** at the top of the `egnitech-product-info-column` group, which exists in both Gallery Layout modes.
-  - **Below the title:** put before the product's own price block, which is picked out by `isDescendentOfSingleProductTemplate`, as the sale badge in `inc/theme-setup.php` picks it out. **Never** filter `core/post-title` or the rating block for every page: related products' titles use the same blocks.
-  - **Below the gallery, below the button, before the bulk-discount box:** the featured reviews' hooks, each running after the reviews. Before the box, that means a priority between the reviews' 10 and the box's 15.
-  - The Add to Cart + Options migration warning written for featured reviews applies here too (`woocommerce-product-page.md`).
-- **The page is cached whole, so PHP never decides which device is looking.** Print a row of circles at each chosen spot: once when both screen sizes share a spot, otherwise twice, with CSS at 992px hiding one. Print **one** viewer `<dialog>` at the end of the page. The rows carry no `id`s; the shared link and the seen ring work on whichever row is showing.
-- **A product with no switched-on stories prints nothing and loads no story CSS or JS.** Register the script and stylesheet once, enqueue them only on product pages that have stories, and version each with `egnitech_one_asset_version()` (`assets-and-versioning.md`).
-- **Nothing heavy loads with the page.** The circles show small cover images, lazy-loaded. A video, YouTube's player and Instagram's `embed.js` load only when their story opens. **Never** autoplay anything in the circles: product-page weight is the owner's concern.
-- **The seen ring and the shared link live in the browser**: `localStorage`, and the `#` part of the address, which never reaches the server or the page cache. **Never** pick a story order or a seen state in PHP.
-
-### Viewer
-
-- **A `<dialog>` opened with `showModal()`, printed once at the end of the page. Never put it inside the gallery column**: that column is sticky on desktop and traps anything inside it under other layers, which is why the gallery's lightbox is moved to `<body>` (`woocommerce-product-page.md`). Give it its own element ids, never the gallery's.
-- **Buy Now closes the viewer and stops playback, then presses the page's real button**, as the sticky Buy Now bar does. A modal dialog makes the rest of the page unclickable, and the side cart is an ordinary page element, not a dialog (checked on homegears.in, 12 Dec 2026). It would open underneath the viewer, out of reach. **Never** give the viewer its own form, quantity or add-to-cart request. On a variable product with no choice made, close the viewer and scroll to the option choices.
-  - **The viewer's button is the page's main button**, as the sticky bar's is: Buy Now when it is on, otherwise Add to Cart. Two kinds of product have no button in the viewer: one with no button on the page (it cannot be bought), and a grouped product, whose button needs quantities chosen first. The sticky bar skips grouped products for the same reason.
-- **Media Library videos play in one `<video>` element whose source changes.** It is printed in the viewer with no source until a video story opens, has `playsinline`, and stays `muted` until the shopper turns sound on. A fresh element per story risks iPhone starting the next video silent or not at all. Test on an iPhone first.
-- **YouTube:** the player comes from `youtube-nocookie.com`, and YouTube's player script loads when the first YouTube story opens. The ring and auto-advance read the player's time and end. A video YouTube refuses to embed is skipped.
-- **Instagram:** Instagram's own embed code and `embed.js`, loaded when the first Instagram story opens.
-- **Moving content must be stoppable (WCAG 2.2.2).**
-  - The ring pauses and resumes. Holding a finger or the mouse down pauses, Space pauses, and playback pauses while the tab is hidden.
-  - Left and Right move between stories, and Escape closes the viewer, returning focus to the circle, except while the focus is inside a YouTube or Instagram player (Developer's choices).
-  - **With `prefers-reduced-motion`, nothing moves on by itself**: the shopper taps Next.
-- **Sound, once turned on, stays on until the viewer closes.**
-- **Standing theme rules apply**: CSS scoped to the feature's own classes, `light-dark()` for colours, `var(--egnitech-on-accent, …)` for text on the Accent, `:focus-visible` rings, inline SVG icons with `width` and `height`, PHP 8.4 and WordPress 7.0 features only, `declare(strict_types=1);`, and no new file over 600 lines.
-
-### Google Analytics events
-
-- **The story script sends events to whatever Google tag the page already has**: through `gtag()` when it exists, otherwise as a `dataLayer` push for Tag Manager. With neither, it sends nothing.
-  - **Never** load Google's tag from the story script.
-  - **Never** write into the Custom Scripts option from code (`custom-scripts.md`).
-- **The tag comes from the GA4 Measurement ID field**, built 12 Dec 2026. Its rules are in `docs/built-systems/google-analytics.md`.
-- **homegears.in loaded no Google tag on 12 Dec 2026.** The logged-out home and product pages had no Google script and no After DOM or Delayed snippets. Nothing is recorded there until a Measurement ID is saved.
-- **Events** (built 13 Dec 2026, `patterns/single-product-details/product-stories-analytics.js`): viewer opened (`story_viewer_open`), story shown (`story_view`), watched to the end (`story_complete`), sound turned on (`story_sound_on`), Buy Now pressed (`story_buy_click`), viewer closed (`story_viewer_close`, with `story_seconds_watched`). No personal data.
-- **The viewer calls the analytics file only as `analytics?.`. Never drop the `?.`**: a content blocker may block a file whose name says analytics (EasyPrivacy's list did not match it on 13 Dec 2026), and without the file every call would throw and stop the viewer.
-- **Never rename an event or a parameter.** GA4 keeps reports and custom definitions by name: a renamed one starts again from nothing, and a custom definition's parameter cannot be changed once saved. The `story_` prefix lets one Tag Manager trigger catch them all, and keeps them apart from GA4's own events such as `video_start`.
-- **Each event names its story: `story_key` (as in shared links, so it survives relabelling and reordering), `story_label`, `story_type` (image, video, youtube or instagram) and `story_position`.** **No product parameter** (developer's choice): GA4 records the page's address and title with every event, and the page names the product.
-- **A story's view and its end count once per opening.** The viewer loops for as long as it is open, so counting every lap would let one idle shopper add views without end.
-- **A story counts as shown once it has really started**: a picture once its file has loaded, a video or YouTube video once it plays, an Instagram post once Instagram's script has run. A story skipped because it cannot load is never counted; one the browser would not start counts once the shopper presses Play.
-- **"Watched to the end" is never sent for an Instagram post** (no website can tell when one ends), nor for a picture under reduced motion, which never runs out.
-- **Seconds watched count only while the stories play**: not while paused, held or in a hidden tab. An Instagram post counts as playing for as long as it is on show.
-- **Known limits:**
-  - a tag set to "Delayed" in Custom Scripts misses any event sent before it loads;
-  - a shopper who leaves the page with the viewer open sends no close event;
-  - sound turned on with YouTube's own button is not counted, only the viewer's.
-- **A breakdown by story needs the parameters registered once in GA4** (event counts by event name, or by page, need nothing): Admin > Data display > Custom definitions. Under Custom dimensions, one per parameter, scope Event: `story_key`, `story_label`, `story_type`, `story_position`. Under Custom metrics, `story_seconds_watched`, unit Seconds. Reports show them 24–48 hours later.
-- **With Tag Manager instead of the GA4 field**, the owner adds a Custom Event trigger matching the regex `^story_`, a GA4 Event tag sending the event name `{{Event}}` on that trigger, and a Data Layer Variable for each parameter above.
+Moved to `docs/built-systems/woocommerce-product-page.md` (Product stories) when built (13 Dec 2026). That file is canonical; this one keeps the decisions, research and build record. The owner's Google Analytics steps moved to "The owner's Google Analytics setup" below.
 
 ## Build phases
 
@@ -222,7 +142,7 @@ Each phase works on its own and is tested in a local copy before the next one st
    - a video the browser would not start sends its view only once Play is pressed;
    - with only a `dataLayer` on the page, every push carries every parameter; with neither, no `dataLayer` or `gtag` appears and nothing is sent;
    - with the analytics file blocked, the viewer works as before and sends nothing.
-5. **Docs.** Move this plan's rules into `docs/built-systems/woocommerce-product-page.md` and change its row in `ai-context.md` to `Built`.
+5. **Docs.** **Done 13 Dec 2026.** This plan's rules moved to `docs/built-systems/woocommerce-product-page.md` (Product stories), and its row in `ai-context.md` is `Built`.
 
 ## Owner's test pass, after phase 5
 
@@ -234,13 +154,19 @@ One pass covers this plan, featured reviews (`2026-12-10-featured-reviews.md`) a
 - **Product stories, phase 2, the edit box on the live site:** Copy link puts the story's link on the clipboard.
 - **Product stories, phase 3, on a phone, Safari on an iPhone first:** a YouTube story plays inside the viewer, or opens with Play on the ring where the phone will not start it, and one tap plays it; the sound button turns its sound on; the round arrows either side of Buy Now move between stories. An Instagram reel plays with a tap inside its frame without leaving the page, and the frame scrolls to "View more on Instagram". Open a YouTube story once more in Low Power Mode.
 - **Product stories, phase 3, the edit box on the live site:** paste an address from the YouTube app's Share > Copy link, and one from the Instagram app's; each adds a row. If Instagram gives a `/share/` address, the box asks for the opened address instead.
-- **Product stories, phase 4, with the GA4 ID saved:** open a story, let one play to its end, turn sound on and press Buy Now; GA4's Reports > Realtime lists `story_viewer_open`, `story_view`, `story_complete`, `story_sound_on`, `story_buy_click` and `story_viewer_close`. Register the custom definitions ("Google Analytics events" above) the same day. Then play a YouTube story to its end: GA4's own YouTube tracking ("Video engagement", on by default) is left out of the copy of Google's tag a made-up ID gets, so it was never tested with the viewer. If the ring stands still or the story never moves on, switch Video engagement off: Admin > Data collection and modification > Data streams > the web stream > Enhanced measurement.
+- **Product stories, phase 4, with the GA4 ID saved:** open a story, let one play to its end, turn sound on and press Buy Now; GA4's Reports > Realtime lists `story_viewer_open`, `story_view`, `story_complete`, `story_sound_on`, `story_buy_click` and `story_viewer_close`. Register the custom definitions ("The owner's Google Analytics setup" below) the same day. Then play a YouTube story to its end: GA4's own YouTube tracking ("Video engagement", on by default) is left out of the copy of Google's tag a made-up ID gets, so it was never tested with the viewer. If the ring stands still or the story never moves on, switch Video engagement off: Admin > Data collection and modification > Data streams > the web stream > Enhanced measurement.
 - **Featured reviews:** a real phone and Safari, and the slider pausing while the tab is hidden.
 - **GA4:** with the owner's ID saved, Reports > Realtime or DebugView shows a visit. Saving the ID is not part of the test: GA4 records only from the day an ID is saved, so save it as soon as the code is live.
 
+## The owner's Google Analytics setup
+
+- **homegears.in loaded no Google tag on 12 Dec 2026.** The logged-out home and product pages had no Google script and no After DOM or Delayed snippets. Nothing is recorded there until a Measurement ID is saved.
+- **A breakdown by story needs the parameters registered once in GA4** (event counts by event name, or by page, need nothing): Admin > Data display > Custom definitions. Under Custom dimensions, one per parameter, scope Event: `story_key`, `story_label`, `story_type`, `story_position`. Under Custom metrics, `story_seconds_watched`, unit Seconds. Reports show them 24–48 hours later.
+- **With Tag Manager instead of the GA4 field**, the owner adds a Custom Event trigger matching the regex `^story_`, a GA4 Event tag sending the event name `{{Event}}` on that trigger, and a Data Layer Variable for each parameter above.
+
 ## Things to check when this is started
 
-- **The Add to Cart + Options migration** (`2026-11-15-add-to-cart-options-migration.md`) replaces the button the viewer presses. If that migration starts first, the viewer's button is built against the new block.
+- **The Add to Cart + Options migration** (`2026-11-15-add-to-cart-options-migration.md`) replaces the button the viewer presses. The stories were built first, against the current block, so that migration must re-point the viewer and move the circles' spot before the bulk-discount box (its item 9, added 13 Dec 2026).
 - **Crowding.** Featured reviews and stories can share a spot, such as below the button on phones. Check the details column there.
 - **Safari on iPhone first.** It plays inline video only with `playsinline`, and autoplays only with `muted`.
 - **Instagram, checked 13 Dec 2026** in Edge and in WebKit (Playwright's build at iPhone 13 size), not on a real iPhone: the embed is built from the stored code with Instagram's embed code and `embed.js`, with no call to its oEmbed endpoint, and a reel plays inline with sound inside the viewer's dialog. The freeze on the first frame reported in a [WordPress support thread](https://wordpress.org/support/?p=18516976) did not happen.
