@@ -457,3 +457,104 @@ html.egnitech-story-viewer-open {
 .egnitech-story-viewer__nav:focus-visible {
 	outline-offset: -4px;
 }
+
+/* ----- YouTube and Instagram stories (.is-embed) ----- */
+
+/* Their players take taps of their own, so nothing of the viewer's lies over them: the bars and
+   buttons go above the player, the caption and Buy Now below it, on plain black. The panel is at
+   least 360px wide (Instagram's post is never narrower than 326px), and scrolls on a screen too
+   short for a 200px player (YouTube's smallest). Touches may scroll up and down here, never
+   sideways: a sideways swipe around the player is still the script's. */
+.egnitech-story-viewer.is-embed {
+	--egnitech-story-width: max(360px, var(--egnitech-story-height) * 9 / 16);
+}
+
+.egnitech-story-viewer.is-embed .egnitech-story-viewer__panel {
+	display: flex;
+	flex-direction: column;
+	overflow-y: auto;
+	touch-action: pan-y;
+}
+
+/* No z-index: on a flex item it would still apply, and the strips would lie over the arrows. */
+.egnitech-story-viewer.is-embed .egnitech-story-viewer__top {
+	position: static;
+	z-index: auto;
+	order: -1;
+	padding-bottom: 10px;
+	background: none;
+}
+
+.egnitech-story-viewer.is-embed .egnitech-story-viewer__stage {
+	position: relative;
+	flex: 1;
+	min-height: 200px;
+}
+
+.egnitech-story-viewer.is-embed .egnitech-story-viewer__foot {
+	position: static;
+	z-index: auto;
+	padding-top: 12px;
+	background: none;
+}
+
+/* Instagram's post is taller than most screens: it scrolls between the bars and Buy Now. */
+.egnitech-story-viewer__embed {
+	position: absolute;
+	inset: 0;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+}
+
+/* Instagram's post at its narrowest (326px), centred: wider, it grows taller and the reel itself
+   no longer fits a phone without scrolling. Its frame sets its own margins, so the slot centres it. */
+.egnitech-story-viewer__instagram {
+	display: flex;
+	justify-content: center;
+}
+
+.egnitech-story-viewer__youtube,
+.egnitech-story-viewer__youtube iframe {
+	display: block;
+	width: 100%;
+	height: 100%;
+}
+
+/* Below 992px, Previous and Next become round arrows either side of Buy Now: as tap zones they would
+   lie over the player. The bottom strip stays for them when it has nothing else to show. */
+@media (max-width: 991px) {
+	.egnitech-story-viewer.is-embed .egnitech-story-viewer__nav {
+		top: auto;
+		bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+		display: grid;
+		place-items: center;
+		width: 48px;
+		height: 48px;
+		border-radius: 50%;
+		background: rgb(255 255 255 / 0.15);
+	}
+
+	.egnitech-story-viewer.is-embed .egnitech-story-viewer__nav.is-prev {
+		left: 16px;
+	}
+
+	.egnitech-story-viewer.is-embed .egnitech-story-viewer__nav.is-next {
+		right: 16px;
+	}
+
+	.egnitech-story-viewer.is-embed .egnitech-story-viewer__nav svg {
+		display: block;
+	}
+
+	.egnitech-story-viewer.is-embed .egnitech-story-viewer__buy {
+		width: auto;
+		min-height: 48px;
+		margin-inline: 60px;
+	}
+
+	/* One class more than the rule that hides an empty strip, which it overrides. */
+	.egnitech-story-viewer.is-embed .egnitech-story-viewer__panel .egnitech-story-viewer__foot:has(.egnitech-story-viewer__buy[hidden]) {
+		display: flex;
+		padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+	}
+}

@@ -183,10 +183,32 @@
 
 .egnitech-product-stories-editor__footer {
 	display: flex;
+	flex-wrap: wrap;
 	align-items: center;
 	justify-content: space-between;
 	gap: 12px;
 	margin-top: 12px;
+}
+
+/* The YouTube or Instagram address, between the Add button and the counter. */
+.egnitech-product-stories-editor__link {
+	display: flex;
+	flex: 1 1 280px;
+	gap: 6px;
+}
+
+.egnitech-product-stories-editor__url {
+	flex: 1;
+	min-width: 0;
+}
+
+.egnitech-product-stories-editor__link-error,
+.egnitech-product-stories-editor__help {
+	margin: 8px 0 0;
+}
+
+.egnitech-product-stories-editor__link-error {
+	color: #d63638;
 }
 
 .wp-core-ui .egnitech-product-stories-editor__add {

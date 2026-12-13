@@ -164,11 +164,24 @@ function egnitech_one_product_story_file( int $id ): array {
 }
 
 /**
- * Prints the story rows, the Add button and the row template the script clones. Serves the
- * product's box and the site-wide list in Theme Options.
+ * What the box calls a YouTube or Instagram story, by its source (YouTube) or kind (Instagram).
+ *
+ * @return array<string, string>
+ */
+function egnitech_one_product_story_link_names(): array {
+	return array(
+		'youtube' => __( 'YouTube video', 'egnitech-one' ),
+		'reel'    => __( 'Instagram reel', 'egnitech-one' ),
+		'p'       => __( 'Instagram post', 'egnitech-one' ),
+	);
+}
+
+/**
+ * Prints the story rows, the Add button, the field for a YouTube or Instagram address, and the row
+ * template the script clones. Serves the product's box and the site-wide list in Theme Options.
  *
  * @param string $name    The posted field: rows post as {$name}[n][…].
- * @param list<array{id: int, cover: int, label: string, caption: string, active: bool}> $stories The stories, in order.
+ * @param list<array{source: string, id: int|string, kind: string, cover: int, label: string, caption: string, active: bool}> $stories The stories, in order.
  * @param int    $post_id The product new covers are attached to; 0 for the site-wide list.
  * @param int    $limit   Most stories the list can hold.
  * @param string $link    The published product's address, for its saved rows' Copy link; '' for none.
@@ -206,17 +219,24 @@ function egnitech_one_render_product_stories_editor( string $name, array $storie
 		'mov'          => __( 'A .mov file: some phones and browsers cannot play it. Save it as MP4 and add that instead.', 'egnitech-one' ),
 		'copied'       => __( 'Link copied. It opens this story while the story is switched on.', 'egnitech-one' ),
 		'copyThis'     => __( 'Copy this link:', 'egnitech-one' ),
+		'linkNames'    => egnitech_one_product_story_link_names(),
+		'notLink'      => __( 'Not a YouTube or Instagram link. Paste the address of a YouTube video or Short, or of an Instagram post or reel.', 'egnitech-one' ),
+		'stories'      => __( 'Instagram stories vanish after a day, so they cannot be added. Use a post or reel.', 'egnitech-one' ),
+		'share'        => __( 'A share link hides the post\'s address. Open it, copy the address your browser then shows, and paste that.', 'egnitech-one' ),
+		'noCover'      => __( 'No cover: its circle shows a play sign. Choose one, such as a screenshot of the video.', 'egnitech-one' ),
 	);
 
 	$empty_story = array(
+		'source'  => 'media',
 		'id'      => 0,
+		'kind'    => '',
 		'cover'   => 0,
 		'label'   => '',
 		'caption' => '',
 		'active'  => true,
 	);
 	?>
-	<div class="egnitech-product-stories-editor<?php echo 0 === $count ? ' is-empty' : ''; ?>" data-limit="<?php echo (int) $limit; ?>" data-next-index="<?php echo (int) $count; ?>" data-post="<?php echo (int) $post_id; ?>" data-warn-bytes="<?php echo (int) ( EGNITECH_ONE_PRODUCT_STORY_WARN_MB * MB_IN_BYTES ); ?>" data-warn-seconds="<?php echo (int) EGNITECH_ONE_PRODUCT_STORY_WARN_SECONDS; ?>" data-i18n="<?php echo esc_attr( (string) wp_json_encode( $i18n ) ); ?>">
+	<div class="egnitech-product-stories-editor<?php echo 0 === $count ? ' is-empty' : ''; ?>" data-limit="<?php echo (int) $limit; ?>" data-next-index="<?php echo (int) $count; ?>" data-post="<?php echo (int) $post_id; ?>" data-warn-bytes="<?php echo (int) ( EGNITECH_ONE_PRODUCT_STORY_WARN_MB * MB_IN_BYTES ); ?>" data-warn-seconds="<?php echo (int) EGNITECH_ONE_PRODUCT_STORY_WARN_SECONDS; ?>" data-id-patterns="<?php echo esc_attr( (string) wp_json_encode( egnitech_one_product_story_id_patterns() ) ); ?>" data-i18n="<?php echo esc_attr( (string) wp_json_encode( $i18n ) ); ?>">
 		<ul class="egnitech-product-stories-editor__list">
 			<?php
 			foreach ( $stories as $index => $story ) {
@@ -232,8 +252,15 @@ function egnitech_one_render_product_stories_editor( string $name, array $storie
 				<span class="dashicons dashicons-plus-alt2" aria-hidden="true"></span>
 				<?php esc_html_e( 'Add story', 'egnitech-one' ); ?>
 			</button>
+			<?php /* No name: the address is never sent with the form, only the story the script makes of it. */ ?>
+			<span class="egnitech-product-stories-editor__link">
+				<input type="text" inputmode="url" autocomplete="off" class="egnitech-product-stories-editor__url" aria-label="<?php esc_attr_e( 'YouTube or Instagram link', 'egnitech-one' ); ?>" placeholder="<?php esc_attr_e( 'Or paste a YouTube or Instagram link', 'egnitech-one' ); ?>" <?php disabled( $count >= $limit ); ?> />
+				<button type="button" class="button egnitech-product-stories-editor__add-link" <?php disabled( $count >= $limit ); ?>><?php esc_html_e( 'Add link', 'egnitech-one' ); ?></button>
+			</span>
 			<span class="egnitech-product-stories-editor__count"><?php echo esc_html( sprintf( $count_format, $count, $limit ) ); ?></span>
 		</div>
+		<p class="egnitech-product-stories-editor__link-error" hidden></p>
+		<p class="description egnitech-product-stories-editor__help"><?php esc_html_e( 'A YouTube video or Short plays like your own videos, if its owner allows embedding (most do). An Instagram post or reel shows in Instagram\'s own frame, with its name and buttons, and stays until the shopper moves on. Neither brings a cover: choose one.', 'egnitech-one' ); ?></p>
 
 		<template class="egnitech-product-stories-editor__template">
 			<?php egnitech_one_render_product_story_item( $name, '__INDEX__', $empty_story, '' ); ?>
@@ -248,12 +275,12 @@ function egnitech_one_render_product_stories_editor( string $name, array $storie
  *
  * @param string $name  The posted field the row belongs to.
  * @param string $index Position in the posted list.
- * @param array{id: int, cover: int, label: string, caption: string, active: bool} $story The story.
+ * @param array{source: string, id: int|string, kind: string, cover: int, label: string, caption: string, active: bool} $story The story.
  * @param string $link  The published product's address, for a saved row's Copy link; '' for none.
  */
 function egnitech_one_render_product_story_item( string $name, string $index, array $story, string $link ): void {
 	$field = $name . '[' . $index . ']';
-	$file  = $story['id'] ? egnitech_one_product_story_file( $story['id'] ) : array(
+	$file  = array(
 		'type'    => '',
 		'name'    => '',
 		'facts'   => '',
@@ -261,9 +288,18 @@ function egnitech_one_render_product_story_item( string $name, string $index, ar
 		'seconds' => 0,
 		'mime'    => '',
 	);
+	// A YouTube or Instagram id never reaches an attachment function: "12_abc" would read as attachment 12.
+	if ( 'media' !== $story['source'] ) {
+		$file['type']  = $story['source'];
+		$file['name']  = egnitech_one_product_story_link_names()[ 'youtube' === $story['source'] ? 'youtube' : $story['kind'] ];
+		$file['facts'] = 'youtube' === $story['source'] ? 'youtu.be/' . $story['id'] : 'instagram.com/' . $story['kind'] . '/' . $story['id'] . '/';
+	} elseif ( $story['id'] ) {
+		$file = egnitech_one_product_story_file( $story['id'] );
+	}
 	// A picture is its own cover until another is chosen.
 	$own     = 'image' === $file['type'] ? (string) wp_get_attachment_image_url( $story['id'], 'thumbnail' ) : '';
 	$preview = $story['cover'] ? (string) wp_get_attachment_image_url( $story['cover'], 'thumbnail' ) : $own;
+	$icon    = 'media' === $story['source'] ? 'format-video' : $story['source'];
 	?>
 	<li class="egnitech-product-story-item" data-type="<?php echo esc_attr( $file['type'] ); ?>" data-bytes="<?php echo (int) $file['bytes']; ?>" data-seconds="<?php echo (int) $file['seconds']; ?>" data-mime="<?php echo esc_attr( $file['mime'] ); ?>" data-own-cover="<?php echo esc_url( $own ); ?>">
 		<div class="egnitech-product-story-item__head">
@@ -274,7 +310,7 @@ function egnitech_one_render_product_story_item( string $name, string $index, ar
 
 			<span class="egnitech-product-story-item__cover">
 				<img src="<?php echo esc_url( $preview ); ?>" alt="" width="48" height="48"<?php echo '' === $preview ? ' hidden' : ''; ?> />
-				<span class="dashicons dashicons-format-video" aria-hidden="true"<?php echo '' === $preview ? '' : ' hidden'; ?>></span>
+				<span class="dashicons dashicons-<?php echo esc_attr( $icon ); ?>" aria-hidden="true"<?php echo '' === $preview ? '' : ' hidden'; ?>></span>
 			</span>
 
 			<span class="egnitech-product-story-item__file">
@@ -310,7 +346,9 @@ function egnitech_one_render_product_story_item( string $name, string $index, ar
 
 		<ul class="egnitech-product-story-item__warnings" hidden></ul>
 
-		<input type="hidden" name="<?php echo esc_attr( $field ); ?>[id]" value="<?php echo (int) $story['id']; ?>" />
+		<input type="hidden" name="<?php echo esc_attr( $field ); ?>[source]" value="<?php echo esc_attr( $story['source'] ); ?>" />
+		<input type="hidden" name="<?php echo esc_attr( $field ); ?>[id]" value="<?php echo esc_attr( (string) $story['id'] ); ?>" />
+		<input type="hidden" name="<?php echo esc_attr( $field ); ?>[kind]" value="<?php echo esc_attr( $story['kind'] ); ?>" />
 		<input type="hidden" name="<?php echo esc_attr( $field ); ?>[cover]" value="<?php echo (int) $story['cover']; ?>" />
 	</li>
 	<?php
