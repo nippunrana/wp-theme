@@ -7,7 +7,7 @@ declare(strict_types=1);
  * circles go); the product page is in inc/woocommerce-product-stories-display.php, and the
  * product's box, its save handler and the Theme Options card in
  * inc/woocommerce-product-stories-admin.php. The settings are registered in inc/admin-options.php.
- * Rules: docs/plans/2026-12-03-product-stories.md.
+ * Rules: docs/built-systems/woocommerce-product-page.md (Product stories).
  *
  * A story is stored by what names it at its source, never by its address: a Media Library file by
  * its id, a YouTube video by its id, an Instagram post or reel by its code and which of the two it
