@@ -1,8 +1,12 @@
 /**
  * Product Stories rows (inc/woocommerce-product-stories-admin.php), in the product's Product
- * Stories box and the site-wide list in Theme Options: add stories from the Media Library, remove
- * and reorder them, choose a cover, warn about files that will play badly, and copy a saved story's
- * shared link.
+ * Stories box and the site-wide list in Theme Options: add stories from the Media Library or from a
+ * pasted YouTube or Instagram address, remove and reorder them, choose a cover, warn about files
+ * that will play badly, and copy a saved story's shared link.
+ *
+ * A pasted address is read here, and only the story it names is kept: the source, its id and, for
+ * Instagram, post or reel. The ids must fit the patterns the server checks them against
+ * (egnitech_one_product_story_id_patterns()).
  *
  * The rows are ordinary fields of the product form, named {field}[n][…]. The form posts them in
  * on-screen order, which is the order the product page shows. A new row is a clone of the editor's
@@ -113,6 +117,10 @@
 		const warnBytes = Number( editor.dataset.warnBytes );
 		const warnSeconds = Number( editor.dataset.warnSeconds );
 		const i18n = JSON.parse( editor.dataset.i18n );
+		const patterns = JSON.parse( editor.dataset.idPatterns );
+		const linkInput = editor.querySelector( '.egnitech-product-stories-editor__url' );
+		const linkButton = editor.querySelector( '.egnitech-product-stories-editor__add-link' );
+		const linkError = editor.querySelector( '.egnitech-product-stories-editor__link-error' );
 		let nextIndex = Number( editor.dataset.nextIndex );
 
 		const rows = () => [ ...list.children ];
@@ -126,6 +134,8 @@
 			const all = rows();
 			counter.textContent = fill( i18n.count, all.length, limit );
 			addButton.disabled = all.length >= limit;
+			linkInput.disabled = all.length >= limit;
+			linkButton.disabled = all.length >= limit;
 			editor.classList.toggle( 'is-empty', 0 === all.length );
 			all.forEach( ( row, i ) => {
 				row.querySelector( '[data-action="up"]' ).disabled = 0 === i;
@@ -157,6 +167,9 @@
 			}
 			if ( 'video/quicktime' === mime ) {
 				messages.push( i18n.mov );
+			}
+			if ( ( 'youtube' === type || 'instagram' === type ) && '0' === coverInput( row ).value ) {
+				messages.push( i18n.noCover );
 			}
 			const box = row.querySelector( '.egnitech-product-story-item__warnings' );
 			box.replaceChildren( ...messages.map( ( message ) => Object.assign( document.createElement( 'li' ), { textContent: message } ) ) );
@@ -207,16 +220,31 @@
 				} );
 		};
 
-		const addStory = ( media ) => {
-			if ( rows().length >= limit || ! [ 'image', 'video' ].includes( media.type ) ) {
-				return;
-			}
-			const isVideo = 'video' === media.type;
+		// A new row from the template, numbered so that no other row shares its fields.
+		const clone = () => {
 			const row = template.content.firstElementChild.cloneNode( true );
 			row.querySelectorAll( '[name]' ).forEach( ( field ) => {
 				field.name = field.name.replace( '__INDEX__', String( nextIndex ) );
 			} );
 			nextIndex++;
+			return row;
+		};
+
+		// Puts a new row at the end and moves the focus to its label.
+		const insert = ( row ) => {
+			list.append( row );
+			warn( row );
+			refresh();
+			row.querySelector( '.egnitech-product-story-item__label' ).focus();
+			announce( fill( i18n.added, rows().length, rows().length ) );
+		};
+
+		const addStory = ( media ) => {
+			if ( rows().length >= limit || ! [ 'image', 'video' ].includes( media.type ) ) {
+				return;
+			}
+			const isVideo = 'video' === media.type;
+			const row = clone();
 
 			row.querySelector( 'input[name$="[id]"]' ).value = String( media.id );
 			Object.assign( row.dataset, {
@@ -232,21 +260,85 @@
 			row.querySelector( '.egnitech-product-story-item__name' ).textContent = media.filename;
 			row.querySelector( '.egnitech-product-story-item__facts' ).textContent = [ isVideo ? i18n.video : i18n.picture, isVideo ? media.fileLength : '', media.filesizeHumanReadable ].filter( Boolean ).join( ' · ' );
 			setCover( row, 0, '' );
-
-			list.append( row );
-			warn( row );
-			refresh();
-			row.querySelector( '.egnitech-product-story-item__label' ).focus();
-			announce( fill( i18n.added, rows().length, rows().length ) );
+			insert( row );
 			if ( isVideo ) {
 				coverFromVideo( row, media );
 			}
+		};
+
+		// The story a pasted address names, as { source, id, kind }, or { error } to show the owner.
+		// Takes the addresses YouTube's and Instagram's Share and Copy link buttons give, with or
+		// without www., m. or https://, and ignores what follows the id (?si=, ?igsh=, &t=).
+		const parseLink = ( text ) => {
+			let url = null;
+			try {
+				url = new URL( /^https?:\/\//i.test( text ) ? text : `https://${ text }` );
+			} catch {
+				return { error: i18n.notLink };
+			}
+			const host = url.hostname.replace( /^(www|m)\./, '' );
+			const path = url.pathname.split( '/' ).filter( Boolean );
+			const story = { source: '', id: '', kind: '' };
+			if ( 'youtu.be' === host ) {
+				Object.assign( story, { source: 'youtube', id: path[ 0 ] } );
+			} else if ( 'youtube.com' === host || 'youtube-nocookie.com' === host ) {
+				const id = 'watch' === path[ 0 ] ? url.searchParams.get( 'v' ) : [ 'shorts', 'embed', 'live' ].includes( path[ 0 ] ) && path[ 1 ];
+				Object.assign( story, { source: 'youtube', id } );
+			} else if ( 'instagram.com' === host ) {
+				// A share link names no post (it only forwards to one), and a story is gone in a day.
+				if ( 'share' === path[ 0 ] || 'stories' === path[ 0 ] ) {
+					return { error: i18n[ path[ 0 ] ] };
+				}
+				// The address may start with the account's name: instagram.com/{name}/reel/{code}/.
+				const at = [ 'p', 'reel', 'reels' ].includes( path[ 0 ] ) ? 0 : 1;
+				if ( [ 'p', 'reel', 'reels' ].includes( path[ at ] ) ) {
+					Object.assign( story, { source: 'instagram', id: path[ at + 1 ], kind: 'p' === path[ at ] ? 'p' : 'reel' } );
+				}
+			}
+			return story.source && new RegExp( `^(?:${ patterns[ story.source ] })$` ).test( story.id || '' ) ? story : { error: i18n.notLink };
+		};
+
+		const addLink = () => {
+			const text = linkInput.value.trim();
+			if ( ! text || rows().length >= limit ) {
+				return;
+			}
+			const story = parseLink( text );
+			linkError.textContent = story.error || '';
+			linkError.hidden = ! story.error;
+			if ( story.error ) {
+				announce( story.error );
+				return;
+			}
+			const row = clone();
+			row.querySelector( 'input[name$="[source]"]' ).value = story.source;
+			row.querySelector( 'input[name$="[id]"]' ).value = story.id;
+			row.querySelector( 'input[name$="[kind]"]' ).value = story.kind;
+			row.dataset.type = story.source;
+			row.querySelector( '.egnitech-product-story-item__name' ).textContent = i18n.linkNames[ 'youtube' === story.source ? 'youtube' : story.kind ];
+			row.querySelector( '.egnitech-product-story-item__facts' ).textContent = 'youtube' === story.source ? `youtu.be/${ story.id }` : `instagram.com/${ story.kind }/${ story.id }/`;
+			row.querySelector( '.egnitech-product-story-item__cover .dashicons' ).classList.replace( 'dashicons-format-video', `dashicons-${ story.source }` );
+			setCover( row, 0, '' );
+			linkInput.value = '';
+			insert( row );
 		};
 
 		addButton.addEventListener( 'click', () => {
 			if ( rows().length < limit ) {
 				pick( 'story', { title: i18n.chooseStory, button: { text: i18n.useStory }, library: { type: [ 'image', 'video' ] } }, addStory );
 			}
+		} );
+
+		linkButton.addEventListener( 'click', addLink );
+		// Enter in a field would send the whole form, saving the product: here it adds the link.
+		linkInput.addEventListener( 'keydown', ( event ) => {
+			if ( 'Enter' === event.key ) {
+				event.preventDefault();
+				addLink();
+			}
+		} );
+		linkInput.addEventListener( 'input', () => {
+			linkError.hidden = true;
 		} );
 
 		list.addEventListener( 'click', ( event ) => {
@@ -263,12 +355,14 @@
 						return;
 					}
 					setCover( row, image.id, image.sizes?.thumbnail?.url || image.url );
+					warn( row );
 					status( row, '' );
 					button.focus();
 					announce( i18n.coverSet );
 				} );
 			} else if ( 'remove-cover' === button.dataset.action ) {
 				setCover( row, 0, '' );
+				warn( row );
 				status( row, '' );
 				row.querySelector( '[data-action="cover"]' ).focus();
 				announce( i18n.coverRemoved );

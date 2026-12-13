@@ -7,8 +7,9 @@ declare(strict_types=1);
  * and script in patterns/single-product-details/product-stories.*, loaded by inc/enqueue-assets.php
  * only on products with a story to show.
  *
- * Nothing heavy loads with the page: covers are lazy, and a video's file is requested only when
- * its story opens. Circles never play anything. Which stories the shopper has seen, and a shared
+ * Nothing heavy loads with the page: covers are lazy, a video's file is requested only when its
+ * story opens, and YouTube's or Instagram's scripts only when the first story from there opens.
+ * Circles never play anything. Which stories the shopper has seen, and a shared
  * link's story, are worked out in the browser: the page is cached for everyone.
  *
  * @package EgniTech_One
@@ -19,22 +20,24 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * A story's cover: the one chosen for it, else the picture itself, else 0 (a play sign shows).
+ * A story's cover: the one chosen for it, else a Media Library picture itself, else 0 (a play sign
+ * shows). Never a YouTube or Instagram thumbnail: YouTube sets a minimum size for a thumbnail that
+ * starts playback, larger than a circle, and Instagram gives none.
  *
- * @param array{id: int, cover: int, label: string, caption: string, active: bool} $story The story.
+ * @param array{source: string, id: int|string, kind: string, cover: int, label: string, caption: string, active: bool} $story The story.
  */
 function egnitech_one_product_story_cover( array $story ): int {
 	if ( $story['cover'] ) {
 		return $story['cover'];
 	}
-	return wp_attachment_is_image( $story['id'] ) ? $story['id'] : 0;
+	return 'media' === $story['source'] && wp_attachment_is_image( $story['id'] ) ? $story['id'] : 0;
 }
 
 /**
  * What the viewer needs to show one story. Addresses are looked up here, at page time, from the
  * stored ids.
  *
- * @param array{id: int, cover: int, label: string, caption: string, active: bool} $story The story.
+ * @param array{source: string, id: int|string, kind: string, cover: int, label: string, caption: string, active: bool} $story The story.
  * @return array<string, string>
  */
 function egnitech_one_product_story_viewer_data( array $story ): array {
@@ -43,6 +46,18 @@ function egnitech_one_product_story_viewer_data( array $story ): array {
 		'label'   => $story['label'],
 		'caption' => $story['caption'],
 	);
+	if ( 'youtube' === $story['source'] ) {
+		return array(
+			'type' => 'youtube',
+			'id'   => $story['id'],
+		) + $shared;
+	}
+	if ( 'instagram' === $story['source'] ) {
+		return array(
+			'type'      => 'instagram',
+			'permalink' => 'https://www.instagram.com/' . $story['kind'] . '/' . $story['id'] . '/',
+		) + $shared;
+	}
 	if ( wp_attachment_is( 'video', $story['id'] ) ) {
 		$cover = egnitech_one_product_story_cover( $story );
 		return array(
@@ -64,7 +79,7 @@ function egnitech_one_product_story_viewer_data( array $story ): array {
  * the same story numbers. The script marks the ones the shopper has seen: a thinner grey ring, and
  * the hidden "seen" note read out.
  *
- * @param list<array{id: int, cover: int, label: string, caption: string, active: bool}> $stories The stories, in order.
+ * @param list<array{source: string, id: int|string, kind: string, cover: int, label: string, caption: string, active: bool}> $stories The stories, in order.
  * @param string $screens 'both', 'desktop' or 'mobile': which side of 992px this copy shows on.
  */
 function egnitech_one_render_product_stories( array $stories, string $screens ): string {
@@ -214,6 +229,8 @@ function egnitech_one_render_product_story_viewer(): void {
 				<?php /* Not draggable: a mouse hold would start the browser's own drag and cancel the pause. */ ?>
 				<img class="egnitech-story-viewer__image" alt="" sizes="(min-width: 992px) min(50.625vh, 484px), 100vw" draggable="false" hidden />
 				<video class="egnitech-story-viewer__video" playsinline muted hidden></video>
+				<?php /* YouTube's player or Instagram's post, put here by product-stories-embeds.js. */ ?>
+				<div class="egnitech-story-viewer__embed" hidden></div>
 			</div>
 			<div class="egnitech-story-viewer__top">
 				<div class="egnitech-story-viewer__bars" aria-hidden="true">

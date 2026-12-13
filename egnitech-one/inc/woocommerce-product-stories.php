@@ -9,8 +9,10 @@ declare(strict_types=1);
  * inc/woocommerce-product-stories-admin.php. The settings are registered in inc/admin-options.php.
  * Rules: docs/plans/2026-12-03-product-stories.md.
  *
- * A story is stored by its Media Library id, never by its address: an address breaks when the
- * site moves or the file is replaced.
+ * A story is stored by what names it at its source, never by its address: a Media Library file by
+ * its id, a YouTube video by its id, an Instagram post or reel by its code and which of the two it
+ * is. An address breaks when the site moves or a file is replaced, and a stored link could point
+ * anywhere.
  *
  * @package EgniTech_One
  */
@@ -57,36 +59,67 @@ function egnitech_one_product_story_placements(): array {
 }
 
 /**
- * Cleans a story list, and is run again on every read. Keeps a story only while its id is an image
- * or video in the Media Library (a deleted file drops out), empties a cover that is not an image,
- * cleans the label and caption, and keeps at most the limit.
+ * The id a YouTube or Instagram story stores, as a regular expression without delimiters or
+ * anchors. The editor's script reads these same patterns, so an id the box takes from a pasted
+ * link is one a save keeps.
+ *
+ * @return array<string, string>
+ */
+function egnitech_one_product_story_id_patterns(): array {
+	return array(
+		'youtube'   => '[A-Za-z0-9_-]{11}',
+		'instagram' => '[A-Za-z0-9_-]{1,64}',
+	);
+}
+
+/**
+ * Cleans a story list, and is run again on every read. Keeps a Media Library story only while its
+ * id is an image or video there (a deleted file drops out), and a YouTube or Instagram story only
+ * while its id fits that site's pattern. Empties a cover that is not an image, cleans the label
+ * and caption, and keeps at most the limit. A story saved before YouTube and Instagram were added
+ * has no source: it is a Media Library one.
  *
  * Not a sanitize callback itself: WordPress passes a meta callback the meta key second. Use the
  * product and site-wide wrappers below.
  *
- * @param mixed $stories Raw list: array of array{id, cover, label, caption, active}.
+ * @param mixed $stories Raw list: array of array{source, id, kind, cover, label, caption, active}.
  * @param int   $limit   Most stories to keep.
- * @return list<array{id: int, cover: int, label: string, caption: string, active: bool}>
+ * @return list<array{source: string, id: int|string, kind: string, cover: int, label: string, caption: string, active: bool}>
  */
 function egnitech_one_clean_product_stories( mixed $stories, int $limit ): array {
 	if ( ! is_array( $stories ) ) {
 		return array();
 	}
 
-	$clean = array();
+	$patterns = egnitech_one_product_story_id_patterns();
+	$clean    = array();
 	foreach ( $stories as $story ) {
 		if ( ! is_array( $story ) ) {
 			continue;
 		}
 
-		$id = is_numeric( $story['id'] ?? null ) ? absint( $story['id'] ) : 0;
-		if ( ! $id || ! ( wp_attachment_is_image( $id ) || wp_attachment_is( 'video', $id ) ) ) {
+		$source = is_string( $story['source'] ?? null ) ? $story['source'] : 'media';
+		if ( 'media' === $source ) {
+			$id = is_numeric( $story['id'] ?? null ) ? absint( $story['id'] ) : 0;
+			if ( ! $id || ! ( wp_attachment_is_image( $id ) || wp_attachment_is( 'video', $id ) ) ) {
+				continue;
+			}
+		} elseif ( isset( $patterns[ $source ] ) && is_string( $story['id'] ?? null ) && preg_match( '/^' . $patterns[ $source ] . '$/D', $story['id'] ) ) {
+			// Never hand this id to an attachment function: WordPress reads "12_abc" as attachment 12.
+			$id = $story['id'];
+		} else {
 			continue;
+		}
+		$kind = '';
+		if ( 'instagram' === $source ) {
+			$kind = 'reel' === ( $story['kind'] ?? null ) ? 'reel' : 'p';
 		}
 		$cover = is_numeric( $story['cover'] ?? null ) ? absint( $story['cover'] ) : 0;
 
 		$clean[] = array(
+			'source'  => $source,
 			'id'      => $id,
+			'kind'    => $kind,
 			'cover'   => $cover > 0 && wp_attachment_is_image( $cover ) ? $cover : 0,
 			'label'   => egnitech_one_featured_review_line( $story['label'] ?? '', EGNITECH_ONE_PRODUCT_STORY_LABEL_LIMIT ),
 			'caption' => egnitech_one_featured_review_line( $story['caption'] ?? '', EGNITECH_ONE_PRODUCT_STORY_CAPTION_LIMIT ),
@@ -103,7 +136,7 @@ function egnitech_one_clean_product_stories( mixed $stories, int $limit ): array
 /**
  * Cleans a product's story list: the product meta's sanitize callback.
  *
- * @return list<array{id: int, cover: int, label: string, caption: string, active: bool}>
+ * @return list<array{source: string, id: int|string, kind: string, cover: int, label: string, caption: string, active: bool}>
  */
 function egnitech_one_sanitize_product_stories( mixed $stories ): array {
 	return egnitech_one_clean_product_stories( $stories, EGNITECH_ONE_PRODUCT_STORIES_LIMIT );
@@ -112,7 +145,7 @@ function egnitech_one_sanitize_product_stories( mixed $stories ): array {
 /**
  * Cleans the site-wide story list: the Theme Options setting's sanitize callback.
  *
- * @return list<array{id: int, cover: int, label: string, caption: string, active: bool}>
+ * @return list<array{source: string, id: int|string, kind: string, cover: int, label: string, caption: string, active: bool}>
  */
 function egnitech_one_sanitize_site_product_stories( mixed $stories ): array {
 	return egnitech_one_clean_product_stories( $stories, EGNITECH_ONE_SITE_PRODUCT_STORIES_LIMIT );
@@ -203,7 +236,7 @@ function egnitech_one_product_story_placement( int $product_id, string $device )
 /**
  * A product's own stories, in order, switched-off ones included.
  *
- * @return list<array{id: int, cover: int, label: string, caption: string, active: bool}>
+ * @return list<array{source: string, id: int|string, kind: string, cover: int, label: string, caption: string, active: bool}>
  */
 function egnitech_one_get_product_stories( int $product_id ): array {
 	return egnitech_one_sanitize_product_stories( get_post_meta( $product_id, EGNITECH_ONE_PRODUCT_STORIES_META, true ) );
@@ -213,7 +246,7 @@ function egnitech_one_get_product_stories( int $product_id ): array {
  * The site-wide stories, in order, switched-off ones included. Cleaned here as well as on save:
  * the setting's sanitizer exists only inside wp-admin.
  *
- * @return list<array{id: int, cover: int, label: string, caption: string, active: bool}>
+ * @return list<array{source: string, id: int|string, kind: string, cover: int, label: string, caption: string, active: bool}>
  */
 function egnitech_one_get_site_product_stories(): array {
 	return egnitech_one_sanitize_site_product_stories( egnitech_one_get_option( EGNITECH_ONE_PRODUCT_STORIES_OPTION, array() ) );
@@ -231,7 +264,7 @@ function egnitech_one_shows_site_product_stories( int $product_id ): bool {
  * otherwise, the switched-on site-wide ones. The only place the two lists meet, so the files
  * loaded, the circles and the viewer always agree.
  *
- * @return list<array{id: int, cover: int, label: string, caption: string, active: bool}>
+ * @return list<array{source: string, id: int|string, kind: string, cover: int, label: string, caption: string, active: bool}>
  */
 function egnitech_one_product_stories_to_show( int $product_id ): array {
 	$stories = egnitech_one_get_product_stories( $product_id );
@@ -243,14 +276,15 @@ function egnitech_one_product_stories_to_show( int $product_id ): array {
 
 /**
  * A story's key: what a shared link (#story-{key}) and the shopper's seen list name it by. Never
- * its position, so reordering keeps old links working. The source comes first, so the ids of
- * sources added later (YouTube, Instagram) cannot collide with a Media Library id. Letters, digits
- * and hyphens only. Changing it breaks every link already shared.
+ * its position, so reordering keeps old links working. The source comes first, so a YouTube id or
+ * an Instagram code can never collide with a Media Library id. Letters, digits, hyphens and
+ * underscores only (YouTube and Instagram ids use all four). Changing it breaks every link already
+ * shared.
  *
- * @param array{id: int, cover: int, label: string, caption: string, active: bool} $story The story.
+ * @param array{source: string, id: int|string, kind: string, cover: int, label: string, caption: string, active: bool} $story The story.
  */
 function egnitech_one_product_story_key( array $story ): string {
-	return 'media-' . $story['id'];
+	return $story['source'] . '-' . $story['id'];
 }
 
 /**

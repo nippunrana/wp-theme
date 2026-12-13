@@ -15,9 +15,15 @@
  * Every video plays in the one <video> element, whose source changes, so that on iPhone the sound
  * the shopper turned on stays allowed.
  *
+ * YouTube and Instagram stories play in those sites' own players (product-stories-embeds.js), with
+ * the bars, buttons, caption and Buy Now above and below the player, never over it (.is-embed).
+ * A YouTube story has the ring and sound button as a video does. An Instagram one has neither and
+ * waits for the shopper: no website can tell when an embedded post ends. A tap on either player is
+ * that site's, so holding and swiping work only around it.
+ *
  * Seen rings and shared links live only in the browser, never in the cached page: the stories this
  * browser has shown are kept in localStorage by key, and a link ending #story-{key} opens that
- * story. The key names the file, not its position, so reordering keeps old links working.
+ * story. The key names its source and id, not its position, so reordering keeps old links working.
  */
 ( () => {
 	const viewer = document.querySelector( '.egnitech-story-viewer' );
@@ -48,6 +54,8 @@
 	const sound = viewer.querySelector( '.egnitech-story-viewer__sound' );
 	const image = viewer.querySelector( '.egnitech-story-viewer__image' );
 	const video = viewer.querySelector( '.egnitech-story-viewer__video' );
+	const embedBox = viewer.querySelector( '.egnitech-story-viewer__embed' );
+	const embeds = window.egnitechOneStoryEmbeds; // Only on a product with a YouTube or Instagram story.
 	const prevButton = viewer.querySelector( '.egnitech-story-viewer__nav.is-prev' );
 	const nextButton = viewer.querySelector( '.egnitech-story-viewer__nav.is-next' );
 	const buy = viewer.querySelector( '.egnitech-story-viewer__buy' );
@@ -118,6 +126,9 @@
 		if ( 'video' === story.type ) {
 			return video.currentTime || 0;
 		}
+		if ( 'youtube' === story.type ) {
+			return embeds.time();
+		}
 		return clock ? elapsed + ( performance.now() - startedAt ) / 1000 : elapsed;
 	};
 
@@ -125,11 +136,17 @@
 		soundOn = on;
 		video.muted = ! on;
 		sound.setAttribute( 'aria-pressed', String( on ) );
+		if ( 'youtube' === story.type ) {
+			embeds.mute( ! on );
+		}
 	};
 
 	// Draws the bar and the ring, and moves an image on when its time is up.
 	const paint = () => {
 		frame = 0;
+		if ( 'youtube' === story.type ) {
+			duration = embeds.duration(); // Known once YouTube has loaded the video.
+		}
 		const done = duration ? Math.min( 1, position() / duration ) : 0;
 		bars[ index ].style.transform = `scaleX(${ done })`;
 		ringFill.style.strokeDashoffset = String( ringLength * done );
@@ -142,7 +159,7 @@
 			next();
 			return;
 		}
-		if ( running() ) {
+		if ( running() && 'instagram' !== story.type ) {
 			frame = window.requestAnimationFrame( paint );
 		}
 	};
@@ -177,6 +194,12 @@
 			} else if ( ! run && ! video.paused ) {
 				video.pause();
 			}
+		} else if ( 'youtube' === story.type ) {
+			if ( run ) {
+				embeds.play();
+			} else {
+				embeds.pause();
+			}
 		} else if ( run && imageReady && ! clock && ! reduceMotion.matches ) {
 			startedAt = performance.now();
 			clock = true;
@@ -207,27 +230,37 @@
 		caption.hidden = '' === story.caption;
 		remember( story.key );
 		status.textContent = fill( i18n.position, index + 1, count ) + ( story.label ? `: ${ story.label }` : '' );
-		// Under reduced motion an image never moves on, so it has no countdown. A button hidden
-		// here cannot keep the focus: it goes to Close, which is always there. Read before hiding:
-		// the browser drops the focus as soon as the button hides.
+		// Under reduced motion an image never moves on, so it has no countdown; an Instagram post
+		// never has one. A button hidden here cannot keep the focus: it goes to Close, which is
+		// always there. Read before hiding: the browser drops the focus as soon as the button hides.
 		const focused = document.activeElement;
-		timer.hidden = 'image' === story.type && reduceMotion.matches;
-		sound.hidden = 'video' !== story.type;
+		timer.hidden = ( 'image' === story.type && reduceMotion.matches ) || 'instagram' === story.type;
+		sound.hidden = 'video' !== story.type && 'youtube' !== story.type;
 		if ( ( timer === focused && timer.hidden ) || ( sound === focused && sound.hidden ) ) {
 			closeButton.focus();
 		}
 
-		if ( 'video' === story.type ) {
-			image.hidden = true;
-			video.hidden = false;
-			video.poster = story.poster;
-			video.src = story.src;
-		} else {
+		const embedded = 'youtube' === story.type || 'instagram' === story.type;
+		viewer.classList.toggle( 'is-embed', embedded );
+		embedBox.hidden = ! embedded;
+		if ( ! embedded ) {
+			embeds?.stop();
+		}
+		if ( 'video' !== story.type ) {
 			video.pause();
 			video.removeAttribute( 'src' );
 			video.load();
 			video.hidden = true;
-			image.hidden = false;
+		}
+		image.hidden = 'image' !== story.type;
+
+		if ( 'video' === story.type ) {
+			video.hidden = false;
+			video.poster = story.poster;
+			video.src = story.src;
+		} else if ( embedded ) {
+			embeds.show( story, embedBox, fromEmbed );
+		} else {
 			image.alt = story.alt;
 			if ( story.srcset ) {
 				image.srcset = story.srcset;
@@ -254,6 +287,28 @@
 			userPaused = true;
 			sync();
 		}
+	};
+
+	// What the YouTube and Instagram players tell the viewer (product-stories-embeds.js).
+	const fromEmbed = {
+		wantsSound: () => soundOn,
+		loaded: () => {
+			failures = 0;
+			window.cancelAnimationFrame( frame );
+			paint();
+		},
+		// Paused or played with YouTube's own buttons, or not started because the browser would
+		// not let it start by itself: the ring follows.
+		pausedThere: () => {
+			userPaused = true;
+			sync();
+		},
+		playedThere: () => {
+			userPaused = false;
+			sync();
+		},
+		ended: () => ( reduceMotion.matches ? paint() : next() ),
+		failed,
 	};
 
 	image.addEventListener( 'load', () => {
@@ -323,6 +378,8 @@
 		video.pause();
 		video.removeAttribute( 'src' );
 		video.load();
+		embeds?.stop();
+		embedBox.hidden = true;
 		root.classList.remove( 'egnitech-story-viewer-open' );
 		opener?.focus( { preventScroll: true } );
 		if ( buyAfterClose ) {
@@ -356,14 +413,18 @@
 		if ( 'video' === story.type && video.ended ) {
 			userPaused = false;
 			video.currentTime = 0;
+		} else if ( 'youtube' === story.type && embeds.ended() ) {
+			userPaused = false;
+			embeds.restart();
 		} else {
 			userPaused = ! userPaused;
 		}
 		sync();
 	} );
 
+	// YouTube's own mute button may have changed the sound since: go by what its player says.
 	sound.addEventListener( 'click', () => {
-		setSound( ! soundOn );
+		setSound( 'youtube' === story.type ? embeds.muted() : ! soundOn );
 	} );
 
 	// Holding pauses; a sideways swipe moves to the next or previous story. Either way the click
@@ -419,7 +480,9 @@
 			holding = false;
 			sync();
 		}
-		if ( Math.abs( dx ) > SWIPE_PX && Math.abs( dx ) > Math.abs( dy ) ) {
+		// A cancelled touch is no swipe: on a YouTube or Instagram story the browser cancels one to
+		// scroll, and may give it no position.
+		if ( 'pointerup' === event.type && Math.abs( dx ) > SWIPE_PX && Math.abs( dx ) > Math.abs( dy ) ) {
 			gesture = true;
 			if ( dx < 0 ) {
 				next();
@@ -461,7 +524,7 @@
 	// link on the page itself). The fragment is removed first, so a reload, or Back from the
 	// checkout, does not open it again. A story not on this page opens nothing.
 	const openFromLink = () => {
-		const match = /^#story-([A-Za-z0-9-]+)$/.exec( window.location.hash );
+		const match = /^#story-([A-Za-z0-9_-]+)$/.exec( window.location.hash );
 		const i = match ? stories.findIndex( ( item ) => item.key === match[ 1 ] ) : -1;
 		if ( -1 === i || viewer.open ) {
 			return;

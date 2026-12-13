@@ -152,19 +152,36 @@ if ( ! function_exists( 'egnitech_one_enqueue_styles' ) ) {
 			}
 
 			// Product stories (inc/woocommerce-product-stories-display.php): the circles' style and the
-			// viewer's script, only on a product with a story to show.
-			if ( egnitech_one_product_stories_to_show( (int) get_the_ID() ) ) {
+			// viewer's script, only on a product with a story to show. The YouTube and Instagram
+			// players' script only where one of those stories is shown; it loads nothing from
+			// YouTube or Instagram until such a story opens.
+			$shown_stories = egnitech_one_product_stories_to_show( (int) get_the_ID() );
+			if ( $shown_stories ) {
 				$stories_path = 'patterns/single-product-details/product-stories';
+				$stories_deps = array();
 				wp_enqueue_style(
 					'egnitech-one-product-stories',
 					get_theme_file_uri( $stories_path . '.css' ),
 					array(),
 					egnitech_one_asset_version( get_theme_file_path( $stories_path . '.css' ) )
 				);
+				if ( array_filter( $shown_stories, static fn( array $story ): bool => 'media' !== $story['source'] ) ) {
+					wp_enqueue_script(
+						'egnitech-one-product-stories-embeds',
+						get_theme_file_uri( $stories_path . '-embeds.js' ),
+						array(),
+						egnitech_one_asset_version( get_theme_file_path( $stories_path . '-embeds.js' ) ),
+						array(
+							'strategy'  => 'defer',
+							'in_footer' => true,
+						)
+					);
+					$stories_deps[] = 'egnitech-one-product-stories-embeds';
+				}
 				wp_enqueue_script(
 					'egnitech-one-product-stories',
 					get_theme_file_uri( $stories_path . '.js' ),
-					array(),
+					$stories_deps,
 					egnitech_one_asset_version( get_theme_file_path( $stories_path . '.js' ) ),
 					array(
 						'strategy'  => 'defer',

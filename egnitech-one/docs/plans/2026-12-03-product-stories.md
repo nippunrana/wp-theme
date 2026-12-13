@@ -2,7 +2,7 @@
 
 - **Written:** 3 Dec 2026
 - **Last reviewed:** 12 Dec 2026 (WooCommerce 11.3.1 and WordPress 7.1.4, as last checked on 10 Dec)
-- **Status:** The owner answered the decisions on 12 Dec 2026. Phases 1 (Media Library stories) and 2 (site-wide stories, captions, shared links and the seen ring) were built and tested in a local copy on 12 Dec 2026. Phases 3 to 5 are not started. The owner tests every phase in one pass after phase 5 ("Owner's test pass" below).
+- **Status:** The owner answered the decisions on 12 Dec 2026. Phases 1 (Media Library stories) and 2 (site-wide stories, captions, shared links and the seen ring) were built and tested in a local copy on 12 Dec 2026, and phase 3 (YouTube and Instagram links) on 13 Dec 2026. Phases 4 and 5 are not started. The owner tests every phase in one pass after phase 5 ("Owner's test pass" below).
 
 ## What we are building
 
@@ -61,7 +61,7 @@ A row of round story circles on the product page, one per story. Tapping a circl
 - **Thin progress bars along the top stay, alongside the ring.** The bars show which story of how many; the ring shows the seconds.
 - **The ring sits top right, beside the sound and close buttons, and also pauses and resumes.** A visible pause is required for content that moves by itself (WCAG 2.2.2). The ring's green is the fixed green of the price's discount badge (`.egnitech-price-discount`), on a dark see-through disc so it reads over any video.
 - **The viewer's Buy Now is a button alone, with no price beside it.** The owner described a button, and a price would have to follow the shopper's option choices.
-- **A shared link names the story by its source and media id, not its position** (`#story-media-<id>`), so reordering stories does not change what an old link opens.
+- **A shared link names the story by its source and id, not its position** (`#story-media-<id>`, `#story-youtube-<id>`, `#story-instagram-<code>`), so reordering stories does not change what an old link opens.
   - **Copy link shows only on saved stories of a published product.** A draft's address changes when it is published, and a story added since the last save is not on the page yet. Where the browser gives no clipboard (a site without HTTPS), the box shows the link to copy by hand.
   - **Site-wide stories have no Copy link**: they show on every product, so there is no one page to link to.
   - **The `#story-…` part is removed from the address as soon as the story opens**, so a reload, or the address copied from the bar, does not open the story again.
@@ -69,6 +69,9 @@ A row of round story circles on the product page, one per story. Tapping a circl
 - **A caption holds up to 80 characters**, about what can be read in a 5-second picture story, and sits at the bottom of the story above Buy Now.
 - **A story counts as seen as soon as it is shown**, as on Instagram, not when watched to the end. A seen story's ring turns thin and grey, and screen readers hear "(seen)" after its label.
 - **An Instagram story waits for the shopper.** The viewer cannot know when an Instagram video ends, so it never moves on from one by itself; the shopper taps Next, and the loop carries on from there.
+- **A deleted or private Instagram post is not skipped.** Instagram's frame then says the link may be broken or the post removed, and no website can tell (checked 13 Dec 2026). A YouTube video that cannot play is skipped, because YouTube reports it.
+- **While the focus is inside a YouTube or Instagram player, the keys are the player's.** After a tap or click on the player, Left, Right, Space and Escape go to YouTube or Instagram, not to the viewer (Right and Escape checked in Edge). The viewer never pulls the focus back: that would break YouTube's own controls for keyboard and screen-reader users. The on-screen arrows and Close always work.
+- **The box refuses Instagram share links (`instagram.com/share/…`) and Instagram Stories.** A share link does not carry the post's code where an ordinary address does: read as one, "share" would pass for an account name and the wrong code would be stored. The box asks the owner to open the link and paste the address the browser then shows. Stories vanish after a day.
 - **A duplicated product keeps its stories** (WooCommerce copies the meta). Unlike a customer's review, an unboxing or how-to video usually suits the copy too.
 
 ## Out of scope for this plan
@@ -99,8 +102,8 @@ Each needs its own plan if the owner wants it later.
 
 - **On a YouTube story, our controls sit outside the player's box**: bars, ring, sound and close above it, Buy Now below it. The guide's allowance for playback controls is not relied on.
 - **A YouTube story's circle never shows YouTube's thumbnail.** The circles are smaller than 120×70, and tapping one starts the player. The owner picks a cover, or the circle shows the placeholder.
-- **Taps on a YouTube or Instagram video go to that site's player, not to the viewer.** Tap-to-skip, hold-to-pause and swipe work only outside the video there. The Next and Previous buttons and the keyboard always work.
-- **An Instagram story has no ring, no auto-advance and no sound button**, shows Instagram's own frame (account name, caption, "View more on Instagram"), and needs a cover picked by the owner. Only posts and reels can be linked, never Instagram Stories.
+- **Taps on a YouTube or Instagram video go to that site's player, not to the viewer.** Tap-to-skip, hold-to-pause and swipe work only outside the video there, so on phones Previous and Next become round arrows either side of Buy Now instead of invisible tap zones over the story. The on-screen arrows and Close always work; the keys too, except while the focus is inside the player (Developer's choices).
+- **An Instagram story has no ring, no auto-advance and no sound button**, shows Instagram's own frame (account name, "View profile", likes, "View more on Instagram"), and needs a cover picked by the owner. Only posts and reels can be linked, never Instagram Stories.
 
 ## Rules the build must follow
 
@@ -159,7 +162,7 @@ These follow from the decisions above and from rules already in `ai-context.md` 
 - **Instagram:** Instagram's own embed code and `embed.js`, loaded when the first Instagram story opens.
 - **Moving content must be stoppable (WCAG 2.2.2).**
   - The ring pauses and resumes. Holding a finger or the mouse down pauses, Space pauses, and playback pauses while the tab is hidden.
-  - Left and Right move between stories, and Escape closes the viewer, returning focus to the circle.
+  - Left and Right move between stories, and Escape closes the viewer, returning focus to the circle, except while the focus is inside a YouTube or Instagram player (Developer's choices).
   - **With `prefers-reduced-motion`, nothing moves on by itself**: the shopper taps Next.
 - **Sound, once turned on, stays on until the viewer closes.**
 - **Standing theme rules apply**: CSS scoped to the feature's own classes, `light-dark()` for colours, `var(--egnitech-on-accent, …)` for text on the Accent, `:focus-visible` rings, inline SVG icons with `width` and `height`, PHP 8.4 and WordPress 7.0 features only, `declare(strict_types=1);`, and no new file over 600 lines.
@@ -194,7 +197,14 @@ Each phase works on its own and is tested in a local copy before the next one st
    - an old shared link still opens the right story after reordering; a link to an unknown or switched-off story opens nothing; where the browser refuses to start a video by itself, the linked story opens paused with Play on the ring;
    - the seen ring survives a reload and carries a site-wide story's seen state to other products, and the viewer still works with the browser's storage blocked;
    - saving a changed site-wide list in Theme Options clears the page cache, including removing every story; an unchanged save does not.
-3. **YouTube and Instagram links.** Verify that nothing loads from YouTube or Instagram before their story opens, that nothing of ours sits over a YouTube player, and that an Instagram story waits for Next.
+3. **YouTube and Instagram links.** **Built 13 Dec 2026.** Every check below passed in the same local copy, in Microsoft Edge at desktop and phone sizes and in WebKit (Playwright's build at iPhone 13 size), and phases 1 and 2's checks passed again. That WebKit started YouTube muted by itself, so a refused start was checked in Edge set to need a tap for any playback. Not yet tried: Safari on a real iPhone, and addresses copied in the YouTube and Instagram apps. Verify:
+   - nothing loads from YouTube or Instagram before their story opens, and a product without such a story loads no script for them;
+   - with WP-CLI, ids that do not fit YouTube's or Instagram's pattern are dropped, and an id such as `12_abc` is never read as attachment 12;
+   - nothing of ours lies over a YouTube player or Instagram post, and each button gets its own taps, at 360×640, 390×664, 1280×900 and 1366×650;
+   - a YouTube story: the ring counts down; the sound button turns YouTube's sound on and off; the ring and a hold pause it; YouTube's own pause and play keep the ring in step; it moves on at its end; where the browser refuses to start it, Play on the ring starts it;
+   - an Instagram story waits for Next, has no ring or sound button, plays with a tap inside it without leaving the page, and its frame is gone after Next, Previous, Close or Buy Now;
+   - a YouTube id YouTube rejects, and YouTube's or Instagram's script blocked, skip the story; when every story fails, the viewer stops on the last with Play on the ring; links to a YouTube id with `_` and to an Instagram post open those stories;
+   - the box takes 18 forms of pasted address and refuses 12, Enter in its field never saves the product, and links save on a product and in the site-wide list.
 4. **Google Analytics events**, once the GA4 Measurement ID field is built. Verify in GA4's DebugView on a test property.
 5. **Docs.** Move this plan's rules into `docs/built-systems/woocommerce-product-page.md` and change its row in `ai-context.md` to `Built`.
 
@@ -206,6 +216,8 @@ One pass covers this plan, featured reviews (`2026-12-10-featured-reviews.md`) a
 - **Product stories, phase 1, the edit box on the live site:** add a video recorded on a phone. Its cover comes out upright, and big or long files get warnings.
 - **Product stories, phase 2, on a phone:** a story link sent through WhatsApp, and one opened inside Instagram, opens that story; a watched story keeps its seen ring after a reload; a caption reads clearly over a bright video. Open a story link once more on an iPhone in Low Power Mode, which may refuse to start a video by itself: the story should open with Play on the ring, and one tap plays it.
 - **Product stories, phase 2, the edit box on the live site:** Copy link puts the story's link on the clipboard.
+- **Product stories, phase 3, on a phone, Safari on an iPhone first:** a YouTube story plays inside the viewer, or opens with Play on the ring where the phone will not start it, and one tap plays it; the sound button turns its sound on; the round arrows either side of Buy Now move between stories. An Instagram reel plays with a tap inside its frame without leaving the page, and the frame scrolls to "View more on Instagram". Open a YouTube story once more in Low Power Mode.
+- **Product stories, phase 3, the edit box on the live site:** paste an address from the YouTube app's Share > Copy link, and one from the Instagram app's; each adds a row. If Instagram gives a `/share/` address, the box asks for the opened address instead.
 - **Featured reviews:** a real phone and Safari, and the slider pausing while the tab is hidden.
 - **GA4:** with the owner's ID saved, Reports > Realtime or DebugView shows a visit. Saving the ID is not part of the test: GA4 records only from the day an ID is saved, so save it as soon as the code is live.
 
@@ -214,7 +226,4 @@ One pass covers this plan, featured reviews (`2026-12-10-featured-reviews.md`) a
 - **The Add to Cart + Options migration** (`2026-11-15-add-to-cart-options-migration.md`) replaces the button the viewer presses. If that migration starts first, the viewer's button is built against the new block.
 - **Crowding.** Featured reviews and stories can share a spot, such as below the button on phones. Check the details column there.
 - **Safari on iPhone first.** It plays inline video only with `playsinline`, and autoplays only with `muted`.
-- **Instagram, before phase 3 is built** (none of this has been tried):
-  - whether an embedded reel plays inside the viewer's dialog at all. A [WordPress support thread](https://wordpress.org/support/?p=18516976) reports one freezing on its first frame.
-  - whether the embed can be built from the post code alone, with Instagram's embed code and `embed.js`, without its oEmbed endpoint, which may need a Meta app and access token.
-  - If either fails, tell the owner before building Instagram support.
+- **Instagram, checked 13 Dec 2026** in Edge and in WebKit (Playwright's build at iPhone 13 size), not on a real iPhone: the embed is built from the stored code with Instagram's embed code and `embed.js`, with no call to its oEmbed endpoint, and a reel plays inline with sound inside the viewer's dialog. The freeze on the first frame reported in a [WordPress support thread](https://wordpress.org/support/?p=18516976) did not happen.
