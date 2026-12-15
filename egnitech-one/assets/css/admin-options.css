@@ -1140,6 +1140,52 @@ textarea.egnitech-textarea {
     transform: translateX(-50%) translateY(-4px);
 }
 
+/* An option's help text behind an info icon beside its label. It opens below the label, from the
+   label column's edge: opened above or centred on the icon, a long tip is cut off by the card. */
+.egnitech-option-info-tip {
+    position: relative;
+}
+
+.egnitech-option-info-tip label {
+    display: inline;
+}
+
+.egnitech-option-info-tip .egnitech-tooltip-wrap {
+    position: static;
+    vertical-align: -2px;
+}
+
+.egnitech-option-info-tip .egnitech-tooltip-wrap:focus {
+    outline: none;
+}
+
+.egnitech-option-info-tip .egnitech-tooltip-wrap:focus-visible .dashicons {
+    color: var(--egnitech-primary);
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px var(--egnitech-accent);
+}
+
+.egnitech-option-info-tip .egnitech-tooltip-content {
+    top: 100%;
+    bottom: auto;
+    left: 0;
+    width: min(340px, calc(100vw - 64px));
+    padding: 12px 16px;
+    font-size: 13px;
+    transform: translateY(4px);
+}
+
+.egnitech-option-info-tip .egnitech-tooltip-content::after {
+    display: none;
+}
+
+.egnitech-option-info-tip .egnitech-tooltip-wrap:hover .egnitech-tooltip-content,
+.egnitech-option-info-tip .egnitech-tooltip-wrap:focus .egnitech-tooltip-content {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(10px);
+}
+
 .egnitech-delayed-disclaimer {
     margin-top: 12px;
     padding: 10px 14px;

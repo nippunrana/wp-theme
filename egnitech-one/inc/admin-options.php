@@ -1641,9 +1641,9 @@ esc_html_e( 'Customize the "Built by EgniTech" text. HTML allowed.', 'egnitech-o
 </div>
 <div class="egnitech-card-body">
 <div class="egnitech-option-row">
-<div class="egnitech-option-info">
+<div class="egnitech-option-info egnitech-option-info-tip">
 <label><?php esc_html_e( 'Google Tracking', 'egnitech-one' ); ?></label>
-<p class="description"><?php esc_html_e( 'Google Analytics alone gives visitor reports. Tag Manager suits stores that run ads: one container for Google Analytics, Google Ads, Meta and Taboola. Both loads Google Analytics from here and every other tag from the container. Changing this keeps both IDs.', 'egnitech-one' ); ?></p>
+<span class="egnitech-tooltip-wrap" tabindex="0"><span class="dashicons dashicons-info-outline"></span><span class="egnitech-tooltip-content"><?php esc_html_e( 'Google Analytics alone gives visitor reports. Tag Manager suits stores that run ads: one container for Google Analytics, Google Ads, Meta and Taboola. Both loads Google Analytics from here and every other tag from the container. Changing this keeps both IDs.', 'egnitech-one' ); ?></span></span>
 </div>
 <div class="egnitech-option-control">
 <div class="egnitech-radio-group">
@@ -1699,18 +1699,18 @@ $google_tag_load_types = array(
 foreach ( $google_tag_fields as $google_tag_key => $google_tag ) :
 	?>
 <div class="egnitech-option-row" data-google-tag="<?php echo esc_attr( $google_tag_key ); ?>" style="<?php echo $google_tag['shown'] ? '' : 'display:none;'; ?>">
-<div class="egnitech-option-info">
+<div class="egnitech-option-info egnitech-option-info-tip">
 <label for="<?php echo esc_attr( $google_tag['input_id'] ); ?>"><?php echo esc_html( $google_tag['label'] ); ?></label>
-<p class="description"><?php echo esc_html( $google_tag['help'] ); ?></p>
+<span class="egnitech-tooltip-wrap" tabindex="0"><span class="dashicons dashicons-info-outline"></span><span class="egnitech-tooltip-content"><?php echo esc_html( $google_tag['help'] ); ?></span></span>
 </div>
 <div class="egnitech-option-control">
 <input type="text" id="<?php echo esc_attr( $google_tag['input_id'] ); ?>" name="<?php echo esc_attr( $google_tag['id_option'] ); ?>" value="<?php echo esc_attr( $google_tag['id_value'] ); ?>" placeholder="<?php echo esc_attr( $google_tag['placeholder'] ); ?>" class="egnitech-input" autocomplete="off" spellcheck="false" />
 </div>
 </div>
 <div class="egnitech-option-row" data-google-tag="<?php echo esc_attr( $google_tag_key ); ?>" style="<?php echo $google_tag['shown'] ? '' : 'display:none;'; ?>">
-<div class="egnitech-option-info">
+<div class="egnitech-option-info egnitech-option-info-tip">
 <label><?php esc_html_e( 'Load Type', 'egnitech-one' ); ?></label>
-<p class="description"><?php esc_html_e( 'Normal is Google\'s own setup and counts every visit. After DOM starts once the page is read. Delayed waits 3 seconds more: fastest, but visitors who leave the site within them are not counted. Ad click IDs follow a visitor who opens another page, and the order thank-you page always loads at once.', 'egnitech-one' ); ?></p>
+<span class="egnitech-tooltip-wrap" tabindex="0"><span class="dashicons dashicons-info-outline"></span><span class="egnitech-tooltip-content"><?php esc_html_e( 'Normal is Google\'s own setup and counts every visit. After DOM starts once the page is read. Delayed waits 3 seconds more: fastest, but visitors who leave the site within them are not counted. Ad click IDs follow a visitor who opens another page, and the order thank-you page always loads at once.', 'egnitech-one' ); ?></span></span>
 </div>
 <div class="egnitech-option-control">
 <div class="egnitech-radio-group">
