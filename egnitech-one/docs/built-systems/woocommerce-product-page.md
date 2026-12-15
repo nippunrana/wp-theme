@@ -144,7 +144,7 @@ The owner's decisions, the developer's choices not yet confirmed by the owner, t
 
 ### Google Analytics events
 
-- **Events go to the Google tag the page already has**: through `gtag()`, otherwise as a `dataLayer` push for Tag Manager, otherwise nowhere. **Never** load Google's tag from the stories, and **never** write into the Custom Scripts option from code (`custom-scripts.md`). The tag comes from the GA4 field (`google-analytics.md`).
+- **Events go to the Google tag the page already has**: through `gtag()`, otherwise as a `dataLayer` push for Tag Manager, otherwise nowhere. **Never** load Google's tag from the stories, and **never** write into the Custom Scripts option from code (`custom-scripts.md`). The tags come from Theme Options' Google Tracking settings (`google-analytics.md`).
 - **The viewer calls the analytics file only as `analytics?.`. Never drop the `?.`**: a content blocker may block a file whose name says analytics (EasyPrivacy's list did not match it on 13 Dec 2026), and without it every call would throw and stop the viewer.
 - **Never rename an event or a parameter.** GA4 keeps reports and custom definitions by name: a renamed one starts from nothing, and a custom definition's parameter cannot be changed once saved. The `story_` prefix lets one Tag Manager trigger catch them all, and keeps them apart from GA4's own events such as `video_start`.
 - **The events carry no personal data, and no product parameter** (the latter the developer's choice): GA4 records the page's address and title with every event, and the page names the product.

@@ -66,9 +66,9 @@ Settle these first. The details are in the sections named.
      - tags change without a theme release;
      - Tag Manager's preview mode shows each event before publishing;
      - server-side Tag Manager can later carry Meta's Conversions API and Taboola's server-to-server events (phase 4) without changing the theme.
-   - **GA4 is set up inside Tag Manager, and the theme's GA4 field stays empty on that store.** With the field set, the page has `gtag()`, the theme sends its events there (rules below), and Tag Manager's Meta and Taboola tags never see them. Both at once also counts every GA4 page view twice.
+   - **GA4 is set up inside Tag Manager, and the store chooses Tag Manager, not Both, in Theme Options' Google Tracking picker.** With Both, the page has `gtag()` and the theme sends its events there (rules below). Google does not document whether Tag Manager's triggers, and so its Meta and Taboola tags, see `gtag()` events. Both with GA4 also inside the container counts every GA4 page view twice.
    - **The theme never calls `fbq()`, `_tfa.push()` or a Google Ads `conversion` itself.** Every platform's tag lives in the container.
-   - **The container goes into Custom Scripts as a Normal header snippet**, which works today with no code (developer's suggestion, not confirmed). A dedicated container-ID field, checked when saved like the GA4 field, can come later if wanted.
+   - **The container gets its own Tag Manager field in Theme Options > Advanced** (owner, 15 Dec 2026; built the same day, `docs/built-systems/google-analytics.md`).
    - **One container per store.** Build it once, export it, import it into each store and change the IDs (developer's suggestion).
    - **Taboola is set up by hand in Tag Manager, never with Taboola's WooCommerce plugin** (owner, 15 Dec 2026). That plugin was read on 15 Dec 2026 and would miscount on this theme:
      - it values an add at the product's price times quantity, without the bulk discount;
@@ -98,7 +98,7 @@ Settle these first. The details are in the sections named.
      - A shop with no tax set up in WooCommerce reports the price shown.
      - A shop with GST set up in WooCommerce reports net revenue, which is what the business keeps.
    - **The alternative:** GST-inclusive values, which many Indian shops report because shoppers see GST-inclusive prices. Whichever is chosen, it is never mixed.
-7. **Purchase.** **The owner wants it (15 Dec 2026): a purchase event when the purchase is complete.** Send it from the order-received page, once per order, with the order number for de-duplication. Still open before it is designed:
+7. **Purchase.** **The owner wants it (15 Dec 2026): a purchase event when the purchase is complete.** Send it from the order-received page, once per order, with the order number for de-duplication. The Google tags load at once on that page whatever load type is chosen (`docs/built-systems/google-analytics.md`). Still open before it is designed:
    - **Does the shop take cash on delivery?** For Indian shops a share of COD orders is never paid for. Choose whether a COD order counts as a purchase when placed, or only prepaid orders are reported as purchases.
    - **Should paid campaigns wait for purchase tracking?** Recommended: launch no campaign that optimises on add to cart before purchase is live. Add to cart is a stand-in for purchases, not a goal.
 8. **Product views: not wanted** (owner, 15 Dec 2026). No `view_item`, `ViewContent` or Taboola `product_view` events. They can be added later without changing the others.
@@ -124,7 +124,7 @@ Settle these first. The details are in the sections named.
 - **Never let tracking break buying.** The cart script calls the tracker only as `tracker?.`, as the story viewer calls its analytics file. A blocked or broken tracking file must leave add to cart and checkout working.
 - **Never rename an event or a parameter once live.** The platforms keep reports, audiences and conversion rules by name.
 - **Never send personal data in these events.** Hashed email or phone belongs to phase 4 only, server-side, if the owner approves it.
-- **Events go to `dataLayer` in Google's ecommerce format, for Tag Manager** (decision 3). This follows the product stories rule: `gtag()` when the page has it, otherwise `dataLayer`, never both (`woocommerce-product-page.md`, Google Analytics events). So **a store on Tag Manager must leave the GA4 field empty**, or its events go to `gtag()` and Tag Manager never sees them.
+- **Events go to `dataLayer` in Google's ecommerce format, for Tag Manager** (decision 3). This follows the product stories rule: `gtag()` when the page has it, otherwise `dataLayer`, never both (`woocommerce-product-page.md`, Google Analytics events). So **a store on Tag Manager must choose Tag Manager, not Both**, or its events go to `gtag()`, which Tag Manager may never see.
 - **The theme never calls a platform's tag directly** (`fbq()`, `_tfa.push()`, a Google Ads `conversion`). A pixel loaded by Tag Manager plus a direct call counts every event twice.
 - **Never run these events alongside a plugin that sends the same ones.** That includes Google Analytics for WooCommerce, which also switches on WooCommerce's built-in `add_to_cart` and `begin_checkout` for GA4 (`src/Blocks/Domain/Services/GoogleAnalytics.php`), Taboola's plugin, and Meta's pixel from Meta's plugin. If the owner wants Meta's plugin for its catalogue sync, its pixel events must be off.
 - **Nothing per visitor in PHP on a cached page** (`page-cache.md`). Product pages are cached. The add-to-cart data travels in the cookie, and begin checkout prints only on the uncached checkout page.

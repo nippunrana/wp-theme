@@ -371,6 +371,27 @@ register_setting( 'egnitech_one_options', 'egnitech_one_ga4_measurement_id', [
 'default'           => '',
 'sanitize_callback' => 'egnitech_one_sanitize_ga4_measurement_id',
 ] );
+// The Google tag picker, Tag Manager ID and load types; sanitizers also in inc/google-analytics.php.
+register_setting( 'egnitech_one_options', 'egnitech_one_google_tags', [
+'type'              => 'string',
+'default'           => '',
+'sanitize_callback' => 'egnitech_one_sanitize_google_tags_choice',
+] );
+register_setting( 'egnitech_one_options', 'egnitech_one_ga4_load_type', [
+'type'              => 'string',
+'default'           => 'normal',
+'sanitize_callback' => 'egnitech_one_sanitize_google_tag_load_type',
+] );
+register_setting( 'egnitech_one_options', 'egnitech_one_gtm_container_id', [
+'type'              => 'string',
+'default'           => '',
+'sanitize_callback' => 'egnitech_one_sanitize_gtm_container_id',
+] );
+register_setting( 'egnitech_one_options', 'egnitech_one_gtm_load_type', [
+'type'              => 'string',
+'default'           => 'normal',
+'sanitize_callback' => 'egnitech_one_sanitize_google_tag_load_type',
+] );
 
 /* ----- Integrations ----- */
 register_setting(
@@ -816,6 +837,10 @@ if ( ! is_array( $custom_scripts ) ) {
     $custom_scripts = array();
 }
 $ga4_measurement_id   = get_option( 'egnitech_one_ga4_measurement_id', '' );
+$google_tags          = egnitech_one_google_tags_choice(); // Never saved: Google Analytics where a GA4 ID is saved.
+$ga4_load_type        = get_option( 'egnitech_one_ga4_load_type', 'normal' );
+$gtm_container_id     = get_option( 'egnitech_one_gtm_container_id', '' );
+$gtm_load_type        = get_option( 'egnitech_one_gtm_load_type', 'normal' );
 
 // Phase 2 options.
 $blog_layout          = get_option( 'egnitech_one_blog_layout', 'list' );
@@ -1617,13 +1642,88 @@ esc_html_e( 'Customize the "Built by EgniTech" text. HTML allowed.', 'egnitech-o
 <div class="egnitech-card-body">
 <div class="egnitech-option-row">
 <div class="egnitech-option-info">
-<label for="egnitech-ga4-measurement-id"><?php esc_html_e( 'Google Analytics 4 Measurement ID', 'egnitech-one' ); ?></label>
-<p class="description"><?php esc_html_e( 'The ID starting with G- from Google Analytics > Admin > Data streams. Every page then loads Google\'s tag. Remove any other Google Analytics code, in the snippets below or from a plugin such as Site Kit, or each visit is counted twice. Only a G- ID is saved.', 'egnitech-one' ); ?></p>
+<label><?php esc_html_e( 'Google Tracking', 'egnitech-one' ); ?></label>
+<p class="description"><?php esc_html_e( 'Google Analytics alone gives visitor reports. Tag Manager suits stores that run ads: one container for Google Analytics, Google Ads, Meta and Taboola. Both loads Google Analytics from here and every other tag from the container. Changing this keeps both IDs.', 'egnitech-one' ); ?></p>
 </div>
 <div class="egnitech-option-control">
-<input type="text" id="egnitech-ga4-measurement-id" name="egnitech_one_ga4_measurement_id" value="<?php echo esc_attr( $ga4_measurement_id ); ?>" placeholder="G-XXXXXXXXXX" class="egnitech-input" autocomplete="off" spellcheck="false" />
+<div class="egnitech-radio-group">
+<?php
+$google_tags_choices = array(
+	'none' => __( 'None', 'egnitech-one' ),
+	'ga4'  => __( 'Google Analytics', 'egnitech-one' ),
+	'gtm'  => __( 'Tag Manager', 'egnitech-one' ),
+	'both' => __( 'Both', 'egnitech-one' ),
+);
+foreach ( $google_tags_choices as $google_tags_value => $google_tags_label ) :
+	?>
+<label class="egnitech-radio-label">
+<input type="radio" name="egnitech_one_google_tags" value="<?php echo esc_attr( $google_tags_value ); ?>" <?php checked( $google_tags_value, $google_tags ); ?> />
+<span class="egnitech-radio-btn"><?php echo esc_html( $google_tags_label ); ?></span>
+</label>
+<?php endforeach; ?>
 </div>
 </div>
+</div>
+<?php
+// Two rows per tag, siblings of the other rows so they keep the dividers. Hidden rows are still in
+// the form, so a choice that hides a tag keeps its ID.
+$google_tag_fields = array(
+	'ga4' => array(
+		'label'       => __( 'Google Analytics 4 Measurement ID', 'egnitech-one' ),
+		'help'        => __( 'The ID starting with G- from Google Analytics > Admin > Data streams. Remove any other Google Analytics code, in the snippets below or from a plugin such as Site Kit, or each visit is counted twice. Running ads through Tag Manager? Choose Tag Manager and set Google Analytics up inside the container instead. Only a G- ID is saved.', 'egnitech-one' ),
+		'input_id'    => 'egnitech-ga4-measurement-id',
+		'id_option'   => 'egnitech_one_ga4_measurement_id',
+		'id_value'    => $ga4_measurement_id,
+		'placeholder' => 'G-XXXXXXXXXX',
+		'load_option' => 'egnitech_one_ga4_load_type',
+		'load_value'  => $ga4_load_type,
+		'shown'       => in_array( $google_tags, array( 'ga4', 'both' ), true ),
+	),
+	'gtm' => array(
+		'label'       => __( 'Tag Manager Container ID', 'egnitech-one' ),
+		'help'        => __( 'The ID starting with GTM- at the top of your Tag Manager workspace. Remove any Tag Manager code for the same container, in the snippets below or from a plugin, or every tag in it fires twice. With Both, keep Google Analytics for the same ID out of the container, or each visit is counted twice. Only a GTM- ID is saved.', 'egnitech-one' ),
+		'input_id'    => 'egnitech-gtm-container-id',
+		'id_option'   => 'egnitech_one_gtm_container_id',
+		'id_value'    => $gtm_container_id,
+		'placeholder' => 'GTM-XXXXXXX',
+		'load_option' => 'egnitech_one_gtm_load_type',
+		'load_value'  => $gtm_load_type,
+		'shown'       => in_array( $google_tags, array( 'gtm', 'both' ), true ),
+	),
+);
+$google_tag_load_types = array(
+	'normal'     => __( 'Normal', 'egnitech-one' ),
+	'after_dom'  => __( 'After DOM', 'egnitech-one' ),
+	'delayed_3s' => __( 'Delayed (3s)', 'egnitech-one' ),
+);
+foreach ( $google_tag_fields as $google_tag_key => $google_tag ) :
+	?>
+<div class="egnitech-option-row" data-google-tag="<?php echo esc_attr( $google_tag_key ); ?>" style="<?php echo $google_tag['shown'] ? '' : 'display:none;'; ?>">
+<div class="egnitech-option-info">
+<label for="<?php echo esc_attr( $google_tag['input_id'] ); ?>"><?php echo esc_html( $google_tag['label'] ); ?></label>
+<p class="description"><?php echo esc_html( $google_tag['help'] ); ?></p>
+</div>
+<div class="egnitech-option-control">
+<input type="text" id="<?php echo esc_attr( $google_tag['input_id'] ); ?>" name="<?php echo esc_attr( $google_tag['id_option'] ); ?>" value="<?php echo esc_attr( $google_tag['id_value'] ); ?>" placeholder="<?php echo esc_attr( $google_tag['placeholder'] ); ?>" class="egnitech-input" autocomplete="off" spellcheck="false" />
+</div>
+</div>
+<div class="egnitech-option-row" data-google-tag="<?php echo esc_attr( $google_tag_key ); ?>" style="<?php echo $google_tag['shown'] ? '' : 'display:none;'; ?>">
+<div class="egnitech-option-info">
+<label><?php esc_html_e( 'Load Type', 'egnitech-one' ); ?></label>
+<p class="description"><?php esc_html_e( 'Normal is Google\'s own setup and counts every visit. After DOM starts once the page is read. Delayed waits 3 seconds more: fastest, but visitors who leave the site within them are not counted. Ad click IDs follow a visitor who opens another page, and the order thank-you page always loads at once.', 'egnitech-one' ); ?></p>
+</div>
+<div class="egnitech-option-control">
+<div class="egnitech-radio-group">
+<?php foreach ( $google_tag_load_types as $load_value => $load_label ) : ?>
+<label class="egnitech-radio-label">
+<input type="radio" name="<?php echo esc_attr( $google_tag['load_option'] ); ?>" value="<?php echo esc_attr( $load_value ); ?>" <?php checked( $load_value, $google_tag['load_value'] ); ?> />
+<span class="egnitech-radio-btn egnitech-radio-btn-pill"><?php echo esc_html( $load_label ); ?></span>
+</label>
+<?php endforeach; ?>
+</div>
+</div>
+</div>
+<?php endforeach; ?>
 <div class="egnitech-scripts-manager">
 <div class="egnitech-scripts-header">
 <h3><?php esc_html_e( 'Manage Code Snippets', 'egnitech-one' ); ?></h3>

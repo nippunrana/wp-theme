@@ -146,7 +146,7 @@ Each phase works on its own and is tested in a local copy before the next one st
 
 ## Owner's test pass, after phase 5
 
-One pass covers this plan, featured reviews (`2026-12-10-featured-reviews.md`) and the GA4 field (`2026-12-12-ga4-measurement-id.md`). Clear the whole page cache once after the code reaches the site.
+One pass covers this plan, featured reviews (`2026-12-10-featured-reviews.md`), the GA4 field (`2026-12-12-ga4-measurement-id.md`), and Tag Manager with the load types (`2026-12-15-google-tag-manager-and-load-types.md`). Clear the whole page cache once after the code reaches the site.
 
 - **Product stories, phase 1. Safari on an iPhone first, then an Android phone:** videos play inside the viewer, not full screen, and start muted; the sound button; tap, swipe and hold to pause; the ring counts down; the viewer moves on by itself and loops; Buy Now opens the side cart.
 - **Product stories, phase 1, the edit box on the live site:** add a video recorded on a phone. Its cover comes out upright, and big or long files get warnings.
@@ -156,6 +156,11 @@ One pass covers this plan, featured reviews (`2026-12-10-featured-reviews.md`) a
 - **Product stories, phase 3, the edit box on the live site:** paste an address from the YouTube app's Share > Copy link, and one from the Instagram app's; each adds a row. If Instagram gives a `/share/` address, the box asks for the opened address instead.
 - **Product stories, phase 4, with the GA4 ID saved:** open a story, let one play to its end, turn sound on and press Buy Now; GA4's Reports > Realtime lists `story_viewer_open`, `story_view`, `story_complete`, `story_sound_on`, `story_buy_click` and `story_viewer_close`. Register the custom definitions ("The owner's Google Analytics setup" below) the same day. Then play a YouTube story to its end: GA4's own YouTube tracking ("Video engagement", on by default) is left out of the copy of Google's tag a made-up ID gets, so it was never tested with the viewer. If the ring stands still or the story never moves on, switch Video engagement off: Admin > Data collection and modification > Data streams > the web stream > Enhanced measurement.
 - **Featured reviews:** a real phone and Safari, and the slider pausing while the tab is hidden.
+- **Tag Manager and load types** (`2026-12-15-google-tag-manager-and-load-types.md`), with the real container:
+  - Tag Manager's preview mode shows the container loading in each load type, with Page View firing once per page;
+  - with Both, whether the story events show up in the preview;
+  - a test ad link carrying `gclid`, `fbclid` and `tblci`, with Delayed chosen, left for another page within 3 seconds: Google Ads, Meta's Test events and Taboola still credit the click;
+  - with GA4 on Normal and Tag Manager on Delayed, Realtime shows one page view per page.
 - **GA4:** with the owner's ID saved, Reports > Realtime or DebugView shows a visit. Saving the ID is not part of the test: GA4 records only from the day an ID is saved, so save it as soon as the code is live.
 
 ## The owner's Google Analytics setup
