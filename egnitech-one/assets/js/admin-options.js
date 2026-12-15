@@ -18,6 +18,23 @@
         initTurnstileToggle();
         initWooCommerceLayoutToggle();
         initFastCgiToggle();
+        initGoogleTagsToggle();
+    }
+
+    /**
+     * Show the Google tag rows for the chosen setup. Hidden rows stay in the form, so their IDs are kept.
+     */
+    function initGoogleTagsToggle() {
+        var rows = document.querySelectorAll('[data-google-tag]');
+
+        document.querySelectorAll('input[name="egnitech_one_google_tags"]').forEach(function (radio) {
+            radio.addEventListener('change', function () {
+                var choice = this.value;
+                rows.forEach(function (row) {
+                    row.style.display = (row.dataset.googleTag === choice || 'both' === choice) ? '' : 'none';
+                });
+            });
+        });
     }
 
     if (document.readyState === 'loading') {
