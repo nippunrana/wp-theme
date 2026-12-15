@@ -1,7 +1,7 @@
 # Plan: move the product page to WooCommerce's "Add to Cart + Options" block
 
 - **Written:** 15 Nov 2026
-- **Last reviewed:** 24 Nov 2026 (WooCommerce 11.3.1, WordPress 7.1.4)
+- **Last reviewed:** 15 Dec 2026 (WooCommerce 11.3.2, 11.4.0-rc.1 and GitHub trunk, read from WooCommerce's release files, not on the server: the block is still "(Beta)" in all three, and WooCommerce's Single Product template still uses `woocommerce/add-to-cart-form`)
 - **Status:** Waiting. Do not start until the trigger below is met.
 
 ## Trigger
@@ -52,8 +52,8 @@ Also read that release's notes for changes to the block's Interactivity API stor
    - widths of 1400, 600 and 375px.
 4. **Remove whatever the move makes obsolete,** then update `docs/built-systems/woocommerce-product-page.md`, `bulk-discounts.md`, and this plan's status.
 
-## Open WooCommerce issues seen while planning (re-check)
+## WooCommerce issues seen while planning (re-check)
 
-- [#66239](https://github.com/woocommerce/woocommerce/issues/66239): variation options disabled for scheduled products.
-- [#69461](https://github.com/woocommerce/woocommerce/issues/69461): variation price shown above the button instead of updating the Product Price block.
-- [gtm4wp #462](https://github.com/duracelltomi/gtm4wp/issues/462): a plugin's hidden input forces the block into legacy mode, the same trap as item 1 above.
+- [#66239](https://github.com/woocommerce/woocommerce/issues/66239): variation options disabled for scheduled products. Still open on 15 Dec 2026.
+- [#69461](https://github.com/woocommerce/woocommerce/issues/69461): variation price shown above the button instead of updating the Product Price block. Closed as not planned on 7 Oct 2026: WooCommerce says this is the old block's intended behaviour, and only the new block updates the Product Price block. Our page has a Product Price block, so moving changes where a chosen variation's price shows.
+- [gtm4wp #462](https://github.com/duracelltomi/gtm4wp/issues/462): a plugin's hidden input forces the block into legacy mode, the same trap as item 1 above. Fixed in gtm4wp and closed on 4 Sep 2026.
