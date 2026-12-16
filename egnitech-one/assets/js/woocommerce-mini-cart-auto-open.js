@@ -92,6 +92,27 @@
 	}
 
 	/**
+	 * "View cart" in the bulk-discount box's in-cart notice opens the drawer, not the cart page.
+	 * The link keeps the cart page's address for a page without the mini-cart and for a click
+	 * that asks for a new tab or window.
+	 */
+	function initViewCartLink() {
+		document.addEventListener('click', function(event) {
+			if (!event.target.closest('.egnitech-bulk-cart-notice-link')) {
+				return;
+			}
+			if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+				return;
+			}
+			if (!document.querySelector('.wc-block-mini-cart__button')) {
+				return;
+			}
+			event.preventDefault();
+			openMiniCartDrawer();
+		});
+	}
+
+	/**
 	 * Listen for AJAX add to cart event (jQuery-based archives).
 	 */
 	function initAjaxListener() {
@@ -235,10 +256,12 @@
 			checkAddToCartCookie();
 			initAjaxListener();
 			initSingleProductAjaxForm();
+			initViewCartLink();
 		});
 	} else {
 		checkAddToCartCookie();
 		initAjaxListener();
 		initSingleProductAjaxForm();
+		initViewCartLink();
 	}
 })();

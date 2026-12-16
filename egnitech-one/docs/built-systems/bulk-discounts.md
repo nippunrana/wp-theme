@@ -12,6 +12,7 @@ Code: `inc/woocommerce-bulk-discount.php` (the product-edit tab, cart pricing, t
   - **The cart is read in the browser from the Store API, never in PHP**: the page is cached for every logged-out visitor (`page-cache.md`). The first paint is the plain tier prices; the script corrects it once the cart answers.
   - **It reads the cart only when WooCommerce's `woocommerce_items_in_cart` cookie is present**, so an empty-cart visit costs no extra request. It reads again on `wc-blocks_added_to_cart`, `wc-blocks_removed_from_cart` and a back-forward-cache `pageshow`.
   - **It matches the cart line the cart itself uses**: the product id, or for a variable product the chosen variation's id, and nothing until a variation is chosen. **Never** sum lines across variations: the cart does not.
+  - **The notice's "View cart" opens the cart drawer, not the cart page** (owner's request, 16 Dec 2026). The click is handled in the cart-drawer script (`assets/js/woocommerce-mini-cart-auto-open.js`), found by the link's class, not in `bulk-discount.js`. The link keeps the cart page's address, which a page without the mini-cart and a Ctrl/Cmd-click still follow. **Never** turn it into a button or drop its `href`.
 
 ## Traps
 
