@@ -1,7 +1,7 @@
 # Plan: move the product page to WooCommerce's "Add to Cart + Options" block
 
 - **Written:** 15 Nov 2026
-- **Last reviewed:** 15 Dec 2026 (WooCommerce 11.3.2, 11.4.0-rc.1 and GitHub trunk, read from WooCommerce's release files, not on the server: the block is still "(Beta)" in all three, and WooCommerce's Single Product template still uses `woocommerce/add-to-cart-form`)
+- **Last reviewed:** 16 Dec 2026 (WooCommerce 11.4.0-rc.2 and GitHub trunk, read from WooCommerce's release files, not on the server: the block is still "(Beta)" in both. 15 Dec: also "(Beta)" in 11.3.2 and 11.4.0-rc.1, and WooCommerce's Single Product template still used `woocommerce/add-to-cart-form`)
 - **Status:** Waiting. Do not start until the trigger below is met.
 
 ## Trigger
