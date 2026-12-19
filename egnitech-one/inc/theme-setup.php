@@ -716,6 +716,52 @@ if ( ! function_exists( 'egnitech_one_render_product_short_description_block' ) 
 add_filter( 'render_block', 'egnitech_one_render_product_short_description_block', 10, 2 );
 
 /**
+ * Load the pictures in a product's description only as the shopper scrolls near them.
+ * WordPress leaves them loading with the page, where they compete with the gallery's first picture.
+ * A picture from this site's uploads also gets its width and height, so its space is kept
+ * and the text does not jump when it arrives.
+ *
+ * @param string $block_content Block HTML.
+ * @return string Modified block content.
+ */
+if ( ! function_exists( 'egnitech_one_lazy_load_description_images' ) ) {
+	function egnitech_one_lazy_load_description_images( string $block_content ): string {
+		$uploads      = wp_get_upload_dir();
+		$uploads_host = wp_parse_url( $uploads['baseurl'], PHP_URL_HOST );
+		$uploads_path = wp_parse_url( $uploads['baseurl'], PHP_URL_PATH ) . '/';
+
+		$images = new WP_HTML_Tag_Processor( $block_content );
+		while ( $images->next_tag( 'IMG' ) ) {
+			if ( null === $images->get_attribute( 'loading' ) ) {
+				$images->set_attribute( 'loading', 'lazy' );
+			}
+
+			// One of the two set by hand is a chosen size: the file's other one would not match it.
+			if ( null !== $images->get_attribute( 'width' ) || null !== $images->get_attribute( 'height' ) ) {
+				continue;
+			}
+
+			// Descriptions hold full addresses and ones that start at /wp-content/. Another site's file is never read.
+			$url  = wp_parse_url( (string) $images->get_attribute( 'src' ) );
+			$path = $url['path'] ?? '';
+			if ( ( $url['host'] ?? $uploads_host ) !== $uploads_host || ! str_starts_with( $path, $uploads_path ) ) {
+				continue;
+			}
+
+			$file = $uploads['basedir'] . '/' . rawurldecode( substr( $path, strlen( $uploads_path ) ) );
+			$size = is_file( $file ) ? wp_getimagesize( $file ) : false;
+			if ( $size && $size[0] && $size[1] ) {
+				$images->set_attribute( 'width', (string) $size[0] );
+				$images->set_attribute( 'height', (string) $size[1] );
+			}
+		}
+
+		return $images->get_updated_html();
+	}
+}
+add_filter( 'render_block_woocommerce/product-description', 'egnitech_one_lazy_load_description_images' );
+
+/**
  * Put the percentage saved ("↓45%") in front of the product page's sale price.
  *
  * Only where WooCommerce itself prints an old and a new price: a variable or grouped product

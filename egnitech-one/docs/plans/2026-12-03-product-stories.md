@@ -170,7 +170,9 @@ Claude then checked the live pages in headless Edge, with every analytics hit re
 4. **The info tooltips on the Google Tracking options** (added 15 Dec): a look in Theme Options > Advanced. They need a login, so they are unchecked on the live site.
 5. **Ad credit**, once the container has Google Ads, Meta and Taboola tags.
 6. **The site's own content, not theme code:**
-   - The product page was slow from Claude's connection: 3 to 15 seconds until ready, over five loads. Its product images total about 1.7 MB, 763 KB of it the featured image. Try it on the owner's phone, and re-export that image smaller.
+   - **Re-export the featured picture with stronger compression.** It is an animated AVIF on purpose (owner, 20 Dec 2026): 763 KB for 150 frames, where `hg-green-zapinator-plus5.avif` has the same length and frame count in 251 KB. **Never** suggest replacing the animation with a still or a video: a still first gained 0.1 seconds at most in Edge, and AVIF already uses video compression.
+   - **Check which Cloudflare city answers Indian shoppers**: open `/cdn-cgi/trace` on the site from a phone, on mobile data and on Wi-Fi, and read `colo=`. From one Indian connection on 20 Dec 2026 it was Marseille (`MRS`), while Cloudflare's own sites answered from Delhi; the product page took 3 to 15 seconds until ready there.
+   - The description's pictures were the other half of the page's weight. They now load on scroll (`docs/built-systems/woocommerce-product-page.md`): clear the whole page cache once after that change reaches the site.
    - The product's short description is only "hello". Shoppers see it under the price, and link previews use it.
    - No Site Icon is set, so `/favicon.ico` answers 404.
 
