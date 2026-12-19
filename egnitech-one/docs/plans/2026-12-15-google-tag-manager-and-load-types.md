@@ -1,8 +1,8 @@
 # Plan: a Google Tag Manager field, and a load type for each Google tag
 
 - **Written:** 15 Dec 2026
-- **Last reviewed:** 15 Dec 2026 (built and tested on WordPress 7.1.4 and WooCommerce 11.3.2, PHP 8.4, in a local copy)
-- **Status:** The owner approved the field, the picker and the load types on 15 Dec 2026, and asked for the click-id carry-over and the thank-you page exception the same day. **Built and tested in a local copy on 15 Dec 2026**; the rules moved to `docs/built-systems/google-analytics.md`. Not yet tried with the owner's GA4 property or Tag Manager container ("Owner's checks" below).
+- **Last reviewed:** 20 Dec 2026 (checked with the owner's container on the live pages; built and tested on WordPress 7.1.4 and WooCommerce 11.3.2, PHP 8.4, in a local copy on 15 Dec)
+- **Status:** The owner approved the field, the picker and the load types on 15 Dec 2026, and asked for the click-id carry-over and the thank-you page exception the same day. **Built and tested in a local copy on 15 Dec 2026**; the rules moved to `docs/built-systems/google-analytics.md`. Live on homegears.in as Tag Manager alone, on Normal, with GA4 inside the container. Checked there on 20 Dec 2026 ("Owner's checks" below); ad credit waits for the ad platforms' tags.
 
 ## What we are building
 
@@ -77,6 +77,19 @@ Anything custom stays in Manage Code Snippets.
 5. **Docs.** **Done 15 Dec 2026.** Move the rules to `docs/built-systems/google-analytics.md`, change the `ai-context.md` row to `Built`, and update the purge list in `page-cache.md`.
 
 ## Owner's checks
+
+**Checked 20 Dec 2026** on the live product page with the owner's real container, in headless Edge at phone size, with GA4's hits recorded and blocked. The site is on Normal. For the other two, the theme's own late-loading code was swapped into the page in the test browser; **the setting itself was not switched on the live site, and the thank-you page was not opened there.**
+
+| | Normal | After DOM | Delayed |
+| :--- | :--- | :--- | :--- |
+| Tag Manager's file is requested | at once | when the page is ready | 3.0 s after that |
+| Page views per page | 1 | 1 | 1 |
+| An event sent before the file arrives | arrives | arrives | arrives |
+| Ad click, next page 1 s after ready | landing page counted | landing page counted | landing page not counted; the next page carries `gclid`, `fbclid`, `tblci` and `utm_source` |
+| Visitor leaves 1.5 s after ready | counted | counted | **not counted** |
+
+- **Normal stays the recommendation for homegears.in.** The live product page took 3 to 15 seconds to become ready in five loads from Claude's connection, and both late types wait for that. Delayed would miss every visitor who leaves in that time plus 3 seconds.
+- **homegears.in never uses Both:** its container already holds GA4, so every visit would count twice. The two checks below that need a GA4 ID in Theme Options as well do not apply there.
 
 Added to the single test pass in `2026-12-03-product-stories.md` on 15 Dec 2026:
 

@@ -36,7 +36,7 @@ Settle these first. The details are in the sections named.
 
 - **One simple product, with no SKU.** Its only button is **Buy Now**, and it **opens the side cart** rather than going to checkout. So on homegears.in the button labelled "Buy Now" is the add to cart, and the side cart's checkout button starts checkout.
 - **Bulk discounts are on**, and prices are in INR with no decimals.
-- **No Google, Meta or Taboola tag is on any page fetched.**
+- **No Google, Meta or Taboola tag is on any page fetched.** Changed by 20 Dec 2026: the owner's Tag Manager container is on every page, with GA4 in it and no ad platform's tag yet.
 - **WooCommerce's Order Attribution is running.** It already records each order's `utm_*` values, referrer and device type, but not ad click ids. **Never build our own UTM capture.**
 
 ## What the events are for

@@ -1,8 +1,8 @@
 # Plan: product stories (story circles with videos and images on the product page)
 
 - **Written:** 3 Dec 2026
-- **Last reviewed:** 13 Dec 2026 (built and tested on WordPress 7.1.4 and WooCommerce 11.3.2 in a local copy)
-- **Status:** The owner answered the decisions on 12 Dec 2026. Phases 1 to 4 were built and tested in a local copy on 12–13 Dec 2026, and phase 5 moved the rules to `docs/built-systems/woocommerce-product-page.md` (Product stories) on 13 Dec 2026. The owner tests every phase in one pass ("Owner's test pass" below), once the code is on the live site.
+- **Last reviewed:** 20 Dec 2026 (first live-site checks; built and tested on WordPress 7.1.4 and WooCommerce 11.3.2 in a local copy on 12–13 Dec)
+- **Status:** The owner answered the decisions on 12 Dec 2026. Phases 1 to 4 were built and tested in a local copy on 12–13 Dec 2026, and phase 5 moved the rules to `docs/built-systems/woocommerce-product-page.md` (Product stories) on 13 Dec 2026. The owner tests every phase in one pass ("Owner's test pass" below). The code is on the live site, and the pass started on 20 Dec 2026: **continue from "Results so far"** there. No story has been added on the live product page yet.
 
 ## What we are building
 
@@ -148,6 +148,34 @@ Each phase works on its own and is tested in a local copy before the next one st
 
 One pass covers this plan, featured reviews (`2026-12-10-featured-reviews.md`), the GA4 field (`2026-12-12-ga4-measurement-id.md`), and Tag Manager with the load types (`2026-12-15-google-tag-manager-and-load-types.md`). Clear the whole page cache once after the code reaches the site.
 
+### Results so far (20 Dec 2026)
+
+The owner saved a GA4 ID and tested it, then switched to Tag Manager with GA4 inside the container, and reports it working. Which checks they ran is not recorded.
+
+Claude then checked the live pages in headless Edge, with every analytics hit recorded and blocked:
+
+- **Passed, as the site is set (Tag Manager, Normal):**
+  - the container prints once on the home, shop, product, cart and account pages, and not on the login page;
+  - GA4 gets exactly one page view on the home, shop, product and cart pages, and none more when the cart drawer opens or a bulk tile is pressed;
+  - a landing address with `gclid` reaches GA4 whole.
+- **Passed, After DOM and Delayed:** results in `2026-12-15-google-tag-manager-and-load-types.md`, "Owner's checks".
+- **Passed, "View cart" in the bulk-discount notice** (added 16 Dec): it opens the drawer without leaving the page, at desktop and phone size, with a simulated cart.
+- **Failed, as expected: no story event reaches GA4.** The theme sent all six, and the container has no tag for them. With the Google Analytics choice and the same GA4 ID, all six arrived. The events code was run by hand, because the product page has no story.
+
+**Continue here:**
+
+1. **Story events in the container** ("The owner's Google Analytics setup" below), before the first story goes live: GA4 cannot fill in earlier days. Claude offered to make a Tag Manager import file with the variables, trigger and tag; the owner has not answered.
+2. **Add stories to the live product**: a video recorded on a phone, a YouTube link and an Instagram reel. Then run the story checks below.
+3. **Featured reviews on a real phone.** Auto-slide is off on the live product, so the hidden-tab check applies only if it is switched on.
+4. **The info tooltips on the Google Tracking options** (added 15 Dec): a look in Theme Options > Advanced. They need a login, so they are unchecked on the live site.
+5. **Ad credit**, once the container has Google Ads, Meta and Taboola tags.
+6. **The site's own content, not theme code:**
+   - The product page was slow from Claude's connection: 3 to 15 seconds until ready, over five loads. Its product images total about 1.7 MB, 763 KB of it the featured image. Try it on the owner's phone, and re-export that image smaller.
+   - The product's short description is only "hello". Shoppers see it under the price, and link previews use it.
+   - No Site Icon is set, so `/favicon.ico` answers 404.
+
+### The checks
+
 - **Product stories, phase 1. Safari on an iPhone first, then an Android phone:** videos play inside the viewer, not full screen, and start muted; the sound button; tap, swipe and hold to pause; the ring counts down; the viewer moves on by itself and loops; Buy Now opens the side cart.
 - **Product stories, phase 1, the edit box on the live site:** add a video recorded on a phone. Its cover comes out upright, and big or long files get warnings.
 - **Product stories, phase 2, on a phone:** a story link sent through WhatsApp, and one opened inside Instagram, opens that story; a watched story keeps its seen ring after a reload; a caption reads clearly over a bright video. Open a story link once more on an iPhone in Low Power Mode, which may refuse to start a video by itself: the story should open with Play on the ring, and one tap plays it.
@@ -165,9 +193,9 @@ One pass covers this plan, featured reviews (`2026-12-10-featured-reviews.md`), 
 
 ## The owner's Google Analytics setup
 
-- **homegears.in loaded no Google tag on 12 Dec 2026.** The logged-out home and product pages had no Google script and no After DOM or Delayed snippets. Nothing is recorded there until a Measurement ID is saved.
+- **homegears.in loads Tag Manager alone, with GA4 inside the container** (checked 20 Dec 2026). Nothing in the container passes on the story events yet, so the Tag Manager step below is still to do.
 - **A breakdown by story needs the parameters registered once in GA4** (event counts by event name, or by page, need nothing): Admin > Data display > Custom definitions. Under Custom dimensions, one per parameter, scope Event: `story_key`, `story_label`, `story_type`, `story_position`. Under Custom metrics, `story_seconds_watched`, unit Seconds. Reports show them 24–48 hours later.
-- **With Tag Manager instead of the GA4 field**, the owner adds a Custom Event trigger matching the regex `^story_`, a GA4 Event tag sending the event name `{{Event}}` on that trigger, and a Data Layer Variable for each parameter above.
+- **With Tag Manager instead of the GA4 field**, the owner adds a Custom Event trigger matching the regex `^story_`, a Data Layer Variable for each parameter above, and a GA4 Event tag on that trigger, with the GA4 ID, the event name `{{Event}}` and those variables as its event parameters. Then they publish the container.
 
 ## Things to check when this is started
 

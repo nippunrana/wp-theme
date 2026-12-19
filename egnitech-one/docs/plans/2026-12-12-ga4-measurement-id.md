@@ -1,8 +1,8 @@
 # Plan: a Google Analytics 4 Measurement ID field
 
 - **Written:** 12 Dec 2026
-- **Last reviewed:** 12 Dec 2026
-- **Status:** Approved by the owner on 12 Dec 2026. Built on 12 Dec 2026 and tested on a local copy (WordPress 7.1.4, PHP 8.4, no WooCommerce). Step 3 waits on the owner: it needs their GA4 property. Phase 4 of `2026-12-03-product-stories.md` sends its events to this tag.
+- **Last reviewed:** 20 Dec 2026
+- **Status:** Approved by the owner on 12 Dec 2026. Built on 12 Dec 2026 and tested on a local copy (WordPress 7.1.4, PHP 8.4, no WooCommerce). The owner tested it with their own property by 20 Dec 2026, then moved homegears.in to Tag Manager with GA4 inside the container, so the field is not in use there. Phase 4 of `2026-12-03-product-stories.md` sends its events to this tag.
 
 ## What we are building
 
@@ -26,5 +26,5 @@ Moved to `docs/built-systems/google-analytics.md` when built (12 Dec 2026).
 
 1. The setting, its sanitizer and the field. Verify with WP-CLI and the form: `g-abc123` is stored as `G-ABC123`; `UA-123-1` and `G-<script>` are stored empty. **Done 12 Dec 2026.** WP-CLI's `wp option update` skips the sanitizer, so the sanitizer was checked with `wp eval` and storage through the form.
 2. Print the tag when an ID is saved. Verify the page source with and without an ID, logged out, and that saving a new ID clears the page cache. **Done 12 Dec 2026**, with Google's requests blocked in the test browser: one `async` tag in the head after the Custom Scripts snippets, `js` and `config` in `dataLayer`; nothing on the login page, in wp-admin or in either editor; a changed ID cleared a test cache file, the same ID did not; Custom Scripts unchanged by the save.
-3. Verify in GA4's DebugView or Google Tag Assistant on a test property. **Not done: the owner's check**, with their own property, in the single test pass after product stories' last phase ("Owner's test pass" in `2026-12-03-product-stories.md`). Saving the ID should not wait for it: GA4 records only from the day an ID is saved.
+3. Verify in GA4's DebugView or Google Tag Assistant on a test property. **Done by the owner by 20 Dec 2026**, with their own property; which checks they ran is not recorded. The results since are in "Owner's test pass" in `2026-12-03-product-stories.md`. Saving the ID should not wait for it: GA4 records only from the day an ID is saved.
 4. Docs: move these rules into a `docs/built-systems/` file and change its row in `ai-context.md` to `Built`. **Done 12 Dec 2026.**
