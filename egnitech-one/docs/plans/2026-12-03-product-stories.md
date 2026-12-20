@@ -175,7 +175,9 @@ Claude then checked the live pages in headless Edge, with every analytics hit re
    - **Check which Cloudflare city answers Indian shoppers**: open `/cdn-cgi/trace` on the site from a phone, on mobile data and on Wi-Fi, and read `colo=`. From one Indian connection on 20 Dec 2026 it was Marseille (`MRS`), while Cloudflare's own sites answered from Delhi; the product page took 3 to 15 seconds until ready there.
    - The product's short description is only "hello". Shoppers see it under the price, and link previews use it.
    - No Site Icon is set, so `/favicon.ico` answers 404.
-7. **Letting jQuery wait until the page is drawn: offered 20 Dec 2026, not answered.** Of the changes tried, it helps Google's own loading number most: 2.40 to 2.14 seconds on simulated slow 4G in a local copy, where the live product page measured about 2.7 against Google's limit of 2.5. **Never** switch it on without the owner's yes, because it reaches every site on this theme. WordPress holds jQuery back only when every script that declares it can wait too, but it cannot see jQuery code typed straight into a page, the Custom Scripts box or Tag Manager, and that code would stop working. The cart, checkout, account and variable-product pages are untested with it.
+7. **Letting jQuery wait until the page is drawn: built 20 Dec 2026, not on the live site yet.** Rules and reasons: `docs/built-systems/assets-and-versioning.md`. Tested in local copies on PHP 8.4 and 8.5 and WordPress 7.0 and 7.2; on saved copies of the live home and product pages the check lets it wait. Once it is live, clear the page cache, look for `defer` on `jquery-core-js` in the product page's source, and measure Google's number again.
+8. **The slide cart's "Your cart is empty" after Buy Now: fixed 20 Dec 2026, not on the live site yet.** Rules and reasons: `docs/built-systems/woocommerce-product-page.md`. The phone check is in the list below.
+9. **Until the theme's scripts run, Buy Now adds the product by reloading the page** (found 20 Dec 2026, not offered). On the live page they were ready about 9 seconds after opening on slow 4G and 2 to 2.5 on fast 4G, with or without step 7, because the Inter font and the animation are sent first. A smaller font file plus asking for the script files straight after the stylesheets made that 2 to 4 seconds and about 1.2, but over HTTP/2 it took Google's number on slow 4G from 2.27 to 2.56, past the limit of 2.5. **Never** ask for those files at the top of the head: it held the stylesheets back and drew the page nearly two seconds later.
 
 ### The checks
 
@@ -192,6 +194,7 @@ Claude then checked the live pages in headless Edge, with every analytics hit re
   - with Both, whether the story events show up in the preview;
   - a test ad link carrying `gclid`, `fbclid` and `tblci`, with Delayed chosen, left for another page within 3 seconds: Google Ads, Meta's Test events and Taboola still credit the click;
   - with GA4 on Normal and Tag Manager on Delayed, Realtime shows one page view per page.
+- **Buy Now on a phone on mobile data:** the slide cart opens with a turning ring and then shows the product, never "Your cart is empty". Once more, tap Buy Now the moment the page appears.
 - **The description's pictures:** on a phone on mobile data, flick fast down the live product page. The pictures fill in as they come near and the text stays still.
 - **Google's real-visitor numbers:** the top section of PageSpeed Insights for the site. "No Data" there means too few visitors so far, not a fault.
 - **GA4:** with the owner's ID saved, Reports > Realtime or DebugView shows a visit. Saving the ID is not part of the test: GA4 records only from the day an ID is saved, so save it as soon as the code is live.
