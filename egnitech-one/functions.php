@@ -83,3 +83,6 @@ if ( is_admin() ) {
 
 // 17. Google Analytics 4: Google's tag for the Measurement ID saved in Theme Options > Advanced
 require_once get_theme_file_path( 'inc/google-analytics.php' );
+
+// 18. jQuery waits until the page is drawn, except on pages that need it sooner
+require_once get_theme_file_path( 'inc/defer-jquery.php' );
