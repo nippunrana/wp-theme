@@ -249,6 +249,35 @@ html[data-scheme="dark"] {
 	height: 20px !important;
 }
 
+/* ─── Cart Drawer ─── */
+/* A loading ring instead of "Your cart is empty" while the products are fetched (woocommerce-mini-cart-auto-open.js) */
+.egnitech-cart-loading .wp-block-woocommerce-empty-mini-cart-contents-block > * {
+	display: none;
+}
+
+.egnitech-cart-loading .wp-block-woocommerce-empty-mini-cart-contents-block::after {
+	content: "";
+	align-self: center;
+	width: 32px;
+	height: 32px;
+	border: 3px solid;
+	border-right-color: transparent;
+	border-radius: 50%;
+	animation: egnitech-cart-loading 0.8s linear infinite;
+}
+
+@keyframes egnitech-cart-loading {
+	to {
+		transform: rotate(1turn);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.egnitech-cart-loading .wp-block-woocommerce-empty-mini-cart-contents-block::after {
+		animation: none;
+	}
+}
+
 /* ─── Flexible Sticky Header ─── */
 body.has-fixed-header .wp-site-blocks>header,
 body.has-fixed-header .wp-site-blocks>.wp-block-template-part:first-child {
