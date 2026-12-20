@@ -282,6 +282,10 @@ function egnitech_one_purge_cache_on_dark_mode_change(): void {
 add_action( 'update_option_egnitech_one_dark_mode_enabled', 'egnitech_one_purge_cache_on_dark_mode_change' );
 add_action( 'add_option_egnitech_one_dark_mode_enabled', 'egnitech_one_purge_cache_on_dark_mode_change' );
 
+// Every page prints the favicon. Theme Options, Settings > General and the Site Editor all save it here.
+add_action( 'update_option_site_icon', 'egnitech_one_purge_all_site_cache', 10, 0 );
+add_action( 'add_option_site_icon', 'egnitech_one_purge_all_site_cache', 10, 0 );
+
 /**
  * Format bytes into human readable size.
  *
