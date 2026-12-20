@@ -83,7 +83,7 @@ Each file in `docs/built-systems/` holds only what the code cannot say: bans, de
 
 ## Environment & Deployment Constraints
 - **PHP version:** the theme targets 8.4. homegears.in runs 8.5.4 (checked 15 Nov 2026), so 8.5-only syntax works there and breaks elsewhere: **never** use it.
-- **WordPress version:** the theme targets 7.0. homegears.in runs 7.1.4 with WooCommerce 11.3.0 (checked 15 Nov 2026). **Never** use 7.1-only features.
+- **WordPress version:** the theme targets 7.0. homegears.in runs 7.2 with WooCommerce 11.4.1 (checked 20 Dec 2026). **Never** use features newer than 7.0.
 - **On the homegears.in server this repo is cloned straight into `wp-content/themes/`, so that working copy is the live site.** A saved file is in production at once. There is no build step and no staging copy. Another site's copy of the theme changes only when that copy is updated.
 - **GitHub `main` is the only source of truth, and it is built from that clone** (owner's decision, 13 Nov 2026). Another site's copy of the theme is an export of a pushed commit. **Never** edit such a copy in place: make the change here, push, then export that commit over the copy again.
 - **Two caches sit outside WordPress.** nginx keeps whole pages for logged-out visitors, and tells browsers to keep CSS and JS indefinitely. A change that "does not show" is nearly always the first: see the page-cache and assets files above.

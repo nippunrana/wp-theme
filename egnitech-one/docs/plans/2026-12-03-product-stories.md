@@ -160,6 +160,7 @@ Claude then checked the live pages in headless Edge, with every analytics hit re
   - a landing address with `gclid` reaches GA4 whole.
 - **Passed, After DOM and Delayed:** results in `2026-12-15-google-tag-manager-and-load-types.md`, "Owner's checks".
 - **Passed, "View cart" in the bulk-discount notice** (added 16 Dec): it opens the drawer without leaving the page, at desktop and phone size, with a simulated cart.
+- **Passed, the description's pictures loading on scroll** (live since 20 Dec): in Edge and WebKit, at phone and desktop size, all seven arrive in shape and none of them moves the text.
 - **Failed, as expected: no story event reaches GA4.** The theme sent all six, and the container has no tag for them. With the Google Analytics choice and the same GA4 ID, all six arrived. The events code was run by hand, because the product page has no story.
 
 **Continue here:**
@@ -170,11 +171,11 @@ Claude then checked the live pages in headless Edge, with every analytics hit re
 4. **The info tooltips on the Google Tracking options** (added 15 Dec): a look in Theme Options > Advanced. They need a login, so they are unchecked on the live site.
 5. **Ad credit**, once the container has Google Ads, Meta and Taboola tags.
 6. **The site's own content, not theme code:**
-   - **Re-export the featured picture with stronger compression.** It is an animated AVIF on purpose (owner, 20 Dec 2026): 763 KB for 150 frames, where `hg-green-zapinator-plus5.avif` has the same length and frame count in 251 KB. **Never** suggest replacing the animation with a still or a video: a still first gained 0.1 seconds at most in Edge, and AVIF already uses video compression.
+   - **Re-export the featured picture with stronger compression.** It is an animated AVIF on purpose (owner, 20 Dec 2026): 763 KB for 150 frames, where `hg-green-zapinator-plus5.avif` has the same length and frame count in 251 KB. **Never** suggest replacing the animation with a still or a video: AVIF already uses video compression, and a low speed-test score is no reason to (`docs/built-systems/woocommerce-product-page.md`).
    - **Check which Cloudflare city answers Indian shoppers**: open `/cdn-cgi/trace` on the site from a phone, on mobile data and on Wi-Fi, and read `colo=`. From one Indian connection on 20 Dec 2026 it was Marseille (`MRS`), while Cloudflare's own sites answered from Delhi; the product page took 3 to 15 seconds until ready there.
-   - The description's pictures were the other half of the page's weight. They now load on scroll (`docs/built-systems/woocommerce-product-page.md`): clear the whole page cache once after that change reaches the site.
    - The product's short description is only "hello". Shoppers see it under the price, and link previews use it.
    - No Site Icon is set, so `/favicon.ico` answers 404.
+7. **Letting jQuery wait until the page is drawn: offered 20 Dec 2026, not answered.** Of the changes tried, it helps Google's own loading number most: 2.40 to 2.14 seconds on simulated slow 4G in a local copy, where the live product page measured about 2.7 against Google's limit of 2.5. **Never** switch it on without the owner's yes, because it reaches every site on this theme. WordPress holds jQuery back only when every script that declares it can wait too, but it cannot see jQuery code typed straight into a page, the Custom Scripts box or Tag Manager, and that code would stop working. The cart, checkout, account and variable-product pages are untested with it.
 
 ### The checks
 
@@ -191,6 +192,8 @@ Claude then checked the live pages in headless Edge, with every analytics hit re
   - with Both, whether the story events show up in the preview;
   - a test ad link carrying `gclid`, `fbclid` and `tblci`, with Delayed chosen, left for another page within 3 seconds: Google Ads, Meta's Test events and Taboola still credit the click;
   - with GA4 on Normal and Tag Manager on Delayed, Realtime shows one page view per page.
+- **The description's pictures:** on a phone on mobile data, flick fast down the live product page. The pictures fill in as they come near and the text stays still.
+- **Google's real-visitor numbers:** the top section of PageSpeed Insights for the site. "No Data" there means too few visitors so far, not a fault.
 - **GA4:** with the owner's ID saved, Reports > Realtime or DebugView shows a visit. Saving the ID is not part of the test: GA4 records only from the day an ID is saved, so save it as soon as the code is live.
 
 ## The owner's Google Analytics setup
