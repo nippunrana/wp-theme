@@ -731,6 +731,14 @@ textarea.egnitech-textarea {
     box-shadow: var(--egnitech-shadow-sm);
 }
 
+/* The favicon has no box behind it: dark letters on a see-through background would not show */
+#egnitech-favicon-preview {
+    background: none;
+    padding: 0;
+    border-radius: 0;
+    box-shadow: none;
+}
+
 .egnitech-logo-actions {
     display: flex;
     gap: 10px;

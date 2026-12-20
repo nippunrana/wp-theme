@@ -242,6 +242,10 @@ register_setting( 'egnitech_one_options', 'egnitech_one_light_logo_id', [
 'sanitize_callback' => 'egnitech_one_sanitize_light_logo',
 ] );
 
+// The favicon is WordPress's own Site Icon (Settings > General), so there is one value and no copy of it. This form may
+// save it too. It is not registered again here: that can hide it from the Site Editor.
+add_filter( 'allowed_options', fn( array $allowed ): array => add_allowed_options( [ 'egnitech_one_options' => [ 'site_icon' ] ], $allowed ) );
+
 /* ----- General ----- */
 register_setting( 'egnitech_one_options', 'egnitech_one_scroll_to_top', [
 'type'              => 'string',
@@ -826,6 +830,7 @@ $dark_logo_url        = $dark_logo_url ? set_url_scheme( $dark_logo_url, 'https'
 $light_logo_id        = get_theme_mod( 'custom_logo', 0 );
 $light_logo_url       = $light_logo_id ? wp_get_attachment_image_url( (int) $light_logo_id, 'full' ) : '';
 $light_logo_url       = $light_logo_url ? set_url_scheme( $light_logo_url, 'https' ) : '';
+$favicon_url          = get_site_icon_url();
 
 // Phase 1 options.
 $scroll_to_top        = get_option( 'egnitech_one_scroll_to_top', 'yes' );
@@ -1250,7 +1255,7 @@ if ( ! empty( $color_palette ) && is_array( $color_palette ) ) {
 <div class="egnitech-card">
 <div class="egnitech-card-header">
 <h2 class="egnitech-card-title"><?php esc_html_e( 'Branding & Logo', 'egnitech-one' ); ?></h2>
-<p class="egnitech-card-desc"><?php esc_html_e( 'Configure separate dark and light mode logos.', 'egnitech-one' ); ?></p>
+<p class="egnitech-card-desc"><?php esc_html_e( 'Configure separate dark and light mode logos, and the favicon.', 'egnitech-one' ); ?></p>
 </div>
 <div class="egnitech-card-body">
 <div class="egnitech-option-row egnitech-option-row-vertical">
@@ -1320,6 +1325,29 @@ if ( ! empty( $color_palette ) && is_array( $color_palette ) ) {
 <span class="suffix-text">px</span>
 </div>
 </label>
+</div>
+</div>
+</div>
+
+<div class="egnitech-option-row egnitech-option-row-vertical">
+<div class="egnitech-option-info">
+<label><?php esc_html_e( 'Favicon', 'egnitech-one' ); ?></label>
+<p class="description"><?php esc_html_e( 'The small icon in browser tabs, bookmarks and Google results. A square PNG of at least 512 × 512 pixels works best; any other picture can be cropped after you select it. This is the same setting as the Site Icon in Settings > General.', 'egnitech-one' ); ?></p>
+</div>
+<div class="egnitech-option-control">
+<div class="egnitech-logo-uploader">
+<div class="egnitech-logo-preview" style="<?php echo $favicon_url ? '' : 'display: none;'; ?>">
+<img id="egnitech-favicon-preview" src="<?php echo esc_url( $favicon_url ); ?>" alt="" />
+</div>
+<input type="hidden" name="site_icon" id="egnitech_favicon" value="<?php echo esc_attr( get_option( 'site_icon' ) ); ?>" />
+<div class="egnitech-logo-actions">
+<button type="button" class="egnitech-btn" id="egnitech_select_favicon" data-title="<?php esc_attr_e( 'Select Favicon', 'egnitech-one' ); ?>" data-use="<?php esc_attr_e( 'Use as favicon', 'egnitech-one' ); ?>">
+<span class="dashicons dashicons-upload"></span> <?php esc_html_e( 'Select Favicon', 'egnitech-one' ); ?>
+</button>
+<button type="button" class="egnitech-btn egnitech-btn-danger" id="egnitech_remove_favicon" style="<?php echo $favicon_url ? '' : 'display:none;'; ?>">
+<?php esc_html_e( 'Remove', 'egnitech-one' ); ?>
+</button>
+</div>
 </div>
 </div>
 </div>

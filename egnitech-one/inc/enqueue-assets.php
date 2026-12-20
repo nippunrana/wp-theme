@@ -439,6 +439,14 @@ if ( ! function_exists( 'egnitech_one_admin_scripts' ) ) {
 				'error'         => __( 'Failed to add script.', 'egnitech-one' ),
 			),
 		) );
+
+		wp_enqueue_script(
+			'egnitech-one-admin-favicon',
+			get_theme_file_uri( 'assets/js/admin-favicon.js' ),
+			array(),
+			egnitech_one_asset_version( get_theme_file_path( 'assets/js/admin-favicon.js' ) ),
+			true
+		);
 	}
 }
 add_action( 'admin_enqueue_scripts', 'egnitech_one_admin_scripts' );
