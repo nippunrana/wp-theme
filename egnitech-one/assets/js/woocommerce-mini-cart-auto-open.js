@@ -23,6 +23,9 @@
 	 * @return {boolean} True if successful, false otherwise.
 	 */
 	function openMiniCartDrawer() {
+		// Every caller opens the drawer because something is in the cart.
+		showCartLoading();
+
 		// 1. Try opening via Interactivity API if available
 		if (typeof wp !== 'undefined' && wp.interactivity) {
 			try {
@@ -45,6 +48,51 @@
 			return true;
 		}
 		return false;
+	}
+
+	/**
+	 * Show a loading ring in the drawer instead of "Your cart is empty", until the product that was just
+	 * added is in it (style.css). The drawer opens on an add, and only then does WooCommerce fetch the cart.
+	 * After 15 seconds the message is let through: that leaves time for two of WooCommerce's own retries.
+	 */
+	function showCartLoading() {
+		const root = document.documentElement;
+		const emptyCart = document.querySelector('.wp-block-woocommerce-empty-mini-cart-contents-block');
+		if (!emptyCart || emptyCart.hidden || root.classList.contains('egnitech-cart-loading')) {
+			return;
+		}
+
+		root.classList.add('egnitech-cart-loading');
+		const stop = () => {
+			observer.disconnect();
+			clearTimeout(timer);
+			root.classList.remove('egnitech-cart-loading');
+		};
+		const observer = new MutationObserver(stop);
+		observer.observe(emptyCart, { attributeFilter: ['hidden'] });
+		const timer = setTimeout(stop, 15000);
+	}
+
+	// When the last add was answered, on the clock of performance.now().
+	let addedAt = 0;
+
+	/**
+	 * Keep the drawer right while the cart is fetched after an add.
+	 */
+	function initCartLoading() {
+		document.addEventListener('wc-blocks_added_to_cart', showCartLoading);
+
+		// WooCommerce skips its fetch after an add while an older one is still running, such as the page's
+		// first, and that one's answer lacks the product. So ask again when such an old answer comes in.
+		// Never ask on a timer: while the server is failing, every ask starts one more chain of retries.
+		new PerformanceObserver((list) => {
+			if (list.getEntries().some((entry) => entry.name.includes('/wc/store/v1/cart') && entry.startTime < addedAt)) {
+				// A moment later, once WooCommerce has finished with that answer. Only its cart store listens.
+				setTimeout(() => {
+					window.dispatchEvent(new CustomEvent('wc-blocks_store_sync_required', { detail: { type: 'from_@wordpress/data' } }));
+				}, 100);
+			}
+		}).observe({ entryTypes: ['resource'] });
 	}
 
 	/**
@@ -224,6 +272,7 @@
 				}
 
 				// Success! Trigger WooCommerce cart updates
+				addedAt = performance.now();
 				const wcEvent = new CustomEvent('wc-blocks_added_to_cart');
 				document.dispatchEvent(wcEvent);
 
@@ -253,12 +302,14 @@
 	// Initialize when DOM is ready
 	if (document.readyState === 'loading') {
 		document.addEventListener('DOMContentLoaded', () => {
+			initCartLoading();
 			checkAddToCartCookie();
 			initAjaxListener();
 			initSingleProductAjaxForm();
 			initViewCartLink();
 		});
 	} else {
+		initCartLoading();
 		checkAddToCartCookie();
 		initAjaxListener();
 		initSingleProductAjaxForm();
