@@ -1,7 +1,7 @@
 # Plan: product stories (story circles with videos and images on the product page)
 
 - **Written:** 3 Dec 2026
-- **Last reviewed:** 20 Dec 2026 (first live-site checks; built and tested on WordPress 7.1.4 and WooCommerce 11.3.2 in a local copy on 12–13 Dec)
+- **Last reviewed:** 21 Dec 2026 (live-site checks; built and tested on WordPress 7.1.4 and WooCommerce 11.3.2 in a local copy on 12–13 Dec)
 - **Status:** The owner answered the decisions on 12 Dec 2026. Phases 1 to 4 were built and tested in a local copy on 12–13 Dec 2026, and phase 5 moved the rules to `docs/built-systems/woocommerce-product-page.md` (Product stories) on 13 Dec 2026. The owner tests every phase in one pass ("Owner's test pass" below). The code is on the live site, and the pass started on 20 Dec 2026: **continue from "Results so far"** there. No story has been added on the live product page yet.
 
 ## What we are building
@@ -148,7 +148,7 @@ Each phase works on its own and is tested in a local copy before the next one st
 
 One pass covers this plan, featured reviews (`2026-12-10-featured-reviews.md`), the GA4 field (`2026-12-12-ga4-measurement-id.md`), and Tag Manager with the load types (`2026-12-15-google-tag-manager-and-load-types.md`). Clear the whole page cache once after the code reaches the site.
 
-### Results so far (20 Dec 2026)
+### Results so far (20–21 Dec 2026)
 
 The owner saved a GA4 ID and tested it, then switched to Tag Manager with GA4 inside the container, and reports it working. Which checks they ran is not recorded.
 
@@ -163,6 +163,15 @@ Claude then checked the live pages in headless Edge, with every analytics hit re
 - **Passed, the description's pictures loading on scroll** (live since 20 Dec): in Edge and WebKit, at phone and desktop size, all seven arrive in shape and none of them moves the text.
 - **Failed, as expected: no story event reaches GA4.** The theme sent all six, and the container has no tag for them. With the Google Analytics choice and the same GA4 ID, all six arrived. The events code was run by hand, because the product page has no story.
 
+After the jQuery, slide cart and favicon changes went live, late on 20 Dec, Claude checked them in Edge, WebKit and Firefox. Every add to cart and every cart answer was made up in the browser, so nothing reached the shop:
+
+- **Passed, jQuery waiting:** it waits on the home, shop, category, product, search, blog and "not found" pages, and loads at once on the cart, account and login pages. No script errors on any of them, and GA4 still gets one page view per page. The checkout page was not seen: with an empty cart it sends the visitor to the cart.
+  - Google's loading number came 0.1 to 0.2 seconds sooner on steady imitated 4G lines (sooner in 18 of 23 pairs of loads; a run with taps is left out, because it delays every request, and there 3 of 4 pairs came later): about 1 to 1.3 seconds on fast 4G and 2.3 on slow 4G, where the limit is 2.5.
+  - On slow 4G over HTTP/3, which phones use, it was 2.5 to 5.7 seconds both before and after, too unsteady to compare. Without an imitated line the difference was too small to see.
+- **Passed, the slide cart's loading ring:** the ring, then the product, never "Your cart is empty". Also when the cart's answer came late or failed once, from the bar at the bottom, and after a tap before the scripts were ready. An empty cart still shows its message at once.
+- **The favicon shows, with one thing to change:** every page prints it, and Edge and Firefox store it as the tab icon. It is a WebP (step 6). The new field itself needs a login, so it was not seen on the live site.
+- **Found: the Airtel line these checks ran on is answered from Europe** (step 6). Around 23:40, 5 of 28 loads of the product page were unfinished after 25 seconds; of the 80 loads after that, none was. The cause of those stalls is not known: the route was the same both times.
+
 **Continue here:**
 
 1. **Story events in the container** ("The owner's Google Analytics setup" below), before the first story goes live: GA4 cannot fill in earlier days. Claude offered to make a Tag Manager import file with the variables, trigger and tag; the owner has not answered.
@@ -172,12 +181,10 @@ Claude then checked the live pages in headless Edge, with every analytics hit re
 5. **Ad credit**, once the container has Google Ads, Meta and Taboola tags.
 6. **The site's own content, not theme code:**
    - **Re-export the featured picture with stronger compression.** It is an animated AVIF on purpose (owner, 20 Dec 2026): 763 KB for 150 frames, where `hg-green-zapinator-plus5.avif` has the same length and frame count in 251 KB. **Never** suggest replacing the animation with a still or a video: AVIF already uses video compression, and a low speed-test score is no reason to (`docs/built-systems/woocommerce-product-page.md`).
-   - **Check which Cloudflare city answers Indian shoppers**: open `/cdn-cgi/trace` on the site from a phone, on mobile data and on Wi-Fi, and read `colo=`. From one Indian connection on 20 Dec 2026 it was Marseille (`MRS`), while Cloudflare's own sites answered from Delhi; the product page took 3 to 15 seconds until ready there.
+   - **One Airtel line is answered from Europe.** On 20–21 Dec 2026 it got this site from Marseille or Paris, and Cloudflare's own site from Delhi at the same moment. The 763 KB animation took 1 to 2.2 seconds, a 603 KB file from Delhi 0.1, and a stored page's first byte 0.7 to 1.1. [Another site owner reports the same](https://deepakness.com/blog/cloudflare-india-routing/) for free-plan sites on Airtel since early December; this site's Cloudflare plan is not known here. To see who is affected, open `/cdn-cgi/trace` on the site from phones on Airtel and on Jio and read `colo=`: `DEL` or `BOM` is India, `MRS` or `CDG` is Europe. **Never** blame the theme for a slow load before reading it.
    - The product's short description is only "hello". Shoppers see it under the price, and link previews use it.
-   - **No favicon is set yet.** Theme Options > Header > Branding & Logo has a field for it (built 20 Dec 2026, not on the live site yet). `/favicon.ico` will still answer 404 after that: nginx answers it itself, without asking WordPress (checked 20 Dec 2026). Browsers and Google read the tags in the page instead.
-7. **Letting jQuery wait until the page is drawn: built 20 Dec 2026, not on the live site yet.** Rules and reasons: `docs/built-systems/assets-and-versioning.md`. Tested in local copies on PHP 8.4 and 8.5 and WordPress 7.0 and 7.2; on saved copies of the live home and product pages the check lets it wait. Once it is live, clear the page cache, look for `defer` on `jquery-core-js` in the product page's source, and measure Google's number again.
-8. **The slide cart's "Your cart is empty" after Buy Now: fixed 20 Dec 2026, not on the live site yet.** Rules and reasons: `docs/built-systems/woocommerce-product-page.md`. The phone check is in the list below.
-9. **Until the theme's scripts run, Buy Now adds the product by reloading the page** (found 20 Dec 2026, not offered). On the live page they were ready about 9 seconds after opening on slow 4G and 2 to 2.5 on fast 4G, with or without step 7, because the Inter font and the animation are sent first. A smaller font file plus asking for the script files straight after the stylesheets made that 2 to 4 seconds and about 1.2, but over HTTP/2 it took Google's number on slow 4G from 2.27 to 2.56, past the limit of 2.5. **Never** ask for those files at the top of the head: it held the stylesheets back and drew the page nearly two seconds later.
+   - **Save the favicon as a PNG.** The owner chose a 512 × 512 WebP on 20 Dec 2026. Browser tabs show it, but [Google Search's list of favicon formats](https://developers.google.com/search/docs/appearance/favicon-in-search) has no WebP. A PNG larger than 512 × 512 also goes through the crop step, which makes the small sizes. `/favicon.ico` answers 404 either way: nginx answers it itself, without asking WordPress (checked 20 Dec 2026). Browsers and Google read the tags in the page instead.
+7. **Until the theme's scripts run, Buy Now adds the product by reloading the page** (found 20 Dec 2026, not offered). On the live page they were ready about 9 seconds after opening on slow 4G and 2 to 2.5 on fast 4G, with or without jQuery waiting, because the Inter font and the animation are sent first. A smaller font file plus asking for the script files straight after the stylesheets made that 2 to 4 seconds and about 1.2, but over HTTP/2 it took Google's number on slow 4G from 2.27 to 2.56, past the limit of 2.5. **Never** ask for those files at the top of the head: it held the stylesheets back and drew the page nearly two seconds later.
 
 ### The checks
 
@@ -195,7 +202,7 @@ Claude then checked the live pages in headless Edge, with every analytics hit re
   - a test ad link carrying `gclid`, `fbclid` and `tblci`, with Delayed chosen, left for another page within 3 seconds: Google Ads, Meta's Test events and Taboola still credit the click;
   - with GA4 on Normal and Tag Manager on Delayed, Realtime shows one page view per page.
 - **Buy Now on a phone on mobile data:** the slide cart opens with a turning ring and then shows the product, never "Your cart is empty". Once more, tap Buy Now the moment the page appears.
-- **The favicon:** choose one under Theme Options > Header > Branding & Logo and save. The browser tab shows it on a computer and on a phone, also in a private window.
+- **The favicon, once it is a PNG:** the browser tab shows it on a phone, also in a private window. Google says its results can take several days to several weeks to pick it up.
 - **The description's pictures:** on a phone on mobile data, flick fast down the live product page. The pictures fill in as they come near and the text stays still.
 - **Google's real-visitor numbers:** the top section of PageSpeed Insights for the site. "No Data" there means too few visitors so far, not a fault.
 - **GA4:** with the owner's ID saved, Reports > Realtime or DebugView shows a visit. Saving the ID is not part of the test: GA4 records only from the day an ID is saved, so save it as soon as the code is live.

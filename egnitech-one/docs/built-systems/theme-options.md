@@ -27,6 +27,7 @@ Code: `inc/admin-options.php` (settings, sanitizers, the page), `assets/js/admin
 - **The favicon is WordPress's own Site Icon** (`site_icon`), which Settings > General and the Site Editor change too. The form saves that option itself, through the `allowed_options` filter in `egnitech_one_register_settings`.
   - **Never** call `register_setting()` for it. That replaces WordPress's own registration, and where a plugin started the REST API early, the Site Editor no longer saw the icon (20 Dec 2026, local copy).
   - **Never** keep a copy of it or print favicon tags from the theme: WordPress prints them.
+  - **Never** drop the field's advice to use a PNG. It takes a WebP without a warning, and [Google Search's list of favicon formats](https://developers.google.com/search/docs/appearance/favicon-in-search) has no WebP (read 20 Dec 2026).
   - **Never** give its field the logo fields' picker. The crop step (`assets/js/admin-favicon.js`) is what makes the icon square and creates the small sizes browsers ask for.
 - **Footer copyright, credits and the dark logo are read inside pattern PHP**, so the database-copy trap in `templates-and-patterns.md` applies to them.
 
