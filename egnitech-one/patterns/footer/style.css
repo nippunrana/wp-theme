@@ -173,10 +173,9 @@ p:has(+ .egnitech-footer__main),
 /* The same white card the logos are drawn on, one pixel smaller on each side as theirs is. */
 .egnitech-footer__payments .has-name {
 	align-items: center;
-	gap: 6px;
 	min-height: 26px;
 	margin: 1px;
-	padding-inline: 8px 10px;
+	padding-inline: 10px;
 	border-radius: 3px;
 	background-color: #fff;
 	color: #14161d;
