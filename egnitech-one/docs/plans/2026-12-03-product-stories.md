@@ -1,7 +1,7 @@
 # Plan: product stories (story circles with videos and images on the product page)
 
 - **Written:** 3 Dec 2026
-- **Last reviewed:** 21 Dec 2026 (live-site checks; built and tested on WordPress 7.1.4 and WooCommerce 11.3.2 in a local copy on 12–13 Dec)
+- **Last reviewed:** 24 Dec 2026 (the owner's checks on the live site; built and tested on WordPress 7.1.4 and WooCommerce 11.3.2 in a local copy on 12–13 Dec)
 - **Status:** The owner answered the decisions on 12 Dec 2026. Phases 1 to 4 were built and tested in a local copy on 12–13 Dec 2026, and phase 5 moved the rules to `docs/built-systems/woocommerce-product-page.md` (Product stories) on 13 Dec 2026. The owner tests every phase in one pass ("Owner's test pass" below). The code is on the live site, and the pass started on 20 Dec 2026: **continue from "Results so far"** there. No story has been added on the live product page yet.
 
 ## What we are building
@@ -148,7 +148,7 @@ Each phase works on its own and is tested in a local copy before the next one st
 
 One pass covers this plan, featured reviews (`2026-12-10-featured-reviews.md`), the GA4 field (`2026-12-12-ga4-measurement-id.md`), and Tag Manager with the load types (`2026-12-15-google-tag-manager-and-load-types.md`). Clear the whole page cache once after the code reaches the site.
 
-### Results so far (20–21 Dec 2026)
+### Results so far (20–24 Dec 2026)
 
 The owner saved a GA4 ID and tested it, then switched to Tag Manager with GA4 inside the container, and reports it working. Which checks they ran is not recorded.
 
@@ -172,12 +172,18 @@ After the jQuery, slide cart and favicon changes went live, late on 20 Dec, Clau
 - **The favicon shows, with one thing to change:** every page prints it, and Edge and Firefox store it as the tab icon. It is a WebP (step 6). The new field itself needs a login, so it was not seen on the live site.
 - **Found: the Airtel line these checks ran on is answered from Europe** (step 6). Around 23:40, 5 of 28 loads of the product page were unfinished after 25 seconds; of the 80 loads after that, none was. The cause of those stalls is not known: the route was the same both times.
 
+The owner's own checks, 24 Dec 2026:
+
+- **Passed on a phone:** Buy Now shows the ring in the slide cart. Featured reviews work on a Samsung S25 in Chrome.
+- **Seen, then changed at the owner's request:** the Google Tracking tooltips. Each choice now has its own, and a heading's tooltip is only about the heading.
+- **Blocked: a test order.** The checkout page opens on a desktop with the right product, price and free shipping, but says "There are no payment methods available", so nobody can order. The theme's code does not touch payment methods.
+
 **Continue here:**
 
 1. **Story events in the container** ("The owner's Google Analytics setup" below), before the first story goes live: GA4 cannot fill in earlier days. Claude offered to make a Tag Manager import file with the variables, trigger and tag; the owner has not answered.
 2. **Add stories to the live product**: a video recorded on a phone, a YouTube link and an Instagram reel. Then run the story checks below.
-3. **Featured reviews on a real phone.** Auto-slide is off on the live product, so the hidden-tab check applies only if it is switched on.
-4. **The info tooltips on the Google Tracking options** (added 15 Dec): a look in Theme Options > Advanced. They need a login, so they are unchecked on the live site.
+3. **Featured reviews in Safari on an iPhone.** Auto-slide is off on the live product, so the hidden-tab check applies only if it is switched on.
+4. **A payment method in WooCommerce > Settings > Payments, then one test order** through to the thank-you page. The live checkout has not taken an order since jQuery began to wait on other pages (20 Dec).
 5. **Ad credit**, once the container has Google Ads, Meta and Taboola tags.
 6. **The site's own content, not theme code:**
    - **Re-export the featured picture with stronger compression.** It is an animated AVIF on purpose (owner, 20 Dec 2026): 763 KB for 150 frames, where `hg-green-zapinator-plus5.avif` has the same length and frame count in 251 KB. **Never** suggest replacing the animation with a still or a video: AVIF already uses video compression, and a low speed-test score is no reason to (`docs/built-systems/woocommerce-product-page.md`).

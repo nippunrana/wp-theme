@@ -19,6 +19,31 @@
         initWooCommerceLayoutToggle();
         initFastCgiToggle();
         initGoogleTagsToggle();
+        initButtonTips();
+    }
+
+    /**
+     * Keep a button's tooltip on the screen and inside its card, which cuts off anything past its edge.
+     */
+    function initButtonTips() {
+        function keepInCard(event) {
+            var label = event.target.closest('.egnitech-radio-label');
+            var tip = label && label.querySelector('.egnitech-tooltip-content');
+            if (!tip) {
+                return;
+            }
+
+            var gap = 8;
+            var icon = tip.parentElement.getBoundingClientRect();
+            var card = tip.closest('.egnitech-script-item, .egnitech-card').getBoundingClientRect();
+            var left = icon.left + icon.width / 2 - tip.offsetWidth / 2;
+            var right = Math.min(card.right, document.documentElement.clientWidth) - gap;
+            var fitted = Math.max(card.left + gap, Math.min(left, right - tip.offsetWidth));
+            tip.style.setProperty('--egnitech-tip-shift', (fitted - left) + 'px');
+        }
+
+        document.addEventListener('mouseover', keepInCard);
+        document.addEventListener('focusin', keepInCard);
     }
 
     /**

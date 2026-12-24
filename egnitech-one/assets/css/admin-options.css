@@ -1111,7 +1111,7 @@ textarea.egnitech-textarea {
 .egnitech-tooltip-content {
     position: absolute;
     bottom: 100%;
-    left: 50%;
+    left: calc(50% + var(--egnitech-tip-shift, 0px));
     transform: translateX(-50%) translateY(-8px);
     background: #111827;
     color: #fff;
@@ -1135,7 +1135,7 @@ textarea.egnitech-textarea {
     content: '';
     position: absolute;
     top: 100%;
-    left: 50%;
+    left: calc(50% - var(--egnitech-tip-shift, 0px));
     transform: translateX(-50%);
     border-width: 6px;
     border-style: solid;
@@ -1143,6 +1143,19 @@ textarea.egnitech-textarea {
 }
 
 .egnitech-tooltip-wrap:hover .egnitech-tooltip-content {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(-50%) translateY(-4px);
+}
+
+/* A chosen button is dark: keep its icon in the button's text colour, or it vanishes on hover. */
+.egnitech-radio-label input[type="radio"]:checked+.egnitech-radio-btn .egnitech-tooltip-wrap,
+.egnitech-radio-label input[type="radio"]:checked+.egnitech-radio-btn .egnitech-tooltip-wrap .dashicons {
+    color: inherit;
+}
+
+/* The keyboard reaches the button, not the icon inside it. */
+.egnitech-radio-label input[type="radio"]:focus-visible+.egnitech-radio-btn .egnitech-tooltip-content {
     opacity: 1;
     visibility: visible;
     transform: translateX(-50%) translateY(-4px);
