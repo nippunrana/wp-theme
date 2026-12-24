@@ -1671,22 +1671,34 @@ esc_html_e( 'Customize the "Built by EgniTech" text. HTML allowed.', 'egnitech-o
 <div class="egnitech-option-row">
 <div class="egnitech-option-info egnitech-option-info-tip">
 <label><?php esc_html_e( 'Google Tracking', 'egnitech-one' ); ?></label>
-<span class="egnitech-tooltip-wrap" tabindex="0"><span class="dashicons dashicons-info-outline"></span><span class="egnitech-tooltip-content"><?php esc_html_e( 'Google Analytics alone gives visitor reports. Tag Manager suits stores that run ads: one container for Google Analytics, Google Ads, Meta and Taboola. Both loads Google Analytics from here and every other tag from the container. Changing this keeps both IDs.', 'egnitech-one' ); ?></span></span>
+<span class="egnitech-tooltip-wrap" tabindex="0"><span class="dashicons dashicons-info-outline"></span><span class="egnitech-tooltip-content"><?php esc_html_e( 'Which Google tag loads on your site. Changing this keeps both IDs, so you can switch back at any time.', 'egnitech-one' ); ?></span></span>
 </div>
 <div class="egnitech-option-control">
 <div class="egnitech-radio-group">
 <?php
 $google_tags_choices = array(
-	'none' => __( 'None', 'egnitech-one' ),
-	'ga4'  => __( 'Google Analytics', 'egnitech-one' ),
-	'gtm'  => __( 'Tag Manager', 'egnitech-one' ),
-	'both' => __( 'Both', 'egnitech-one' ),
+	'none' => array(
+		'label' => __( 'None', 'egnitech-one' ),
+		'help'  => __( 'No Google tag loads from here. Code in the snippets below still runs.', 'egnitech-one' ),
+	),
+	'ga4'  => array(
+		'label' => __( 'Google Analytics', 'egnitech-one' ),
+		'help'  => __( 'Visitor reports only. Enough for a site that does not run ads.', 'egnitech-one' ),
+	),
+	'gtm'  => array(
+		'label' => __( 'Tag Manager', 'egnitech-one' ),
+		'help'  => __( 'Best for stores that run ads: one container holds Google Analytics, Google Ads, Meta and Taboola.', 'egnitech-one' ),
+	),
+	'both' => array(
+		'label' => __( 'Both', 'egnitech-one' ),
+		'help'  => __( 'Google Analytics loads from here and every other tag from the container. If the container already has Google Analytics, choose Tag Manager instead, or each visit is counted twice.', 'egnitech-one' ),
+	),
 );
-foreach ( $google_tags_choices as $google_tags_value => $google_tags_label ) :
+foreach ( $google_tags_choices as $google_tags_value => $google_tags_choice ) :
 	?>
 <label class="egnitech-radio-label">
 <input type="radio" name="egnitech_one_google_tags" value="<?php echo esc_attr( $google_tags_value ); ?>" <?php checked( $google_tags_value, $google_tags ); ?> />
-<span class="egnitech-radio-btn"><?php echo esc_html( $google_tags_label ); ?></span>
+<span class="egnitech-radio-btn"><?php echo esc_html( $google_tags_choice['label'] ); ?><span class="egnitech-tooltip-wrap"><span class="dashicons dashicons-info-outline"></span><span class="egnitech-tooltip-content"><?php echo esc_html( $google_tags_choice['help'] ); ?></span></span></span>
 </label>
 <?php endforeach; ?>
 </div>
@@ -1720,9 +1732,18 @@ $google_tag_fields = array(
 	),
 );
 $google_tag_load_types = array(
-	'normal'     => __( 'Normal', 'egnitech-one' ),
-	'after_dom'  => __( 'After DOM', 'egnitech-one' ),
-	'delayed_3s' => __( 'Delayed (3s)', 'egnitech-one' ),
+	'normal'     => array(
+		'label' => __( 'Normal', 'egnitech-one' ),
+		'help'  => __( 'Google\'s own setup. Loads with the page and counts every visit.', 'egnitech-one' ),
+	),
+	'after_dom'  => array(
+		'label' => __( 'After DOM', 'egnitech-one' ),
+		'help'  => __( 'Loads once the browser has read the whole page. Visitors who leave before that are not counted.', 'egnitech-one' ),
+	),
+	'delayed_3s' => array(
+		'label' => __( 'Delayed (3s)', 'egnitech-one' ),
+		'help'  => __( 'Loads 3 seconds after the page is read. Fastest, but visitors who leave the site before then are not counted. Ad click IDs follow a visitor who opens another page.', 'egnitech-one' ),
+	),
 );
 foreach ( $google_tag_fields as $google_tag_key => $google_tag ) :
 	?>
@@ -1738,14 +1759,14 @@ foreach ( $google_tag_fields as $google_tag_key => $google_tag ) :
 <div class="egnitech-option-row" data-google-tag="<?php echo esc_attr( $google_tag_key ); ?>" style="<?php echo $google_tag['shown'] ? '' : 'display:none;'; ?>">
 <div class="egnitech-option-info egnitech-option-info-tip">
 <label><?php esc_html_e( 'Load Type', 'egnitech-one' ); ?></label>
-<span class="egnitech-tooltip-wrap" tabindex="0"><span class="dashicons dashicons-info-outline"></span><span class="egnitech-tooltip-content"><?php esc_html_e( 'Normal is Google\'s own setup and counts every visit. After DOM starts once the page is read. Delayed waits 3 seconds more: fastest, but visitors who leave the site within them are not counted. Ad click IDs follow a visitor who opens another page, and the order thank-you page always loads at once.', 'egnitech-one' ); ?></span></span>
+<span class="egnitech-tooltip-wrap" tabindex="0"><span class="dashicons dashicons-info-outline"></span><span class="egnitech-tooltip-content"><?php esc_html_e( 'When this tag starts loading. The order thank-you page always loads it at once, whichever you choose.', 'egnitech-one' ); ?></span></span>
 </div>
 <div class="egnitech-option-control">
 <div class="egnitech-radio-group">
-<?php foreach ( $google_tag_load_types as $load_value => $load_label ) : ?>
+<?php foreach ( $google_tag_load_types as $load_value => $load_choice ) : ?>
 <label class="egnitech-radio-label">
 <input type="radio" name="<?php echo esc_attr( $google_tag['load_option'] ); ?>" value="<?php echo esc_attr( $load_value ); ?>" <?php checked( $load_value, $google_tag['load_value'] ); ?> />
-<span class="egnitech-radio-btn egnitech-radio-btn-pill"><?php echo esc_html( $load_label ); ?></span>
+<span class="egnitech-radio-btn egnitech-radio-btn-pill"><?php echo esc_html( $load_choice['label'] ); ?><span class="egnitech-tooltip-wrap"><span class="dashicons dashicons-info-outline"></span><span class="egnitech-tooltip-content"><?php echo esc_html( $load_choice['help'] ); ?></span></span></span>
 </label>
 <?php endforeach; ?>
 </div>
