@@ -494,6 +494,11 @@ register_setting( 'egnitech_one_options', 'egnitech_one_smtp_from_name', [
 // Registered only while WooCommerce is active, which is also when their tab is printed:
 // options.php blanks every registered setting whose field the form did not send.
 if ( class_exists( 'WooCommerce' ) ) {
+register_setting( 'egnitech_one_options', EGNITECH_ONE_SHOP_HEADING_OPTION, [
+	'type'              => 'string',
+	'default'           => '',
+	'sanitize_callback' => 'egnitech_one_sanitize_shop_heading',
+] );
 register_setting( 'egnitech_one_options', 'egnitech_one_woocommerce_gallery_zoom', [
 'type'              => 'string',
 'default'           => 'yes',
@@ -1499,6 +1504,23 @@ esc_html_e( 'Customize the "Built by EgniTech" text. HTML allowed.', 'egnitech-o
 <?php if ( class_exists( 'WooCommerce' ) ) : ?>
 <!-- ==================== WOOCOMMERCE TAB ==================== -->
 <div id="tab-woocommerce" class="egnitech-tab-panel">
+	<div class="egnitech-card">
+		<div class="egnitech-card-header">
+			<h2 class="egnitech-card-title"><?php esc_html_e( 'Shop Page', 'egnitech-one' ); ?></h2>
+		</div>
+		<div class="egnitech-card-body">
+			<div class="egnitech-option-row">
+				<div class="egnitech-option-info">
+					<label for="egnitech-shop-heading"><?php esc_html_e( 'Shop page heading', 'egnitech-one' ); ?></label>
+					<p class="description"><?php esc_html_e( 'The large line at the top of the shop page. Say what you sell in a few words. Your menu keeps the page\'s own name. Leave empty to show that name here too.', 'egnitech-one' ); ?></p>
+				</div>
+				<div class="egnitech-option-control">
+					<input type="text" id="egnitech-shop-heading" class="egnitech-input" name="<?php echo esc_attr( EGNITECH_ONE_SHOP_HEADING_OPTION ); ?>" value="<?php echo esc_attr( egnitech_one_sanitize_shop_heading( get_option( EGNITECH_ONE_SHOP_HEADING_OPTION, '' ) ) ); ?>" placeholder="<?php esc_attr_e( 'Smart gear for a better home', 'egnitech-one' ); ?>" maxlength="<?php echo (int) EGNITECH_ONE_SHOP_HEADING_LIMIT; ?>" />
+				</div>
+			</div>
+		</div>
+	</div>
+
 	<div class="egnitech-card">
 		<div class="egnitech-card-header">
 			<h2 class="egnitech-card-title"><?php esc_html_e( 'Product Gallery Options', 'egnitech-one' ); ?></h2>

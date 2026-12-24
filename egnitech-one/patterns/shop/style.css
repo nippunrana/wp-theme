@@ -33,6 +33,7 @@ p:has(+ .egnitech-shop),
 }
 
 .egnitech-shop-title {
+	text-wrap: balance;
 	padding-block: 12px 20px;
 	font-size: var(--wp--preset--font-size--xx-large);
 	font-weight: 650;
