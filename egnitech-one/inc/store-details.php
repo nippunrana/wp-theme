@@ -59,7 +59,7 @@ function egnitech_one_store_promise_kinds(): array {
 }
 
 /**
- * The payment names the footer can list.
+ * The ways to pay the footer can show. Each key is also its picture's file name.
  *
  * @return array<string, string>
  */
@@ -72,6 +72,25 @@ function egnitech_one_store_payment_names(): array {
 		'netbanking' => __( 'Net banking', 'egnitech-one' ),
 		'cod'        => __( 'Cash on delivery', 'egnitech-one' ),
 	);
+}
+
+/**
+ * One way to pay, as a white card in the footer (assets/images/payments/). Net banking and cash on
+ * delivery have no logo of their own, so their icon keeps its name beside it.
+ */
+function egnitech_one_render_payment( string $payment ): string {
+	$name     = egnitech_one_store_payment_names()[ $payment ];
+	$has_logo = ! in_array( $payment, array( 'netbanking', 'cod' ), true );
+	$file     = "assets/images/payments/$payment.svg";
+	$image    = sprintf(
+		'<img src="%1$s" alt="%2$s" width="%3$d" height="%4$d" loading="lazy" decoding="async" />',
+		esc_url( add_query_arg( 'ver', egnitech_one_asset_version( get_theme_file_path( $file ) ), get_theme_file_uri( $file ) ) ),
+		esc_attr( $has_logo ? $name : '' ),
+		$has_logo ? 44 : 18,
+		$has_logo ? 28 : 18
+	);
+
+	return $has_logo ? "<li>$image</li>" : '<li class="has-name">' . $image . esc_html( $name ) . '</li>';
 }
 
 /**
@@ -286,10 +305,7 @@ function egnitech_one_footer_shortcode(): string {
 	// The shop's front page shows the promises under its first product (inc/woocommerce-shop.php).
 	$promises = egnitech_one_is_shop_front() ? '' : egnitech_one_render_store_promises();
 
-	$payments = '';
-	foreach ( $details['payments'] as $payment ) {
-		$payments .= '<li>' . esc_html( egnitech_one_store_payment_names()[ $payment ] ) . '</li>';
-	}
+	$payments = implode( '', array_map( 'egnitech_one_render_payment', $details['payments'] ) );
 
 	return '<div class="egnitech-footer__main">' . $promises
 		. '<div class="egnitech-footer__columns"><div class="egnitech-footer__brand">' . egnitech_one_footer_logo()

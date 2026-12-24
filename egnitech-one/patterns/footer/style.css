@@ -167,12 +167,22 @@ p:has(+ .egnitech-footer__main),
 }
 
 .egnitech-footer__payments li {
-	padding: 4px 10px;
-	border: 1px solid var(--egnitech-footer-hairline);
-	border-radius: 6px;
+	display: flex;
+}
+
+/* The same white card the logos are drawn on, one pixel smaller on each side as theirs is. */
+.egnitech-footer__payments .has-name {
+	align-items: center;
+	gap: 6px;
+	min-height: 26px;
+	margin: 1px;
+	padding-inline: 8px 10px;
+	border-radius: 3px;
+	background-color: #fff;
+	color: #14161d;
 	font-size: 0.75rem;
 	font-weight: 600;
-	line-height: 1.5;
+	white-space: nowrap;
 }
 
 .egnitech-footer__column {

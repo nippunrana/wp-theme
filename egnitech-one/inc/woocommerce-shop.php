@@ -18,6 +18,27 @@ if ( ! defined( 'ABSPATH' ) ) {
 /** With more products than this, the page also shows WooCommerce's result count and sorting. */
 const EGNITECH_ONE_SHOP_SMALL_STORE = 12;
 
+/** Theme Options setting: the words at the top of the shop page. Empty shows the Shop page's title. */
+const EGNITECH_ONE_SHOP_HEADING_OPTION = 'egnitech_one_woocommerce_shop_heading';
+
+/** Longest shop heading, in characters. */
+const EGNITECH_ONE_SHOP_HEADING_LIMIT = 60;
+
+/**
+ * Clean the shop heading. Runs on save and again on every read.
+ */
+function egnitech_one_sanitize_shop_heading( mixed $heading ): string {
+	return egnitech_one_featured_review_line( $heading, EGNITECH_ONE_SHOP_HEADING_LIMIT );
+}
+
+/**
+ * The page's heading: the owner's on the shop page, else WooCommerce's (the page, category or search).
+ */
+function egnitech_one_shop_heading(): string {
+	$heading = is_shop() && ! is_search() ? egnitech_one_sanitize_shop_heading( egnitech_one_get_option( EGNITECH_ONE_SHOP_HEADING_OPTION, '' ) ) : '';
+	return '' !== $heading ? $heading : (string) woocommerce_page_title( false );
+}
+
 /**
  * The product's first picture that does not move: its main picture, else the first still in its
  * gallery. With none, its main picture as it is.
@@ -260,7 +281,7 @@ function egnitech_one_shop_shortcode(): string {
 	list( $lead, $label ) = $is_front ? egnitech_one_shop_lead( $products ) : array( null, '' );
 	$others               = array_filter( $products, static fn( WC_Product $product ): bool => $product->get_id() !== $lead?->get_id() );
 
-	$html = '<h1 class="egnitech-shop-title">' . esc_html( woocommerce_page_title( false ) ) . '</h1>';
+	$html = '<h1 class="egnitech-shop-title">' . esc_html( egnitech_one_shop_heading() ) . '</h1>';
 	if ( is_product_taxonomy() && '' !== term_description() ) {
 		$html .= '<div class="egnitech-shop-description">' . term_description() . '</div>';
 	}
@@ -300,3 +321,7 @@ function egnitech_one_purge_shop_on_product_change( string $new_status, string $
 	}
 }
 add_action( 'transition_post_status', 'egnitech_one_purge_shop_on_product_change', 10, 3 );
+
+// Cached shop pages carry the heading, so clear them when it changes.
+add_action( 'update_option_' . EGNITECH_ONE_SHOP_HEADING_OPTION, 'egnitech_one_purge_all_site_cache', 10, 0 );
+add_action( 'add_option_' . EGNITECH_ONE_SHOP_HEADING_OPTION, 'egnitech_one_purge_all_site_cache', 10, 0 );
