@@ -59,7 +59,7 @@ function egnitech_one_store_promise_kinds(): array {
 }
 
 /**
- * The ways to pay the footer can show. Each key is also its picture's file name.
+ * The ways to pay the footer can show. Each key but cod is also its picture's file name.
  *
  * @return array<string, string>
  */
@@ -75,22 +75,21 @@ function egnitech_one_store_payment_names(): array {
 }
 
 /**
- * One way to pay, as a white card in the footer (assets/images/payments/). Cash on delivery
- * has no logo of its own, so its icon keeps its name beside it.
+ * One way to pay, as a white card in the footer: its picture from assets/images/payments/, or the
+ * words alone for cash on delivery, which has no logo.
  */
 function egnitech_one_render_payment( string $payment ): string {
-	$name     = egnitech_one_store_payment_names()[ $payment ];
-	$has_logo = 'cod' !== $payment;
-	$file     = "assets/images/payments/$payment.svg";
-	$image    = sprintf(
-		'<img src="%1$s" alt="%2$s" width="%3$d" height="%4$d" loading="lazy" decoding="async" />',
-		esc_url( add_query_arg( 'ver', egnitech_one_asset_version( get_theme_file_path( $file ) ), get_theme_file_uri( $file ) ) ),
-		esc_attr( $has_logo ? $name : '' ),
-		$has_logo ? 44 : 18,
-		$has_logo ? 28 : 18
-	);
+	$name = egnitech_one_store_payment_names()[ $payment ];
+	if ( 'cod' === $payment ) {
+		return '<li class="has-name">' . esc_html( $name ) . '</li>';
+	}
 
-	return $has_logo ? "<li>$image</li>" : '<li class="has-name">' . $image . esc_html( $name ) . '</li>';
+	$file = "assets/images/payments/$payment.svg";
+	return sprintf(
+		'<li><img src="%1$s" alt="%2$s" width="44" height="28" loading="lazy" decoding="async" /></li>',
+		esc_url( add_query_arg( 'ver', egnitech_one_asset_version( get_theme_file_path( $file ) ), get_theme_file_uri( $file ) ) ),
+		esc_attr( $name )
+	);
 }
 
 /**

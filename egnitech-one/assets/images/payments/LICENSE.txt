@@ -22,5 +22,5 @@ LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
 OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-netbanking.svg and cod.svg
+netbanking.svg
 Lucide (https://lucide.dev), ISC License. Notice in inc/woocommerce-trust-badges.php.
