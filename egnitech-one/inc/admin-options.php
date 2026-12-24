@@ -278,6 +278,13 @@ register_setting( 'egnitech_one_options', 'egnitech_one_footer_credits', [
 'sanitize_callback' => 'wp_kses_post',
 ] );
 
+// Store details: sanitizer in inc/store-details.php, the cards in inc/store-details-admin.php.
+register_setting( 'egnitech_one_options', EGNITECH_ONE_STORE_DETAILS_OPTION, [
+'type'              => 'array',
+'default'           => [],
+'sanitize_callback' => 'egnitech_one_sanitize_store_details',
+] );
+
 
 /* ----- Blog ----- */
 register_setting( 'egnitech_one_options', 'egnitech_one_blog_layout', [
@@ -1445,6 +1452,8 @@ if ( ! empty( $color_palette ) && is_array( $color_palette ) ) {
 
 <!-- ==================== FOOTER TAB ==================== -->
 <div id="tab-footer" class="egnitech-tab-panel">
+<?php egnitech_one_render_store_details_cards(); ?>
+
 <div class="egnitech-card">
 <div class="egnitech-card-header">
 <h2 class="egnitech-card-title"><?php esc_html_e( 'Footer Content', 'egnitech-one' ); ?></h2>

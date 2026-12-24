@@ -135,6 +135,7 @@ if ( ! function_exists( 'egnitech_one_prime_options' ) ) {
 				'egnitech_one_dark_mode_default',
 				'egnitech_one_footer_copyright',
 				'egnitech_one_footer_credits',
+				'egnitech_one_store_details',
 				'egnitech_one_blog_layout',
 				'egnitech_one_sidebar_position',
 				'egnitech_one_meta_author',
