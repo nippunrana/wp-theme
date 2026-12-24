@@ -68,6 +68,19 @@ if ( ! function_exists( 'egnitech_one_enqueue_styles' ) ) {
 
 		wp_add_inline_style( 'egnitech-one-style', $custom_css );
 
+		// The footer on every page, the shop on its own pages, the questions on any page that holds them.
+		$is_shop        = function_exists( 'is_shop' ) && ( is_shop() || is_product_taxonomy() );
+		$page           = $is_shop ? get_post( wc_get_page_id( 'shop' ) ) : ( is_singular() ? get_post() : null );
+		$pattern_styles = array(
+			'footer'         => true,
+			'shop'           => $is_shop,
+			'shop-questions' => $page && str_contains( $page->post_content, 'egnitech-questions' ),
+		);
+		foreach ( array_keys( array_filter( $pattern_styles ) ) as $slug ) {
+			$file = "patterns/$slug/style.css";
+			wp_enqueue_style( "egnitech-one-$slug", get_theme_file_uri( $file ), array(), egnitech_one_asset_version( get_theme_file_path( $file ) ) );
+		}
+
 		// Enqueue WooCommerce product page custom style if on single product page.
 		if ( function_exists( 'is_product' ) && is_product() ) {
 			// Registered, with its address and version, in inc/theme-setup.php.

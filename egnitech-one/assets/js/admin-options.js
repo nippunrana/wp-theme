@@ -20,6 +20,22 @@
         initFastCgiToggle();
         initGoogleTagsToggle();
         initButtonTips();
+        initPromiseSuggestions();
+    }
+
+    /**
+     * Fill the empty promise fields with the wording their placeholders suggest.
+     */
+    function initPromiseSuggestions() {
+        var button = document.querySelector('.egnitech-fill-suggestions');
+        if (!button) {
+            return;
+        }
+        button.addEventListener('click', function () {
+            button.closest('.egnitech-card').querySelectorAll('input[placeholder]').forEach(function (field) {
+                field.value = field.value || field.placeholder;
+            });
+        });
     }
 
     /**

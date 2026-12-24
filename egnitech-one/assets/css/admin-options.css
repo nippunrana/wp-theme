@@ -1234,3 +1234,8 @@ textarea.egnitech-textarea {
     opacity: 0.5;
     cursor: not-allowed;
 }
+
+/* Promises: a title with its note under it (inc/store-details-admin.php) */
+#egnitech-store-promises .egnitech-option-control p + p {
+    margin-top: 8px;
+}

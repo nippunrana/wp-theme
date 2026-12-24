@@ -86,3 +86,14 @@ require_once get_theme_file_path( 'inc/google-analytics.php' );
 
 // 18. jQuery waits until the page is drawn, except on pages that need it sooner
 require_once get_theme_file_path( 'inc/defer-jquery.php' );
+
+// 19. Store details: footer, contact, promises and payment names; the Theme Options cards in wp-admin.
+// After 12 and 15: it uses their icons and egnitech_one_featured_review_line().
+require_once get_theme_file_path( 'inc/store-details.php' );
+if ( is_admin() ) {
+	require_once get_theme_file_path( 'inc/store-details-admin.php' );
+}
+
+// 20. Shop and product category pages, and the check that keeps moving pictures out of them
+require_once get_theme_file_path( 'inc/still-image.php' );
+require_once get_theme_file_path( 'inc/woocommerce-shop.php' );

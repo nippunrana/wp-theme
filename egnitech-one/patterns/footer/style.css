@@ -1,0 +1,259 @@
+/* ─── Site footer and promise strip (inc/store-details.php) ─── */
+
+/* On a short page the footer still sits at the bottom of the window. */
+.wp-site-blocks {
+	min-height: calc(100vh - var(--wp-admin--admin-bar--height, 0px));
+}
+
+.wp-site-blocks > footer:has(> .egnitech-footer) {
+	position: sticky;
+	top: 100vh;
+	margin-top: var(--wp--preset--spacing--70);
+}
+
+.egnitech-footer {
+	/* Dark in both schemes: Contrast is the dark colour in light mode, Surface in dark mode. */
+	--egnitech-footer-text: light-dark(var(--wp--preset--color--base), var(--wp--preset--color--contrast));
+	--egnitech-footer-muted: color-mix(in srgb, var(--egnitech-footer-text) 72%, transparent);
+	--egnitech-footer-hairline: color-mix(in srgb, var(--egnitech-footer-text) 16%, transparent);
+	background-color: light-dark(var(--wp--preset--color--contrast), var(--wp--preset--color--surface));
+	color: var(--egnitech-footer-text);
+	padding-block: var(--wp--preset--spacing--60) var(--wp--preset--spacing--40);
+}
+
+.egnitech-footer a {
+	color: inherit;
+	text-decoration: none;
+}
+
+.egnitech-footer a:hover {
+	text-decoration: underline;
+}
+
+.egnitech-footer :focus-visible {
+	outline-color: currentColor;
+	outline-offset: 3px;
+}
+
+.egnitech-footer ul {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+/* WordPress wraps a shortcode's output in a paragraph, which leaves an empty one on each side. */
+p:has(+ .egnitech-footer__main),
+.egnitech-footer__main + p {
+	display: none;
+}
+
+/* Promises: used here and on the shop page */
+.egnitech-promises {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 24px 16px;
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.egnitech-promise {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	min-width: 0;
+}
+
+.egnitech-promise .trust-icon {
+	flex: none;
+	width: 26px;
+	height: 26px;
+	stroke-width: 1.6;
+	color: var(--wp--preset--color--accent);
+}
+
+.egnitech-footer .egnitech-promise .trust-icon {
+	color: inherit;
+}
+
+.egnitech-promise__text {
+	display: grid;
+	align-content: start;
+	gap: 2px;
+	line-height: 1.35;
+	font-size: var(--wp--preset--font-size--small);
+}
+
+.egnitech-promise__text strong {
+	font-size: var(--wp--preset--font-size--medium);
+	font-weight: 600;
+}
+
+.egnitech-promise__text > span {
+	color: var(--egnitech-footer-muted, var(--wp--preset--color--secondary));
+}
+
+.egnitech-footer .egnitech-promises {
+	padding-bottom: var(--wp--preset--spacing--50);
+	margin-bottom: var(--wp--preset--spacing--60);
+	border-bottom: 1px solid var(--egnitech-footer-hairline);
+}
+
+@media (min-width: 900px) {
+	.egnitech-promises {
+		grid-template-columns: none;
+		grid-auto-flow: column;
+		grid-auto-columns: minmax(0, 1fr);
+	}
+
+	.egnitech-promise {
+		flex-direction: row;
+		gap: 14px;
+	}
+}
+
+/* Columns */
+.egnitech-footer__columns {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 40px 24px;
+}
+
+.egnitech-footer__brand {
+	grid-column: 1 / -1;
+}
+
+.egnitech-footer__logo {
+	display: inline-block;
+	font-size: var(--wp--preset--font-size--x-large);
+	font-weight: 700;
+}
+
+.egnitech-footer__logo img {
+	display: block;
+	width: auto;
+	height: 32px;
+	max-width: 100%;
+	object-fit: contain;
+	object-position: left;
+}
+
+/* No dark-mode logo: the ordinary one is drawn for a light background, so give it one. */
+.egnitech-footer__plate {
+	display: block;
+	padding: 10px 14px;
+	border-radius: 10px;
+	background-color: #fff;
+}
+
+.egnitech-footer__line {
+	max-width: 20ch;
+	margin: 20px 0 0;
+	font-size: clamp(1.5rem, 1.15rem + 1.5vw, 2.125rem);
+	font-weight: 600;
+	line-height: 1.2;
+	letter-spacing: -0.025em;
+	text-wrap: balance;
+}
+
+.egnitech-footer__payments {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.egnitech-footer__brand .egnitech-footer__payments {
+	margin-top: 24px;
+}
+
+.egnitech-footer__payments li {
+	padding: 4px 10px;
+	border: 1px solid var(--egnitech-footer-hairline);
+	border-radius: 6px;
+	font-size: 0.75rem;
+	font-weight: 600;
+	line-height: 1.5;
+}
+
+.egnitech-footer__column {
+	min-width: 0;
+	font-size: var(--wp--preset--font-size--medium);
+}
+
+.egnitech-footer__column h2 {
+	margin: 0 0 8px;
+	font-size: var(--wp--preset--font-size--small);
+	font-weight: 500;
+	letter-spacing: 0;
+	color: var(--egnitech-footer-muted);
+}
+
+.egnitech-footer__column li {
+	line-height: 1.45;
+	overflow-wrap: anywhere;
+}
+
+.egnitech-footer__column li > a {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 40px;
+}
+
+.egnitech-footer__column address {
+	padding-top: 8px;
+	font-style: normal;
+	color: var(--egnitech-footer-muted);
+}
+
+.egnitech-footer__column li > .egnitech-footer__whatsapp {
+	margin: 4px 0 6px;
+	padding-inline: 16px;
+	border-radius: 999px;
+	background-color: var(--egnitech-footer-text);
+	color: light-dark(var(--wp--preset--color--contrast), var(--wp--preset--color--surface));
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+.egnitech-footer__column li > .egnitech-footer__whatsapp:hover {
+	background-color: color-mix(in srgb, var(--egnitech-footer-text) 86%, transparent);
+	text-decoration: none;
+}
+
+@media (max-width: 899px) {
+	.egnitech-footer__column:last-child:nth-child(even) {
+		grid-column: 1 / -1;
+	}
+}
+
+@media (min-width: 900px) {
+	.egnitech-footer__columns {
+		grid-template-columns: minmax(0, 2.2fr);
+		grid-auto-flow: column;
+		/* Never narrower than the WhatsApp button. */
+		grid-auto-columns: minmax(min-content, 1fr);
+		gap: clamp(28px, 3.4vw, 48px);
+	}
+
+	.egnitech-footer__brand {
+		grid-column: auto;
+	}
+
+	.egnitech-footer__column li > a:not(.egnitech-footer__whatsapp) {
+		min-height: 34px;
+	}
+}
+
+/* Copyright row */
+.egnitech-footer__end {
+	margin-top: var(--wp--preset--spacing--60);
+	padding-top: 20px;
+	border-top: 1px solid var(--egnitech-footer-hairline);
+	gap: 4px 24px;
+	color: var(--egnitech-footer-muted);
+}
+
+.egnitech-footer__end a {
+	text-decoration: underline;
+}

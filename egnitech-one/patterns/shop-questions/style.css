@@ -1,0 +1,72 @@
+/* ─── Questions and answers (patterns/shop-questions.php) ─── */
+.egnitech-questions {
+	display: grid;
+	gap: 24px;
+}
+
+.egnitech-questions > h2 {
+	margin: 0;
+	max-width: 14ch;
+	font-size: var(--wp--preset--font-size--xx-large);
+	font-weight: 650;
+	line-height: 1.15;
+	letter-spacing: -0.03em;
+}
+
+.egnitech-questions .wp-block-details {
+	margin: 0;
+	border-top: 1px solid var(--wp--preset--color--border);
+}
+
+.egnitech-questions .wp-block-details:last-child {
+	border-bottom: 1px solid var(--wp--preset--color--border);
+}
+
+.egnitech-questions summary {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	min-height: 60px;
+	font-size: var(--wp--preset--font-size--large);
+	font-weight: 600;
+	line-height: 1.35;
+	letter-spacing: -0.015em;
+	cursor: pointer;
+	list-style: none;
+}
+
+.egnitech-questions summary::-webkit-details-marker {
+	display: none;
+}
+
+.egnitech-questions summary::after {
+	content: "";
+	flex: none;
+	width: 10px;
+	height: 10px;
+	margin: 0 4px 4px 0;
+	border: solid currentColor;
+	border-width: 0 2px 2px 0;
+	transform: rotate(45deg);
+	transition: transform 0.2s ease;
+}
+
+.egnitech-questions details[open] summary::after {
+	margin-bottom: -4px;
+	transform: rotate(225deg);
+}
+
+.egnitech-questions .wp-block-details p {
+	max-width: 60ch;
+	margin: 0;
+	padding-bottom: 22px;
+	color: var(--wp--preset--color--secondary);
+}
+
+@media (min-width: 900px) {
+	.egnitech-questions {
+		grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+		gap: 48px;
+	}
+}
