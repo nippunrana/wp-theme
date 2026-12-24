@@ -75,12 +75,12 @@ function egnitech_one_store_payment_names(): array {
 }
 
 /**
- * One way to pay, as a white card in the footer (assets/images/payments/). Net banking and cash on
- * delivery have no logo of their own, so their icon keeps its name beside it.
+ * One way to pay, as a white card in the footer (assets/images/payments/). Cash on delivery
+ * has no logo of its own, so its icon keeps its name beside it.
  */
 function egnitech_one_render_payment( string $payment ): string {
 	$name     = egnitech_one_store_payment_names()[ $payment ];
-	$has_logo = ! in_array( $payment, array( 'netbanking', 'cod' ), true );
+	$has_logo = 'cod' !== $payment;
 	$file     = "assets/images/payments/$payment.svg";
 	$image    = sprintf(
 		'<img src="%1$s" alt="%2$s" width="%3$d" height="%4$d" loading="lazy" decoding="async" />',
