@@ -370,11 +370,16 @@ register_setting( 'egnitech_one_options', 'egnitech_one_breadcrumbs', [
 'sanitize_callback' => 'sanitize_text_field',
 ] );
 
-// Reader in inc/webp-uploads.php, the card in inc/webp-uploads-admin.php.
+// Readers in inc/webp-uploads.php, the card in inc/webp-uploads-admin.php.
 register_setting( 'egnitech_one_options', 'egnitech_one_webp_uploads', [
 'type'              => 'string',
 'default'           => 'yes',
 'sanitize_callback' => 'sanitize_text_field',
+] );
+register_setting( 'egnitech_one_options', 'egnitech_one_image_engine', [
+'type'              => 'string',
+'default'           => 'auto',
+'sanitize_callback' => 'egnitech_one_sanitize_image_engine',
 ] );
 
 /* ----- Advanced ----- */
