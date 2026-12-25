@@ -256,7 +256,7 @@ function egnitech_one_trust_badge_style_choices(): array {
 		'' => array(
 			/* translators: %s: the site's badge style, set in Theme Options. */
 			'label'       => sprintf( __( 'Site default (%s)', 'egnitech-one' ), $styles[ $site ]['label'] ),
-			'description' => __( 'Follows Theme Options > WooCommerce > Trust Badges.', 'egnitech-one' ),
+			'description' => __( 'Follows Theme Options > Shop & product page > Trust badges.', 'egnitech-one' ),
 			'style'       => $site,
 		),
 	);

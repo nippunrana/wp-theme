@@ -1,6 +1,6 @@
 /**
  * Featured Reviews rows (inc/woocommerce-featured-reviews-admin.php), in the product's Featured
- * Reviews box and in Theme Options > WooCommerce: add, remove and reorder reviews, count each
+ * Reviews box and in Theme Options > Reviews & stories: add, remove and reorder reviews, count each
  * review's characters, and pick the reviewer's photo from the Media Library.
  *
  * The rows are ordinary fields of the surrounding form, named {field}[n][…]. The form posts them in

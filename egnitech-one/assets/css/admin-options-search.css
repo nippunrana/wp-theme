@@ -1,0 +1,234 @@
+/**
+ * EgniTech One — the search field on Theme Options and its list. Colours and sizes: admin-options.css.
+ */
+
+.egnitech-search {
+	position: relative;
+}
+
+.no-js .egnitech-search {
+	visibility: hidden;
+}
+
+.egnitech-search > .egnitech-icon {
+	position: absolute;
+	inset-block-start: 12px;
+	inset-inline-start: 13px;
+	color: var(--egnitech-text-muted);
+	pointer-events: none;
+}
+
+.egnitech-options .egnitech-search__input {
+	width: 100%;
+	height: 42px;
+	margin: 0;
+	padding: 0 44px 0 41px;
+	border: 1px solid var(--egnitech-field-border);
+	border-radius: var(--egnitech-radius-md);
+	background: var(--egnitech-card);
+	color: var(--egnitech-text-main);
+	font-size: 14px;
+	text-overflow: ellipsis;
+}
+
+.egnitech-options .egnitech-search__input::placeholder {
+	color: var(--egnitech-text-muted);
+	opacity: 1;
+}
+
+.egnitech-options .egnitech-search__input:focus {
+	border-color: var(--egnitech-accent);
+	outline: none;
+	box-shadow: 0 0 0 1px var(--egnitech-accent);
+}
+
+.egnitech-search kbd {
+	display: inline-grid;
+	place-items: center;
+	min-width: 22px;
+	height: 22px;
+	margin: 0;
+	padding: 0 5px;
+	border: 1px solid var(--egnitech-border);
+	border-radius: 5px;
+	background: var(--egnitech-page);
+	color: var(--egnitech-text-muted);
+	font: inherit;
+	font-size: 12px;
+	line-height: 1;
+}
+
+.egnitech-search__key,
+.egnitech-search__clear {
+	position: absolute;
+	inset-block-start: 10px;
+	inset-inline-end: 10px;
+}
+
+.egnitech-search__key {
+	pointer-events: none;
+}
+
+.egnitech-search__input:is(:focus, :not(:placeholder-shown)) ~ .egnitech-search__key {
+	display: none;
+}
+
+.egnitech-search__clear {
+	inset-block-start: 5px;
+	inset-inline-end: 5px;
+	display: grid;
+	place-items: center;
+	width: 32px;
+	height: 32px;
+	padding: 0;
+	border: 0;
+	border-radius: var(--egnitech-radius-sm);
+	background: none;
+	color: var(--egnitech-text-muted);
+	cursor: pointer;
+}
+
+.egnitech-search__clear:hover {
+	background: var(--egnitech-hairline);
+}
+
+.egnitech-search__panel {
+	position: absolute;
+	inset-block-start: calc(100% + 6px);
+	inset-inline-start: 0;
+	width: max(100%, 480px);
+	overflow: hidden;
+	border: 1px solid var(--egnitech-border);
+	border-radius: var(--egnitech-radius-lg);
+	background: var(--egnitech-card);
+	box-shadow: 0 2px 4px rgb(20 35 50 / 5%), 0 8px 16px rgb(20 35 50 / 6%), 0 24px 48px rgb(20 35 50 / 12%);
+}
+
+.egnitech-search__list {
+	position: relative;
+	max-height: min(440px, 60vh);
+	padding: 6px;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+}
+
+.egnitech-search__heading {
+	padding: 10px 10px 6px;
+	color: var(--egnitech-text-muted);
+	font-size: 12px;
+	font-weight: 600;
+}
+
+.egnitech-options .egnitech-result {
+	display: grid;
+	grid-template-columns: 34px minmax(0, 1fr) auto;
+	align-items: center;
+	gap: 12px;
+	padding: 8px 10px;
+	border-radius: var(--egnitech-radius-sm);
+	color: var(--egnitech-text-main);
+	text-decoration: none;
+	scroll-margin-block: 34px 6px;
+}
+
+.egnitech-result:hover {
+	background: var(--egnitech-page);
+}
+
+.egnitech-result[aria-selected="true"] {
+	background: var(--egnitech-accent-soft);
+}
+
+.egnitech-result__icon {
+	display: grid;
+	place-items: center;
+	width: 34px;
+	height: 34px;
+	border-radius: var(--egnitech-radius-sm);
+	background: var(--egnitech-page);
+	color: var(--egnitech-accent);
+}
+
+[aria-selected="true"] .egnitech-result__icon {
+	background: var(--egnitech-card);
+}
+
+.egnitech-result__names,
+.egnitech-result__path {
+	display: block;
+	min-width: 0;
+}
+
+.egnitech-result__title {
+	font-weight: 500;
+}
+
+.egnitech-result mark {
+	background: none;
+	color: var(--egnitech-accent-strong);
+	font-weight: 700;
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 3px;
+}
+
+.egnitech-result__path,
+.egnitech-result__value {
+	overflow: hidden;
+	color: var(--egnitech-text-muted);
+	font-size: 12px;
+	line-height: 1.4;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.egnitech-result__value {
+	max-width: 150px;
+	font-size: 13px;
+}
+
+.egnitech-search__empty {
+	display: grid;
+	justify-items: start;
+	gap: 8px;
+	padding: 20px;
+	color: var(--egnitech-text-muted);
+}
+
+.egnitech-search__empty-title {
+	color: var(--egnitech-text-main);
+	font-weight: 600;
+	overflow-wrap: anywhere;
+}
+
+.egnitech-search__empty .egnitech-btn {
+	margin-block-start: 6px;
+}
+
+.egnitech-search__keys {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 18px;
+	padding: 9px 16px;
+	border-block-start: 1px solid var(--egnitech-hairline);
+	color: var(--egnitech-text-muted);
+	font-size: 12px;
+}
+
+@media (max-width: 900px) {
+	/* As wide as the screen allows: the bar's mark (34px) and the gap beside it are to the left. */
+	.egnitech-search__panel {
+		inset-inline-start: calc(-34px - var(--egnitech-gap));
+		width: calc(100% + 34px + var(--egnitech-gap));
+	}
+
+	.egnitech-search :is(.egnitech-search__keys, .egnitech-search__key) {
+		display: none;
+	}
+}
+
+@media (max-width: 782px) {
+	.egnitech-options .egnitech-search__input {
+		font-size: 16px; /* A smaller size makes iPhones zoom in on the field. */
+	}
+}

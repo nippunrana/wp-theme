@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Whether product pages show a Buy Now button (Theme Options > WooCommerce > Product Page Button).
+ * Whether product pages show a Buy Now button (Theme Options > Shop & product page).
  */
 function egnitech_one_is_buy_now(): bool {
 	return 'yes' === egnitech_one_get_option( 'egnitech_one_woocommerce_buy_now', '' );

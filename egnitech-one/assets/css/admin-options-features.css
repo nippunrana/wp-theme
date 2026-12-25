@@ -1,0 +1,154 @@
+/**
+ * EgniTech One — the overview of Theme Options, below the drawing: the parts behind the scenes and the
+ * list of features. Also the small labels ("On", "Header") used all over the page.
+ * Colours and sizes: admin-options.css.
+ */
+
+/* A small arrow after a name: it opens something. */
+.egnitech-map__name,
+.egnitech-tool__name {
+	display: flex;
+	align-items: center;
+	gap: 7px;
+}
+
+.egnitech-map__name::after,
+.egnitech-tool__name::after {
+	content: "";
+	flex: none;
+	width: 6px;
+	height: 6px;
+	border: solid var(--egnitech-accent);
+	border-width: 1.5px 1.5px 0 0;
+	rotate: 45deg;
+}
+
+[dir="rtl"] :is(.egnitech-map__name, .egnitech-tool__name)::after {
+	rotate: -135deg;
+}
+
+/* ----- Behind the scenes ----- */
+
+.egnitech-overview__title {
+	margin-block: 44px 14px;
+	font-size: 18px;
+	font-weight: 600;
+	letter-spacing: -0.01em;
+}
+
+.egnitech-tools {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+	gap: 12px;
+}
+
+.egnitech-options .egnitech-tool {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	align-content: start;
+	gap: 1px 12px;
+	height: 100%;
+	padding: 14px 16px;
+	border: 1px solid var(--egnitech-border);
+	border-radius: var(--egnitech-radius-lg);
+	background: var(--egnitech-card);
+	color: var(--egnitech-text-main);
+	text-decoration: none;
+	transition: border-color 0.15s;
+}
+
+.egnitech-options .egnitech-tool:hover {
+	border-color: var(--egnitech-accent);
+}
+
+.egnitech-tool .egnitech-icon {
+	grid-row: span 2;
+	margin-block-start: 2px;
+	color: var(--egnitech-accent);
+}
+
+.egnitech-tool__name {
+	font-weight: 600;
+}
+
+.egnitech-tool__state {
+	color: var(--egnitech-text-muted);
+	font-size: 13px;
+	overflow-wrap: anywhere;
+}
+
+.is-missing .egnitech-tool__state {
+	color: var(--egnitech-warning);
+	font-weight: 500;
+}
+
+/* ----- Features ----- */
+
+.egnitech-features {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+	align-items: start;
+	gap: 12px 40px;
+}
+
+.egnitech-features__title {
+	padding-block-end: 8px;
+	border-block-end: 1px solid #c3cbd4;
+	font-size: 14px;
+	font-weight: 600;
+}
+
+.egnitech-feature {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	gap: 2px 12px;
+	padding-block: 12px;
+	border-block-end: 1px solid var(--egnitech-border);
+	scroll-margin-block: calc(var(--egnitech-top) + 24px) 80px;
+}
+
+.egnitech-feature__name {
+	font-weight: 500;
+}
+
+.egnitech-feature__name a {
+	text-underline-offset: 3px;
+}
+
+.egnitech-feature .egnitech-tag {
+	align-self: start;
+}
+
+.egnitech-feature .egnitech-tag:not(.egnitech-tag--on) {
+	background: #e6eaef;
+}
+
+.egnitech-feature__text {
+	grid-column: 1 / -1;
+	color: var(--egnitech-text-muted);
+	font-size: 13px;
+	text-wrap: pretty;
+}
+
+/* ----- Labels ----- */
+
+.egnitech-tag {
+	padding: 2px 9px;
+	border-radius: 99px;
+	background: var(--egnitech-hairline);
+	color: var(--egnitech-text-muted);
+	font-size: 12px;
+	font-weight: 500;
+	line-height: 18px;
+	white-space: nowrap;
+}
+
+.egnitech-tag--on {
+	background: var(--egnitech-success-soft);
+	color: var(--egnitech-success);
+}
+
+.egnitech-tag--warn {
+	background: var(--egnitech-warning-soft);
+	color: var(--egnitech-warning);
+}

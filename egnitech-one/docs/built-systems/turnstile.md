@@ -1,6 +1,6 @@
 # Cloudflare Turnstile
 
-Code: `inc/turnstile.php` (widget, check, form hooks, cache clearing), the getter `egnitech_one_get_turnstile_settings()` in `inc/helpers.php`, and the **Integrations** tab in `inc/admin-options.php`.
+Code: `inc/turnstile.php` (widget, check, form hooks, cache clearing), the getter `egnitech_one_get_turnstile_settings()` in `inc/helpers.php`, and Theme Options > Bot protection (`inc/theme-options/sections-tools.php`).
 
 - **Turnstile is the theme's only bot check** (owner's decision, 20 Nov 2026). Google reCAPTCHA was removed with its settings and its helper `egnitech_one_get_recaptcha_settings()`. **Never** add reCAPTCHA or a second challenge back. A site that saved reCAPTCHA keys still holds three `egnitech_one_recaptcha_*` rows, the secret among them; nothing reads them.
 - **Turnstile starts only when the switch is on and both keys are saved.** Until then no widget is printed and nothing is checked. **Never** loosen this to the switch alone: the switch saved without a secret would refuse every login. A saved secret the site can no longer decrypt counts as missing (`stored-secrets.md`), so changed salts switch Turnstile off instead of refusing every login.

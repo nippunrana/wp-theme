@@ -1,5 +1,5 @@
 /**
- * EgniTech One — palette suggestions (Theme Options > General > Appearance).
+ * EgniTech One — palette suggestions (Theme Options > Colours & fonts).
  */
 
 .egnitech-palette-replace {
@@ -43,7 +43,7 @@
 
 .egnitech-palette-grid {
 	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+	grid-template-columns: repeat(auto-fill, minmax(max(150px, 30%), 1fr));
 	gap: 12px;
 }
 
@@ -74,9 +74,4 @@
 	color: var(--egnitech-text-main);
 	font-weight: 500;
 	font-size: 13px;
-}
-
-.egnitech-palette-card .egnitech-btn:disabled {
-	opacity: 0.6;
-	cursor: default;
 }

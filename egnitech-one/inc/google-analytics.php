@@ -3,8 +3,8 @@ declare(strict_types=1);
 
 /**
  * Google's tags: Google Analytics 4 and Google Tag Manager, for the IDs saved in Theme Options >
- * Advanced, each loaded Normal, After DOM or Delayed. Neither is ever a snippet in the Custom
- * Scripts option. Rules: docs/built-systems/google-analytics.md.
+ * Analytics & code, each loaded with the page, after it or 3 seconds later. Neither is ever a
+ * snippet in the Custom Scripts option. Rules: docs/built-systems/google-analytics.md.
  *
  * @package EgniTech_One
  */

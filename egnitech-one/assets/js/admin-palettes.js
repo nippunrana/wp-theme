@@ -1,5 +1,5 @@
 /**
- * EgniTech One — palette suggestions on Theme Options > General > Appearance.
+ * EgniTech One — palette suggestions on Theme Options > Colours & fonts.
  * Data comes from inc/palette/palette-admin.php (window.egnitechPalettes).
  */
 ( () => {
@@ -54,8 +54,8 @@
 			.then( ( response ) => response.json() );
 	};
 
-	/* Keep the "Theme Color Palette" overview in step without a page reload. */
-	const updateOverview = () => {
+	/* Keep "Colours in use" and the overview's drawing in step without a page reload. */
+	const updateOverview = ( drawing ) => {
 		document.querySelectorAll( '.egnitech-palette-swatch[data-slug]' ).forEach( ( swatch ) => {
 			const color = swatch.querySelector( '.egnitech-palette-color' );
 			const value = data.current[ swatch.getAttribute( 'data-slug' ) ];
@@ -63,6 +63,7 @@
 				color.style.background = swatchBackground( value );
 			}
 		} );
+		document.querySelector( '.egnitech-map' ).style.cssText = drawing;
 	};
 
 	let render = () => {};
@@ -82,7 +83,7 @@
 				}
 				data.current = res.data.current;
 				data.history = res.data.history;
-				updateOverview();
+				updateOverview( res.data.drawing );
 				let text = t.applied;
 				if ( res.data.skipped.length ) {
 					text += ' ' + t.skipped.replace( '%s', res.data.skipped.join( ', ' ) );
@@ -118,7 +119,7 @@
 		} else if ( isHistory ) {
 			label = t.restore;
 		}
-		const button = el( 'button', 'egnitech-btn egnitech-btn-secondary', label );
+		const button = el( 'button', 'egnitech-btn', label );
 		button.type = 'button';
 		button.disabled = current || busy;
 		button.addEventListener( 'click', () => {
@@ -152,7 +153,7 @@
 		}
 	};
 
-	/* A new logo picked under Branding & Logo gets its own suggestions straight away, before saving. */
+	/* A new logo picked under Logo & favicon gets its own suggestions straight away, before saving. */
 	const logoInput = document.getElementById( 'egnitech_one_light_logo_id' );
 	if ( logoInput ) {
 		logoInput.addEventListener( 'change', () => {

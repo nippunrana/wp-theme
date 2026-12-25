@@ -1,0 +1,572 @@
+/**
+ * EgniTech One — the fields on Theme Options. Colours and sizes: admin-options.css.
+ */
+
+/* ----- Text, numbers and lists ----- */
+
+.egnitech-options .egnitech-input {
+	display: block;
+	width: 100%;
+	max-width: none;
+	min-height: 40px;
+	margin: 0;
+	padding-block: 0;
+	padding-inline: 12px;
+	border: 1px solid var(--egnitech-field-border);
+	border-radius: var(--egnitech-radius-sm);
+	background-color: var(--egnitech-card);
+	color: var(--egnitech-text-main);
+	font-size: 14px;
+	line-height: 1.5;
+}
+
+.egnitech-options select.egnitech-input {
+	padding-inline-end: 28px;
+}
+
+.egnitech-options textarea.egnitech-input {
+	padding-block: 9px;
+}
+
+.egnitech-options .egnitech-input:hover {
+	border-color: var(--egnitech-text-muted);
+	color: var(--egnitech-text-main);
+}
+
+.egnitech-options .egnitech-input:focus {
+	border-color: var(--egnitech-accent);
+	outline: none;
+	box-shadow: 0 0 0 1px var(--egnitech-accent);
+}
+
+.egnitech-options .egnitech-input::placeholder {
+	color: #6c7681;
+	opacity: 1;
+}
+
+.egnitech-options .egnitech-input--code {
+	font-family: Consolas, Monaco, monospace;
+	font-size: 13px;
+	direction: ltr;
+}
+
+/* ----- Switch ----- */
+
+.egnitech-options input.egnitech-switch {
+	flex: none;
+	width: 44px;
+	min-width: 44px;
+	height: 24px;
+	margin-block: 0;
+	border: 0;
+	border-radius: 99px;
+	background: var(--egnitech-field-border);
+	box-shadow: none;
+	appearance: none;
+	cursor: pointer;
+	transition: background-color 0.2s;
+}
+
+.egnitech-options input.egnitech-switch::before,
+.egnitech-options input.egnitech-switch:checked::before {
+	content: "";
+	display: block;
+	float: none;
+	width: 18px;
+	height: 18px;
+	margin: 3px;
+	border-radius: 50%;
+	background: #fff;
+	box-shadow: 0 1px 2px rgb(0 0 0 / 25%);
+	transition: translate 0.2s var(--egnitech-ease);
+}
+
+.egnitech-options input.egnitech-switch:checked {
+	background: var(--egnitech-accent);
+}
+
+.egnitech-options input.egnitech-switch:checked::before {
+	translate: 20px;
+}
+
+[dir="rtl"] .egnitech-options input.egnitech-switch:checked::before {
+	translate: -20px;
+}
+
+/* ----- One of a few choices, side by side ----- */
+
+.egnitech-choices {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+	gap: 12px;
+	margin-block-start: 4px;
+}
+
+.egnitech-choices:has(.egnitech-choice__help) {
+	grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+}
+
+/* Four of them: two by two, not three and one. */
+.egnitech-choices:has(.egnitech-choice__help):has(> :nth-child(4):last-child) {
+	grid-template-columns: repeat(auto-fill, minmax(max(220px, 40%), 1fr));
+}
+
+.egnitech-choice {
+	position: relative;
+	display: grid;
+	align-content: start;
+	gap: 2px;
+	padding: 12px 14px 12px 40px;
+	border: 1px solid #c3cbd4;
+	border-radius: var(--egnitech-radius-md);
+	cursor: pointer;
+	transition: border-color 0.15s, background-color 0.15s;
+}
+
+.egnitech-choice:hover {
+	border-color: var(--egnitech-field-border);
+}
+
+.egnitech-choice:has(:checked) {
+	border-color: var(--egnitech-accent);
+	background: var(--egnitech-accent-soft);
+	box-shadow: inset 0 0 0 1px var(--egnitech-accent);
+}
+
+.egnitech-choice:has(:focus-visible) {
+	outline: 2px solid var(--egnitech-accent);
+	outline-offset: 2px;
+}
+
+.egnitech-choice:has(:disabled) {
+	border-style: dashed;
+	color: var(--egnitech-text-muted);
+	cursor: default;
+}
+
+.egnitech-options .egnitech-choice input {
+	position: absolute;
+	inset-block-start: 14px;
+	inset-inline-start: 14px;
+	width: 16px;
+	min-width: 16px;
+	height: 16px;
+	margin: 0;
+	border-color: var(--egnitech-field-border);
+	outline: none;
+	box-shadow: none;
+}
+
+.egnitech-options .egnitech-choice input:checked {
+	border-color: var(--egnitech-accent);
+	background: var(--egnitech-card);
+}
+
+.egnitech-options .egnitech-choice input:checked::before {
+	width: 8px;
+	height: 8px;
+	margin: 3px;
+	background: var(--egnitech-accent);
+}
+
+.egnitech-choice__label {
+	font-weight: 600;
+	line-height: 20px;
+}
+
+.egnitech-choice__help {
+	color: var(--egnitech-text-muted);
+	font-size: 13px;
+	text-wrap: pretty;
+}
+
+/* A choice with a drawing: the drawing on top, the button and name under it. */
+.egnitech-choice:has(.egnitech-drawing) {
+	padding: 0 0 10px;
+	overflow: hidden;
+}
+
+.egnitech-drawing {
+	width: 100%;
+	height: auto;
+	padding: 12px 8px;
+	background: var(--egnitech-page);
+	color: #c4ccd5;
+}
+
+.egnitech-drawing .is-main {
+	fill: #9aa5b1;
+}
+
+:checked + .egnitech-drawing {
+	background: none;
+	color: #a9cde6;
+}
+
+:checked + .egnitech-drawing .is-main {
+	fill: var(--egnitech-accent);
+}
+
+.egnitech-choice:has(.egnitech-drawing) .egnitech-choice__label {
+	padding: 10px 12px 0 36px;
+}
+
+.egnitech-options .egnitech-choice:has(.egnitech-drawing) input {
+	inset-block: auto 12px;
+	inset-inline-start: 12px;
+}
+
+.egnitech-choice__badges {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-block-start: 10px;
+}
+
+/* ----- Tick boxes ----- */
+
+.egnitech-checks {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+	gap: 4px 16px;
+}
+
+.egnitech-check {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 32px;
+}
+
+.egnitech-options .egnitech-check input {
+	margin: 0;
+	border-color: var(--egnitech-field-border);
+	border-radius: 4px;
+}
+
+/* ----- Sizes in pixels, and the slider ----- */
+
+.egnitech-sizes {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 12px;
+}
+
+.egnitech-size__label,
+.egnitech-field__label {
+	display: block;
+	margin-block-end: 4px;
+	font-size: 13px;
+	font-weight: 500;
+}
+
+.egnitech-size__label {
+	color: var(--egnitech-text-muted);
+}
+
+.egnitech-size__field {
+	position: relative;
+	display: block;
+}
+
+.egnitech-options .egnitech-size__field .egnitech-input {
+	padding-inline-end: 34px;
+	font-variant-numeric: tabular-nums;
+}
+
+.egnitech-size__unit {
+	position: absolute;
+	inset-block: 0;
+	inset-inline-end: 12px;
+	display: grid;
+	place-items: center;
+	color: var(--egnitech-text-muted);
+	font-size: 13px;
+	pointer-events: none;
+}
+
+.egnitech-range {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+}
+
+.egnitech-range input {
+	flex: 1;
+	min-width: 0;
+	accent-color: var(--egnitech-accent);
+}
+
+.egnitech-range__value {
+	min-width: 40px;
+	font-weight: 500;
+	font-variant-numeric: tabular-nums;
+	text-align: end;
+}
+
+/* ----- Pictures ----- */
+
+.egnitech-picture {
+	display: grid;
+	gap: 10px;
+}
+
+.egnitech-picture__preview {
+	display: grid;
+	place-items: center;
+	padding: 16px;
+	border: 1px solid var(--egnitech-border);
+	border-radius: var(--egnitech-radius-md);
+	background: var(--egnitech-card);
+}
+
+.egnitech-picture__preview--dark {
+	border-color: #0f0f0f;
+	background: #0f0f0f;
+}
+
+.egnitech-picture__preview img {
+	display: block;
+	max-width: 100%;
+	max-height: 72px;
+}
+
+.egnitech-picture__actions,
+.egnitech-line {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+
+.egnitech-line {
+	justify-content: flex-end;
+	gap: 8px 12px;
+}
+
+.egnitech-line__status {
+	flex-basis: 100%;
+	color: var(--egnitech-success);
+	font-size: 13px;
+	text-align: end;
+}
+
+.egnitech-line__status:empty {
+	display: none;
+}
+
+.egnitech-line__status.is-bad {
+	color: var(--egnitech-danger);
+}
+
+.egnitech-note {
+	margin-block-start: 6px;
+	color: var(--egnitech-text-muted);
+	font-size: 13px;
+}
+
+.egnitech-note--good {
+	color: var(--egnitech-success);
+}
+
+.egnitech-note--bad {
+	color: var(--egnitech-danger);
+}
+
+/* ----- Colours and fonts in use ----- */
+
+.egnitech-swatches {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+	gap: 12px;
+	margin-block: 4px 16px;
+}
+
+.egnitech-palette-color {
+	display: block;
+	height: 48px;
+	border-radius: var(--egnitech-radius-sm);
+	box-shadow: inset 0 0 0 1px rgb(20 35 50 / 14%);
+}
+
+.egnitech-palette-name {
+	display: block;
+	margin-block-start: 6px;
+	font-size: 13px;
+}
+
+.egnitech-palette-replace {
+	margin-block-start: 20px;
+}
+
+.egnitech-fonts {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+	gap: 12px;
+	margin-block: 4px 16px;
+}
+
+.egnitech-font {
+	display: grid;
+	gap: 6px;
+	padding: 14px 16px;
+	border: 1px solid var(--egnitech-border);
+	border-radius: var(--egnitech-radius-md);
+}
+
+.egnitech-font__use {
+	color: var(--egnitech-text-muted);
+	font-size: 13px;
+}
+
+.egnitech-font__sample {
+	font-size: 20px;
+	line-height: 1.3;
+}
+
+.egnitech-font__sample--heading {
+	font-weight: 700;
+}
+
+/* ----- Promises ----- */
+
+.egnitech-promises {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+	gap: 20px;
+	margin-block: 4px 20px;
+}
+
+.egnitech-options .egnitech-promise .egnitech-input + .egnitech-input {
+	margin-block-start: 8px;
+}
+
+/* ----- Review and story rows -----
+   Made for the product edit screen (admin-featured-reviews.css, admin-product-stories.css). Here they
+   take the shape of the fields around them. */
+
+.egnitech-options :is(.egnitech-featured-reviews-editor, .egnitech-product-stories-editor) :is(input[type="text"], input[type="url"], select, textarea, .button) {
+	border-radius: var(--egnitech-radius-sm);
+}
+
+.egnitech-options :is(.egnitech-featured-reviews-editor, .egnitech-product-stories-editor) :is(input[type="text"], input[type="url"], select, textarea) {
+	border-color: var(--egnitech-field-border);
+}
+
+/* ----- Code snippets ----- */
+
+.egnitech-snippets__list {
+	display: grid;
+	gap: 10px;
+	margin-block-end: 12px;
+}
+
+.egnitech-snippets__empty {
+	display: none;
+	margin-block-end: 12px;
+	padding: 20px;
+	border: 1px dashed #c3cbd4;
+	border-radius: var(--egnitech-radius-md);
+	color: var(--egnitech-text-muted);
+	text-align: center;
+}
+
+.is-empty .egnitech-snippets__empty {
+	display: block;
+}
+
+.is-empty .egnitech-snippets__list {
+	display: none;
+}
+
+.egnitech-snippet {
+	position: relative;
+	border: 1px solid #c3cbd4;
+	border-radius: var(--egnitech-radius-md);
+}
+
+.egnitech-options input.egnitech-snippet__active {
+	position: absolute;
+	inset-block-start: 14px;
+	inset-inline-start: 14px;
+	z-index: 1;
+}
+
+.egnitech-options .egnitech-snippet__delete {
+	position: absolute;
+	inset-block-start: 7px;
+	inset-inline-end: 8px;
+}
+
+.egnitech-snippet__head {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 52px;
+	padding: 8px 56px 8px 72px;
+	border-radius: var(--egnitech-radius-md);
+	list-style: none;
+	cursor: pointer;
+}
+
+.egnitech-snippet__head::-webkit-details-marker {
+	display: none;
+}
+
+.egnitech-snippet__head > .egnitech-icon {
+	color: var(--egnitech-text-muted);
+	rotate: -90deg;
+	transition: rotate 0.15s;
+}
+
+[dir="rtl"] .egnitech-snippet__head > .egnitech-icon {
+	rotate: 90deg;
+}
+
+[open] > .egnitech-snippet__head > .egnitech-icon {
+	rotate: none;
+}
+
+.egnitech-snippet__name {
+	margin-inline-end: auto;
+	font-weight: 600;
+	overflow-wrap: anywhere;
+}
+
+.is-off .egnitech-snippet__name {
+	color: var(--egnitech-text-muted);
+}
+
+.egnitech-snippet__body {
+	display: grid;
+	gap: 16px;
+	padding: 16px;
+	border-block-start: 1px solid var(--egnitech-hairline);
+}
+
+@media (max-width: 782px) {
+	.egnitech-options .egnitech-input {
+		min-height: 44px;
+		font-size: 16px; /* A smaller size makes iPhones zoom in on the field. */
+	}
+
+	.egnitech-check {
+		min-height: 44px;
+	}
+
+	.egnitech-snippet__head {
+		flex-wrap: wrap;
+	}
+
+	.egnitech-snippet__name {
+		flex: 1;
+	}
+
+	.egnitech-line {
+		justify-content: flex-start;
+	}
+
+	.egnitech-line__status {
+		text-align: start;
+	}
+}

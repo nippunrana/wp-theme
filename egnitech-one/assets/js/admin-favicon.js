@@ -1,5 +1,5 @@
 /**
- * EgniTech One — Favicon field on Theme Options > Header > Branding & Logo.
+ * EgniTech One — Favicon field on Theme Options > Logo & favicon.
  * Takes the same steps as WordPress's own Site Icon field (Settings > General): any picture but a 512px square is
  * cropped to one first. The crop also makes the small sizes that browsers ask for.
  */

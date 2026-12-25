@@ -1,0 +1,581 @@
+/**
+ * EgniTech One — the overview of Theme Options: the drawing of the site. What is below the drawing:
+ * admin-options-features.css. Colours and sizes: admin-options.css.
+ */
+
+.js .egnitech-options #section-overview {
+	max-width: 1080px;
+}
+
+/* ----- The drawing: one slice of the page per row, its name beside it -----
+   --site-* are the site's own colours and fonts, set in inc/theme-options/overview.php. */
+
+.egnitech-map {
+	position: relative;
+	display: grid;
+	grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+	column-gap: 64px;
+	max-width: 960px;
+}
+
+/* The frame around all slices: its place in the grid makes column one its box. */
+.egnitech-map::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	grid-column: 1 / 2;
+	border-radius: 12px;
+	box-shadow: 0 0 0 1px var(--egnitech-border), 0 1px 2px rgb(20 35 50 / 6%), 0 12px 32px rgb(20 35 50 / 9%);
+	pointer-events: none;
+}
+
+.egnitech-map__slice {
+	--egnitech-line: color-mix(in srgb, var(--site-contrast) 16%, var(--site-base));
+	grid-column: 1;
+	display: flex;
+	background: var(--site-base);
+	color: var(--site-contrast);
+	font-family: var(--site-body-font);
+	font-size: 12px;
+	user-select: none;
+}
+
+.egnitech-options .egnitech-map__part {
+	position: relative;
+	flex: 1;
+	display: flex;
+	align-items: center;
+	gap: 20px;
+	min-width: 0;
+	padding: 16px 20px;
+	color: inherit;
+	text-decoration: none;
+}
+
+.egnitech-map__part::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: 4px;
+	background: rgb(0 112 184 / 7%);
+	box-shadow: inset 0 0 0 2px var(--egnitech-accent);
+	opacity: var(--egnitech-lit, 0);
+	transition: opacity 0.15s;
+}
+
+/* Pointing at a part, or tabbing to its name, lights up both. */
+.egnitech-map:has([data-part="logo"]:is(:hover, :focus-visible)) [data-part="logo"],
+.egnitech-map:has([data-part="header"]:is(:hover, :focus-visible)) [data-part="header"],
+.egnitech-map:has([data-part="colours"]:is(:hover, :focus-visible)) [data-part="colours"],
+.egnitech-map:has([data-part="shop"]:is(:hover, :focus-visible)) [data-part="shop"],
+.egnitech-map:has([data-part="reviews"]:is(:hover, :focus-visible)) [data-part="reviews"],
+.egnitech-map:has([data-part="blog"]:is(:hover, :focus-visible)) [data-part="blog"],
+.egnitech-map:has([data-part="footer"]:is(:hover, :focus-visible)) [data-part="footer"] {
+	--egnitech-lit: 1;
+}
+
+.egnitech-options .egnitech-map__label {
+	position: relative;
+	grid-column: 2;
+	align-self: center;
+	display: grid;
+	gap: 1px;
+	padding-block: 6px;
+	color: var(--egnitech-text-main);
+	text-decoration: none;
+}
+
+.egnitech-map__name {
+	color: color-mix(in srgb, var(--egnitech-accent) calc(var(--egnitech-lit, 0) * 100%), var(--egnitech-text-main));
+	font-size: 15px;
+	font-weight: 600;
+	line-height: 1.35;
+}
+
+.egnitech-map__state {
+	color: var(--egnitech-text-muted);
+	font-size: 13px;
+}
+
+.is-missing .egnitech-map__state {
+	color: var(--egnitech-warning);
+	font-weight: 500;
+}
+
+/* The line from the slice to its name. */
+.egnitech-map__label::before {
+	content: "";
+	position: absolute;
+	inset-block-start: 50%;
+	inset-inline-end: calc(100% + 12px);
+	width: 52px;
+	height: 1px;
+	background: #b4bec9;
+}
+
+.egnitech-map__label::after {
+	content: "";
+	position: absolute;
+	inset-block-start: calc(50% - 3px);
+	inset-inline-end: calc(100% + 60px);
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	background: #8d99a6;
+	box-shadow: 0 0 0 2px var(--egnitech-card);
+}
+
+/* ----- What is in each slice ----- */
+
+.egnitech-map i {
+	display: block;
+	border-radius: 3px;
+	background: var(--egnitech-line);
+}
+
+.egnitech-map__lines {
+	flex: 1;
+	display: grid;
+	gap: 7px;
+	min-width: 0;
+}
+
+.egnitech-map__lines i {
+	height: 6px;
+}
+
+.egnitech-map__gap {
+	display: inline-grid;
+	place-items: center;
+	padding: 5px 12px;
+	border: 1px dashed currentColor;
+	border-radius: 6px;
+	font-weight: 600;
+	opacity: 0.65;
+}
+
+.egnitech-map__gap--favicon {
+	width: 16px;
+	height: 16px;
+	padding: 0;
+	border-radius: 4px;
+}
+
+/* Browser tab */
+.egnitech-map__slice--logo {
+	border-radius: 12px 12px 0 0;
+	background: #dce2e9;
+	color: #30373f;
+	font-family: inherit;
+}
+
+.egnitech-options .egnitech-map__slice--logo .egnitech-map__part {
+	padding: 8px 14px 0;
+}
+
+.egnitech-map__slice--logo .egnitech-map__part::after {
+	border-radius: 12px 12px 0 0;
+}
+
+.egnitech-map__tab {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	max-width: 60%;
+	padding: 8px 14px;
+	border-radius: 8px 8px 0 0;
+	background: var(--site-base);
+	font-size: 12px;
+}
+
+.egnitech-map__tab img {
+	flex: none;
+	border-radius: 3px;
+}
+
+.egnitech-map__tab > span:last-child {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* Header */
+.egnitech-map__slice--header {
+	border-block-end: 1px solid var(--site-border);
+}
+
+.egnitech-options .egnitech-map__slice--header .egnitech-map__part {
+	padding-block: 12px;
+}
+
+.egnitech-options .egnitech-map__slice--header [data-part="logo"] {
+	flex: none;
+	min-width: 120px;
+}
+
+.egnitech-map__logo {
+	display: block;
+	max-width: 130px;
+	max-height: 30px;
+}
+
+.egnitech-map__menu {
+	display: flex;
+	gap: 16px;
+	min-width: 0;
+	margin-inline-start: auto;
+}
+
+.egnitech-map__menu i {
+	width: 34px;
+	height: 6px;
+}
+
+.egnitech-map__slice--header .egnitech-icon {
+	width: 16px;
+	height: 16px;
+	opacity: 0.75;
+}
+
+/* Colours and fonts */
+.egnitech-options .egnitech-map__slice--colours .egnitech-map__part {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	gap: 12px 20px;
+	padding-block: 22px;
+}
+
+.egnitech-map__headline {
+	grid-column: 1 / -1;
+	font-family: var(--site-heading-font);
+	font-size: 23px;
+	font-weight: 700;
+	line-height: 1.2;
+	letter-spacing: -0.02em;
+	text-wrap: balance;
+}
+
+.egnitech-map__dots {
+	display: flex;
+	padding-inline-start: 6px; /* The dots overlap by as much. */
+}
+
+.egnitech-map .egnitech-map__dots i {
+	width: 24px;
+	height: 24px;
+	margin-inline-start: -6px;
+	border: 2px solid var(--site-base);
+	border-radius: 50%;
+	box-shadow: 0 0 0 1px color-mix(in srgb, var(--site-contrast) 18%, transparent);
+}
+
+/* Product */
+.egnitech-map__slice--shop {
+	border-block-start: 1px solid var(--site-border);
+}
+
+.egnitech-map__gallery {
+	display: grid;
+	place-items: center;
+	width: 38%;
+	aspect-ratio: 5 / 4;
+	border-radius: 8px;
+	background: var(--site-surface);
+	color: color-mix(in srgb, var(--site-contrast) 35%, var(--site-surface));
+}
+
+.egnitech-map__gallery .egnitech-icon {
+	width: 30px;
+	height: 30px;
+}
+
+.egnitech-map__buy {
+	flex: 1;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 12px;
+	min-width: 0;
+}
+
+.egnitech-map__price {
+	width: 58px;
+	height: 12px;
+	border-radius: 3px;
+	background: var(--site-contrast);
+}
+
+.egnitech-map__buttons {
+	display: flex;
+	gap: 8px;
+}
+
+.egnitech-map__buttons b {
+	flex: 1;
+	overflow: hidden;
+	padding: 8px 6px;
+	border-radius: 6px;
+	background: var(--site-accent);
+	color: var(--site-on-accent);
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 1.2;
+	text-align: center;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.egnitech-map__buttons b + b {
+	background: var(--site-contrast);
+	color: var(--site-base);
+}
+
+.egnitech-map__badges {
+	display: flex;
+	gap: 6px;
+}
+
+.egnitech-map .egnitech-map__badges i {
+	width: 52px;
+	height: 14px;
+	border-radius: 99px;
+	background: color-mix(in srgb, var(--site-accent) 24%, var(--site-base));
+}
+
+/* Stories and reviews */
+.egnitech-map__slice--reviews {
+	background: var(--site-surface);
+}
+
+.egnitech-map__stories {
+	display: flex;
+	gap: 8px;
+}
+
+.egnitech-map .egnitech-map__stories i {
+	width: 38px;
+	height: 38px;
+	border: 2px solid var(--site-surface);
+	border-radius: 50%;
+	box-shadow: 0 0 0 2px var(--site-accent);
+}
+
+.egnitech-map__review {
+	flex: 1;
+	display: grid;
+	gap: 8px;
+	padding: 10px 14px;
+	border-radius: 8px;
+	background: var(--site-base);
+}
+
+.egnitech-map__stars {
+	color: #d98a00;
+	font-size: 13px;
+	line-height: 1;
+	letter-spacing: 2px;
+}
+
+/* Blog */
+.egnitech-map__posts {
+	flex: 1;
+	display: grid;
+	gap: 12px 14px;
+}
+
+.egnitech-map__posts--grid-2 {
+	grid-template-columns: 1fr 1fr;
+}
+
+.egnitech-map__posts--grid-3 {
+	grid-template-columns: 1fr 1fr 1fr;
+}
+
+.egnitech-map__post {
+	display: grid;
+	gap: 8px;
+}
+
+.egnitech-map__post > i {
+	height: 42px;
+	border-radius: 6px;
+	background: var(--site-surface);
+	box-shadow: inset 0 0 0 1px var(--site-border);
+}
+
+.egnitech-map__posts--list .egnitech-map__post {
+	grid-template-columns: 64px 1fr;
+	align-items: center;
+}
+
+.egnitech-map__posts--list .egnitech-map__post > i {
+	height: 34px;
+}
+
+.egnitech-map__posts--side-left,
+.egnitech-map__posts--side-right {
+	position: relative;
+}
+
+.egnitech-map__posts--side-left {
+	padding-inline-start: 70px;
+}
+
+.egnitech-map__posts--side-right {
+	padding-inline-end: 70px;
+}
+
+.egnitech-map__side {
+	position: absolute;
+	inset-block: 0;
+	width: 56px;
+	border-radius: 6px;
+	background: var(--site-surface);
+}
+
+.egnitech-map__posts--side-left .egnitech-map__side {
+	inset-inline-start: 0;
+}
+
+.egnitech-map__posts--side-right .egnitech-map__side {
+	inset-inline-end: 0;
+}
+
+/* Footer: dark in every palette, as on the site (patterns/footer/style.css) */
+.egnitech-map__slice--footer {
+	--egnitech-line: color-mix(in srgb, var(--site-base) 30%, var(--site-contrast));
+	border-radius: 0 0 12px 12px;
+	background: var(--site-contrast);
+}
+
+.egnitech-map__brand {
+	flex: 1;
+	display: grid;
+	gap: 10px;
+	min-width: 0;
+}
+
+.egnitech-map__brand .egnitech-map__logo {
+	max-height: 20px;
+}
+
+.egnitech-map__brand .egnitech-map__logo--plate {
+	max-height: 28px;
+	padding: 4px 6px;
+	border-radius: 4px;
+	background: #fff;
+}
+
+.egnitech-map__sitename {
+	overflow: hidden;
+	color: var(--site-base);
+	font-weight: 700;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.egnitech-map__slice--footer .egnitech-map__part::after {
+	border-radius: 0 0 12px 12px;
+}
+
+.egnitech-map__pay {
+	display: flex;
+	gap: 5px;
+}
+
+.egnitech-map .egnitech-map__pay i {
+	width: 28px;
+	height: 18px;
+	background: #fff;
+}
+
+@media (max-width: 1180px) {
+	.egnitech-map__buttons b {
+		padding-inline: 2px;
+		font-size: 11px;
+	}
+}
+
+@media (max-width: 900px) {
+	.egnitech-map {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr);
+		column-gap: 28px;
+	}
+
+	.egnitech-map__label::before {
+		width: 16px;
+	}
+
+	.egnitech-map__label::after {
+		inset-inline-end: calc(100% + 24px);
+	}
+}
+
+@media (max-width: 600px) {
+	.egnitech-map {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+	}
+
+	.egnitech-map__name {
+		font-size: 14px;
+	}
+
+	.egnitech-options .egnitech-map__part {
+		gap: 12px;
+		padding-inline: 12px;
+	}
+
+	.egnitech-map__tab {
+		max-width: 100%;
+		padding-inline: 10px;
+	}
+
+	.egnitech-map__headline {
+		font-size: 16px;
+	}
+
+	/* Room for one of each. */
+	.egnitech-map__menu i:nth-child(n + 2),
+	.egnitech-map__slice--colours .egnitech-map__lines,
+	.egnitech-map__buttons b + b,
+	.egnitech-map__badges i:nth-child(n + 3),
+	.egnitech-map__stories i:nth-child(n + 2),
+	.egnitech-map__pay i:nth-child(n + 2),
+	.egnitech-map__slice--footer .egnitech-map__brand + .egnitech-map__lines {
+		display: none;
+	}
+
+	.egnitech-options .egnitech-map__slice--header [data-part="logo"] {
+		min-width: 0;
+	}
+
+	.egnitech-options .egnitech-map__slice--header [data-part="header"] {
+		padding-inline-start: 0;
+	}
+
+	.egnitech-map__logo {
+		max-width: 50px;
+	}
+
+	.egnitech-map__menu i {
+		width: 18px;
+	}
+
+	.egnitech-options .egnitech-map__slice--shop .egnitech-map__part {
+		flex-direction: column;
+		align-items: stretch;
+	}
+
+	.egnitech-map__gallery {
+		width: 100%;
+		aspect-ratio: 2 / 1;
+	}
+
+	.egnitech-map__review {
+		padding: 8px 10px;
+	}
+
+	.egnitech-map__stars {
+		font-size: 11px;
+		letter-spacing: 0;
+	}
+}

@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 /**
  * Product stories in wp-admin: the product's Product Stories box and its save handler, and the
- * Product Stories card in Theme Options > WooCommerce. The data is in
+ * Product stories card in Theme Options > Reviews & stories. The data is in
  * inc/woocommerce-product-stories.php; the Theme Options settings are registered in
  * inc/admin-options.php. Styles and script: assets/{css,js}/admin-product-stories.*.
  *
@@ -94,7 +94,7 @@ function egnitech_one_render_product_stories_metabox( \WP_Post $post ): void {
 			</label>
 
 			<?php if ( current_user_can( 'manage_options' ) ) : ?>
-				<a class="egnitech-product-stories-box__link" href="<?php echo esc_url( admin_url( 'themes.php?page=egnitech-one-options#tab-woocommerce' ) ); ?>"><?php esc_html_e( 'Change the site default and site-wide stories', 'egnitech-one' ); ?></a>
+				<a class="egnitech-product-stories-box__link" href="<?php echo esc_url( egnitech_one_options_url( 'setting-product-stories' ) ); ?>"><?php esc_html_e( 'Change the site default and site-wide stories', 'egnitech-one' ); ?></a>
 			<?php endif; ?>
 		</div>
 
@@ -355,54 +355,34 @@ function egnitech_one_render_product_story_item( string $name, string $index, ar
 }
 
 /**
- * Prints the Product Stories card on Theme Options > WooCommerce. Its settings are registered in
- * inc/admin-options.php under the same condition as this tab (WooCommerce active).
+ * Prints the Product stories card in Theme Options > Reviews & stories.
  */
 function egnitech_one_render_product_stories_options_card(): void {
-	$placements = egnitech_one_product_story_placements();
-	$devices    = array(
-		'desktop' => array(
-			'option' => EGNITECH_ONE_PRODUCT_STORIES_DESKTOP_OPTION,
-			'label'  => __( 'On computers', 'egnitech-one' ),
-			'help'   => __( 'Screens 992px wide and up.', 'egnitech-one' ),
+	egnitech_one_card_start( __( 'Product stories', 'egnitech-one' ), __( 'Short videos or pictures shown as circles on product pages. Each product adds its own in its Product Stories box, and can choose its own place for them there. Where featured reviews share a place, the stories come after them. Visitors see a change as soon as you save it.', 'egnitech-one' ) );
+	egnitech_one_setting(
+		array(
+			'id'    => egnitech_one_setting_id( EGNITECH_ONE_PRODUCT_STORIES_OPTION ),
+			'title' => __( 'Stories on every product', 'egnitech-one' ),
+			'help'  => __( 'Shown after a product\'s own stories, on every product whose "Also show the site-wide stories" box is ticked (it is, until someone unticks it). Make them about the shop, such as packing, delivery or how to order, not one product.', 'egnitech-one' ),
+			'words' => __( 'product stories videos circles reels instagram site-wide', 'egnitech-one' ),
+			'wide'  => true,
 		),
-		'mobile'  => array(
-			'option' => EGNITECH_ONE_PRODUCT_STORIES_MOBILE_OPTION,
-			'label'  => __( 'On phones and tablets', 'egnitech-one' ),
-			'help'   => __( 'Screens narrower than 992px.', 'egnitech-one' ),
-		),
+		static fn() => egnitech_one_render_product_stories_editor( EGNITECH_ONE_PRODUCT_STORIES_OPTION, egnitech_one_get_site_product_stories(), 0, EGNITECH_ONE_SITE_PRODUCT_STORIES_LIMIT, '' )
 	);
-	?>
-	<div class="egnitech-card">
-		<div class="egnitech-card-header">
-			<h2 class="egnitech-card-title"><?php esc_html_e( 'Product Stories', 'egnitech-one' ); ?></h2>
-			<p class="egnitech-card-desc"><?php esc_html_e( 'Short videos or pictures shown as circles on product pages. Each product adds its own in its Product Stories box, and can choose its own place for them; the site-wide stories below follow them. Where featured reviews share a place, the stories come after them. Saving a change clears the page cache, so visitors see it straight away.', 'egnitech-one' ); ?></p>
-		</div>
-		<div class="egnitech-card-body">
-			<?php foreach ( $devices as $device => $details ) : ?>
-				<div class="egnitech-option-row">
-					<div class="egnitech-option-info">
-						<label for="egnitech-product-stories-<?php echo esc_attr( $device ); ?>"><?php echo esc_html( $details['label'] ); ?></label>
-						<p class="description"><?php echo esc_html( $details['help'] . ' ' . __( 'A product can choose its own place in its Product Stories box.', 'egnitech-one' ) ); ?></p>
-					</div>
-					<div class="egnitech-option-control">
-						<select id="egnitech-product-stories-<?php echo esc_attr( $device ); ?>" class="egnitech-input" name="<?php echo esc_attr( $details['option'] ); ?>">
-							<?php foreach ( $placements as $placement => $label ) : ?>
-								<option value="<?php echo esc_attr( $placement ); ?>" <?php selected( $placement, egnitech_one_site_product_story_placement( $device ) ); ?>><?php echo esc_html( $label ); ?></option>
-							<?php endforeach; ?>
-						</select>
-					</div>
-				</div>
-			<?php endforeach; ?>
-
-			<div class="egnitech-option-row egnitech-option-row-vertical">
-				<div class="egnitech-option-info">
-					<label><?php esc_html_e( 'Site-wide stories', 'egnitech-one' ); ?></label>
-					<p class="description"><?php esc_html_e( 'Shown after a product\'s own stories, on every product whose "Also show the site-wide stories" box is ticked (it is, until someone unticks it). They appear on every product, so make them about the shop, such as packing, delivery or how to order, not one product.', 'egnitech-one' ); ?></p>
-				</div>
-				<?php egnitech_one_render_product_stories_editor( EGNITECH_ONE_PRODUCT_STORIES_OPTION, egnitech_one_get_site_product_stories(), 0, EGNITECH_ONE_SITE_PRODUCT_STORIES_LIMIT, '' ); ?>
-			</div>
-		</div>
-	</div>
-	<?php
+	foreach ( array(
+		'desktop' => array( EGNITECH_ONE_PRODUCT_STORIES_DESKTOP_OPTION, __( 'Stories on computers', 'egnitech-one' ), __( 'Their place on screens 992px wide and up.', 'egnitech-one' ) ),
+		'mobile'  => array( EGNITECH_ONE_PRODUCT_STORIES_MOBILE_OPTION, __( 'Stories on phones and tablets', 'egnitech-one' ), __( 'Their place on screens narrower than 992px.', 'egnitech-one' ) ),
+	) as $device => list( $option, $title, $help ) ) {
+		egnitech_one_select_setting(
+			$option,
+			egnitech_one_product_story_placements(),
+			array(
+				'title' => $title,
+				'help'  => $help,
+				'words' => __( 'position place placement desktop mobile videos', 'egnitech-one' ),
+			),
+			egnitech_one_site_product_story_placement( $device )
+		);
+	}
+	egnitech_one_card_end();
 }
