@@ -370,6 +370,13 @@ register_setting( 'egnitech_one_options', 'egnitech_one_breadcrumbs', [
 'sanitize_callback' => 'sanitize_text_field',
 ] );
 
+// Reader in inc/webp-uploads.php, the card in inc/webp-uploads-admin.php.
+register_setting( 'egnitech_one_options', 'egnitech_one_webp_uploads', [
+'type'              => 'string',
+'default'           => 'yes',
+'sanitize_callback' => 'sanitize_text_field',
+] );
+
 /* ----- Advanced ----- */
 register_setting( 'egnitech_one_options', 'egnitech_one_custom_scripts', [
 'type'              => 'string',
@@ -1180,6 +1187,8 @@ if ( ! empty( $color_palette ) && is_array( $color_palette ) ) {
 </div>
 </div>
 </div>
+
+<?php egnitech_one_render_webp_uploads_card(); ?>
 </div> <!-- end tab-general -->
 
 <!-- ==================== HEADER TAB ==================== -->
