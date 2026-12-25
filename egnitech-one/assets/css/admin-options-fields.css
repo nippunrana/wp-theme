@@ -78,7 +78,7 @@
 	border-radius: 50%;
 	background: #fff;
 	box-shadow: 0 1px 2px rgb(0 0 0 / 25%);
-	transition: translate 0.2s var(--egnitech-ease);
+	transition: margin 0.2s var(--egnitech-ease);
 }
 
 .egnitech-options input.egnitech-switch:checked {
@@ -86,11 +86,7 @@
 }
 
 .egnitech-options input.egnitech-switch:checked::before {
-	translate: 20px;
-}
-
-[dir="rtl"] .egnitech-options input.egnitech-switch:checked::before {
-	translate: -20px;
+	margin-inline-start: 23px;
 }
 
 /* ----- One of a few choices, side by side ----- */
@@ -212,7 +208,8 @@
 }
 
 .egnitech-options .egnitech-choice:has(.egnitech-drawing) input {
-	inset-block: auto 12px;
+	grid-row: 2; /* The name's row, so the button stays beside its first line when it wraps. */
+	inset-block-start: 12px;
 	inset-inline-start: 12px;
 }
 
