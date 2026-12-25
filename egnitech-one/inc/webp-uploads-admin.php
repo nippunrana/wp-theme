@@ -12,9 +12,17 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * The image engines on this server, in the order WordPress tries them.
+ * Clean the compression tool choice.
+ */
+function egnitech_one_sanitize_image_engine( mixed $input ): string {
+	return in_array( $input, array( 'imagick', 'gd' ), true ) ? $input : 'auto';
+}
+
+/**
+ * The image engines on this server, ImageMagick first.
  *
- * @return list<array{name: string, available: bool, webp: bool, used: bool}>
+ * @return list<array{key: string, name: string, available: bool, webp: bool, used: bool}>
+ *         "key" is the value saved when it is chosen, empty for a plugin's own engine.
  *         "used" marks the one that makes the WebP files.
  */
 function egnitech_one_image_engines(): array {
@@ -26,23 +34,30 @@ function egnitech_one_image_engines(): array {
 	foreach ( apply_filters( 'wp_image_editors', array( 'WP_Image_Editor_Imagick', 'WP_Image_Editor_GD' ) ) as $class ) {
 		$available = (bool) $class::test();
 		$webp      = $available && $class::supports_mime_type( 'image/webp' );
+		$key       = '';
 		$name      = $class;
 		if ( is_a( $class, 'WP_Image_Editor_Imagick', true ) ) {
+			$key  = 'imagick';
 			$name = 'ImageMagick';
 			if ( $available && preg_match( '/ImageMagick (\S+)/', Imagick::getVersion()['versionString'], $match ) ) {
 				$name .= ' ' . $match[1];
 			}
 		} elseif ( is_a( $class, 'WP_Image_Editor_GD', true ) ) {
+			$key  = 'gd';
 			$name = $available ? 'GD ' . GD_VERSION : 'GD';
 		}
 
 		$engines[] = array(
+			'key'       => $key,
 			'name'      => $name,
 			'available' => $available,
 			'webp'      => $webp,
 			'used'      => $has_webp && $webp && ! in_array( true, array_column( $engines, 'used' ), true ),
 		);
 	}
+
+	// The same order on screen whichever is chosen.
+	usort( $engines, static fn( array $a, array $b ): int => $b['key'] <=> $a['key'] );
 
 	return $engines;
 }
@@ -54,6 +69,9 @@ function egnitech_one_render_webp_uploads_card(): void {
 	$is_on    = 'yes' === egnitech_one_get_option( 'egnitech_one_webp_uploads', 'yes' );
 	$engines  = egnitech_one_image_engines();
 	$has_webp = in_array( true, array_column( $engines, 'used' ), true );
+	// A tool that has gone from the server, or no longer makes WebP, shows as Automatic: that is how it works then.
+	$chosen = egnitech_one_get_option( 'egnitech_one_image_engine', 'auto' );
+	$chosen = in_array( $chosen, array_column( array_filter( $engines, static fn( array $engine ): bool => $engine['webp'] ), 'key' ), true ) ? $chosen : 'auto';
 	?>
 	<div class="egnitech-card" id="egnitech-image-uploads">
 		<div class="egnitech-card-header">
@@ -81,14 +99,23 @@ function egnitech_one_render_webp_uploads_card(): void {
 
 			<div class="egnitech-option-row">
 				<div class="egnitech-option-info">
-					<label><?php esc_html_e( 'Compression Tools on This Server', 'egnitech-one' ); ?></label>
-					<p class="description"><?php esc_html_e( 'WordPress uses the first one in this list that can make WebP.', 'egnitech-one' ); ?></p>
+					<label><?php esc_html_e( 'Compression Tool', 'egnitech-one' ); ?></label>
+					<p class="description"><?php esc_html_e( 'The tools found on this server. Automatic takes ImageMagick if it can make WebP, otherwise GD. A picture the chosen tool cannot open goes to the other one: GD cannot read iPhone (HEIC) photos.', 'egnitech-one' ); ?></p>
 				</div>
 				<div class="egnitech-option-control">
 					<ul class="egnitech-image-engines">
+						<li>
+							<label>
+								<input type="radio" name="egnitech_one_image_engine" value="auto" <?php checked( 'auto', $chosen ); ?> />
+								<strong><?php esc_html_e( 'Automatic (recommended)', 'egnitech-one' ); ?></strong>
+							</label>
+						</li>
 						<?php foreach ( $engines as $engine ) : ?>
 							<li>
-								<strong><?php echo esc_html( $engine['name'] ); ?></strong>
+								<label>
+									<input type="radio" name="egnitech_one_image_engine" value="<?php echo esc_attr( $engine['key'] ); ?>" <?php checked( $engine['key'], $chosen ); ?> <?php disabled( ! $engine['webp'] || '' === $engine['key'] ); ?> />
+									<strong><?php echo esc_html( $engine['name'] ); ?></strong>
+								</label>
 								<?php if ( ! $engine['available'] ) : ?>
 									<span class="egnitech-highlight-badge"><?php esc_html_e( 'Not available', 'egnitech-one' ); ?></span>
 								<?php elseif ( ! $engine['webp'] ) : ?>

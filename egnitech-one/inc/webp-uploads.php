@@ -27,6 +27,28 @@ function egnitech_one_webp_uploads_active(): bool {
 }
 
 /**
+ * Put the compression tool chosen in Theme Options first. The other one stays in the list, so
+ * WordPress still has it for pictures the chosen one cannot open: GD cannot read HEIC.
+ *
+ * @param array<string> $classes Image editor class names, in the order WordPress tries them.
+ * @return array<string>
+ */
+function egnitech_one_prefer_image_engine( array $classes ): array {
+	$chosen = match ( egnitech_one_get_option( 'egnitech_one_image_engine', 'auto' ) ) {
+		'imagick' => 'WP_Image_Editor_Imagick',
+		'gd'      => 'WP_Image_Editor_GD',
+		default   => '',
+	};
+
+	if ( '' !== $chosen ) {
+		usort( $classes, static fn( string $a, string $b ): int => is_a( $b, $chosen, true ) <=> is_a( $a, $chosen, true ) );
+	}
+
+	return $classes;
+}
+add_filter( 'wp_image_editors', 'egnitech_one_prefer_image_engine', 100 );
+
+/**
  * Whether the file WordPress shows for an attachment is a WebP.
  */
 function egnitech_one_is_webp_attachment( int $attachment_id ): bool {
@@ -45,10 +67,14 @@ function egnitech_one_webp_output_format( array $formats ): array {
 	}
 
 	$types = array( 'image/jpeg', 'image/png' );
-	// WordPress turns HEIC into JPEG, because browsers cannot show it. Only ImageMagick reads HEIC, so it must
-	// be the one that writes WebP too: otherwise the picture would stay HEIC.
-	if ( WP_Image_Editor_Imagick::supports_mime_type( 'image/webp' ) ) {
-		array_push( $types, 'image/heic', 'image/heif', 'image/heic-sequence', 'image/heif-sequence' );
+	// WordPress turns HEIC into JPEG, because browsers cannot show it. The tool that reads HEIC must be able to
+	// write WebP too: otherwise the picture would stay HEIC.
+	/** This filter is documented in wp-includes/media.php */
+	foreach ( apply_filters( 'wp_image_editors', array( 'WP_Image_Editor_Imagick', 'WP_Image_Editor_GD' ) ) as $class ) {
+		if ( $class::test() && $class::supports_mime_type( 'image/heic' ) && $class::supports_mime_type( 'image/webp' ) ) {
+			array_push( $types, 'image/heic', 'image/heif', 'image/heic-sequence', 'image/heif-sequence' );
+			break;
+		}
 	}
 
 	return array_merge( $formats, array_fill_keys( $types, 'image/webp' ) );
