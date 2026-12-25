@@ -15,8 +15,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-/** WebP quality, 1 to 100. */
+/** WebP quality until another is chosen in Theme Options. */
 const EGNITECH_ONE_WEBP_QUALITY = 85;
+
+/**
+ * Clean the WebP quality (Theme Options): 80 to 95.
+ */
+function egnitech_one_sanitize_webp_quality( mixed $quality ): int {
+	return is_numeric( $quality ) ? max( 80, min( 95, (int) $quality ) ) : EGNITECH_ONE_WEBP_QUALITY;
+}
 
 /**
  * Whether new uploads become WebP: the switch is on and the server can write WebP.
@@ -85,7 +92,9 @@ add_filter( 'image_editor_output_format', 'egnitech_one_webp_output_format' );
  * Set the WebP quality.
  */
 function egnitech_one_webp_quality( int $quality, string $mime_type ): int {
-	return 'image/webp' === $mime_type && egnitech_one_webp_uploads_active() ? EGNITECH_ONE_WEBP_QUALITY : $quality;
+	return 'image/webp' === $mime_type && egnitech_one_webp_uploads_active()
+		? egnitech_one_sanitize_webp_quality( egnitech_one_get_option( 'egnitech_one_webp_quality', EGNITECH_ONE_WEBP_QUALITY ) )
+		: $quality;
 }
 add_filter( 'wp_editor_set_quality', 'egnitech_one_webp_quality', 10, 2 );
 

@@ -70,7 +70,10 @@
 		if ( ! field ) {
 			return '';
 		}
-		if ( control.querySelector( '.egnitech-size, output' ) ) {
+		if ( control.querySelector( '.egnitech-range' ) ) {
+			return text( control, 'output' );
+		}
+		if ( control.querySelector( '.egnitech-size' ) ) {
 			return `${ [ ...control.querySelectorAll( 'input' ) ].map( ( size ) => size.value ).join( ' / ' ) } px`;
 		}
 		if ( field.matches( '.egnitech-switch' ) ) {

@@ -206,6 +206,11 @@ register_setting( 'egnitech_one_options', 'egnitech_one_webp_uploads', [
 'default'           => 'yes',
 'sanitize_callback' => 'sanitize_text_field',
 ] );
+register_setting( 'egnitech_one_options', 'egnitech_one_webp_quality', [
+'type'              => 'integer',
+'default'           => EGNITECH_ONE_WEBP_QUALITY,
+'sanitize_callback' => 'egnitech_one_sanitize_webp_quality',
+] );
 register_setting( 'egnitech_one_options', 'egnitech_one_image_engine', [
 'type'              => 'string',
 'default'           => 'auto',
