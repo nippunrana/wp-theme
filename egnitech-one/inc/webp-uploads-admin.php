@@ -71,9 +71,20 @@ function egnitech_one_render_webp_uploads_card(): void {
 		'egnitech_one_webp_uploads',
 		array(
 			'title' => __( 'Save uploads as WebP', 'egnitech-one' ),
-			/* translators: %d: quality, 1 to 100. */
-			'help'  => esc_html( sprintf( __( 'New JPEG, PNG and iPhone (HEIC) pictures, their smaller sizes and their crops are saved as WebP at %d%% quality. The file you upload is kept too. Pictures already in the Media Library, animated pictures and the favicon keep their format.', 'egnitech-one' ), EGNITECH_ONE_WEBP_QUALITY ) ),
-			'words' => __( 'image uploads webp compress compression optimise optimize jpeg png heic iphone photos size quality', 'egnitech-one' ),
+			'help'  => __( 'New JPEG, PNG and iPhone (HEIC) pictures, their smaller sizes and their crops are saved as WebP. The file you upload is kept too. Pictures already in the Media Library, animated pictures and the favicon keep their format.', 'egnitech-one' ),
+			'words' => __( 'image uploads webp compress compression optimise optimize jpeg png heic iphone photos size', 'egnitech-one' ),
+		)
+	);
+	egnitech_one_range_setting(
+		'egnitech_one_webp_quality',
+		80,
+		95,
+		'%d%%',
+		array(
+			'title' => __( 'WebP quality', 'egnitech-one' ),
+			'help'  => __( 'Normally 85. Higher keeps more detail but makes bigger files: about twice as big at 95. Used for pictures you upload from now on.', 'egnitech-one' ),
+			'words' => __( 'image picture photo compress compression percent percentage sharp blurry file size', 'egnitech-one' ),
+			'needs' => array( 'egnitech_one_webp_uploads' => array( 'yes' ) ),
 		)
 	);
 	egnitech_one_setting(

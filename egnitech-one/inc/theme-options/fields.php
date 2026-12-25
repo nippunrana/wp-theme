@@ -266,6 +266,30 @@ function egnitech_one_sizes_setting( array $sizes, array $setting ): void {
 }
 
 /**
+ * Print a setting chosen with a slider, with its value beside it.
+ *
+ * @param string               $option  The option it saves.
+ * @param int                  $min     The lowest value.
+ * @param int                  $max     The highest value.
+ * @param string               $format  How the value is shown, for sprintf(): '%d px'.
+ * @param array<string, mixed> $setting As for egnitech_one_setting(); id and for are filled in.
+ */
+function egnitech_one_range_setting( string $option, int $min, int $max, string $format, array $setting ): void {
+	egnitech_one_setting(
+		$setting + array( 'id' => egnitech_one_setting_id( $option ), 'for' => $option ),
+		static function () use ( $option, $min, $max, $format ): void {
+			$value = (int) get_option( $option );
+			?>
+			<div class="egnitech-range">
+				<input type="range" id="<?php echo esc_attr( $option ); ?>" name="<?php echo esc_attr( $option ); ?>" value="<?php echo (int) $value; ?>" min="<?php echo (int) $min; ?>" max="<?php echo (int) $max; ?>" step="1" />
+				<output class="egnitech-range__value" for="<?php echo esc_attr( $option ); ?>"><?php echo esc_html( sprintf( $format, $value ) ); ?></output>
+			</div>
+			<?php
+		}
+	);
+}
+
+/**
  * Print the picture, the hidden field and the buttons of a picture setting.
  *
  * @param array{name: string, field: string, value: string|int, url: string, preview: string, select: string, remove: string, label: string, data?: array<string, string>, dark?: bool} $picture

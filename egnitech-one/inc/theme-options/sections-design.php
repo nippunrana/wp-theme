@@ -321,23 +321,16 @@ function egnitech_one_render_header_section(): void {
 			'words' => __( 'scroll indicator progress line', 'egnitech-one' ),
 		)
 	);
-	egnitech_one_setting(
+	egnitech_one_range_setting(
+		'egnitech_one_reading_progress_height',
+		1,
+		10,
+		'%d px',
 		array(
-			'id'    => 'setting-reading-progress-height',
 			'title' => __( 'Progress bar thickness', 'egnitech-one' ),
-			'for'   => 'egnitech_one_reading_progress_height',
 			'words' => __( 'reading progress bar height size', 'egnitech-one' ),
 			'needs' => array( 'egnitech_one_reading_progress' => array( 'yes' ) ),
-		),
-		static function (): void {
-			$height = absint( get_option( 'egnitech_one_reading_progress_height' ) );
-			?>
-			<div class="egnitech-range">
-				<input type="range" id="egnitech_one_reading_progress_height" name="egnitech_one_reading_progress_height" value="<?php echo (int) $height; ?>" min="1" max="10" step="1" />
-				<output class="egnitech-range__value" for="egnitech_one_reading_progress_height"><?php echo (int) $height; ?> px</output>
-			</div>
-			<?php
-		}
+		)
 	);
 	egnitech_one_card_end();
 }

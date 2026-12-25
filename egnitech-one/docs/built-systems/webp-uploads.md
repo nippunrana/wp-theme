@@ -5,6 +5,7 @@ Code: `inc/webp-uploads.php`, the settings card in `inc/webp-uploads-admin.php`.
 ## Decisions
 
 - **On by default, on every site** (owner's decision, 25 Dec 2026). Where the server cannot write WebP, uploads work as in plain WordPress. **Never** disable the switch's field on such a server: a disabled field is not sent, and the next save would store it as off (`theme-options.md`).
+- **The quality can be chosen in Theme Options** (owner's request, 25 Dec 2026). The default and both limits are the owner's. A new number counts from the next upload on, and the page says so: **never** make the library's pictures again when it changes.
 - **The compression tool can be chosen, Automatic by default** (owner's request, 25 Dec 2026). The choice only puts that tool first in WordPress's list. **Never** take the other one out: GD cannot read HEIC, so iPhone photos would fail.
 - **The uploaded file is always kept** (owner's decision, 25 Dec 2026). **Never** delete it to save space: WordPress makes new sizes from it.
 - **A picture already in the library is never converted**, whoever makes its sizes again. WooCommerce does so by itself when a product picture does not fit the shop's shape, and converting there would change the picture's address. `wp media regenerate` also deletes the old sizes, so pages that use them would show broken pictures.

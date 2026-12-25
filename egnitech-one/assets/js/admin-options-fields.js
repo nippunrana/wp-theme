@@ -1,7 +1,7 @@
 /**
- * EgniTech One — the Theme Options fields that need a script: the logo pickers, the progress bar
- * slider, the suggested promises, the code snippets and the page cache buttons. The favicon and the
- * palettes have scripts of their own (admin-favicon.js, admin-palettes.js).
+ * EgniTech One — the Theme Options fields that need a script: the logo pickers, the sliders, the
+ * suggested promises, the code snippets and the page cache buttons. The favicon and the palettes have
+ * scripts of their own (admin-favicon.js, admin-palettes.js).
  */
 ( () => {
 	'use strict';
@@ -42,11 +42,13 @@
 	logoPicker( { select: 'egnitech_select_light_logo', remove: 'egnitech_remove_light_logo', field: 'egnitech_one_light_logo_id', preview: 'egnitech-light-logo-preview', title: i18n.selectLogo, saves: 'id' } );
 	logoPicker( { select: 'egnitech_select_logo', remove: 'egnitech_remove_logo', field: 'egnitech_one_dark_logo_url', preview: 'egnitech-dark-logo-preview', title: i18n.selectDarkLogo, saves: 'url' } );
 
-	/* ----- Progress bar thickness ----- */
+	/* ----- Sliders: the value beside them ----- */
 
-	const slider = byId( 'egnitech_one_reading_progress_height' );
-	slider.addEventListener( 'input', () => {
-		slider.nextElementSibling.value = `${ slider.value } px`;
+	document.querySelectorAll( '.egnitech-range input' ).forEach( ( slider ) => {
+		const shown = slider.nextElementSibling;
+		slider.addEventListener( 'input', () => {
+			shown.value = shown.value.replace( /\d+/, slider.value );
+		} );
 	} );
 
 	/* ----- Promises ----- */
