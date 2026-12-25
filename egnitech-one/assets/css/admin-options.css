@@ -430,7 +430,7 @@
 }
 
 .egnitech-setting__control > .egnitech-switch {
-	display: block;
+	display: flow-root; /* Not block: in Safari and Firefox the knob would sit at the top of its track. */
 	margin-inline-start: auto;
 }
 
