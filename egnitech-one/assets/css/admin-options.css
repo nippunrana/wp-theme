@@ -1085,6 +1085,22 @@ textarea.egnitech-textarea {
     filter: grayscale(1);
 }
 
+.egnitech-image-engines {
+    margin: 0;
+}
+
+.egnitech-image-engines li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--egnitech-spacing-sm);
+}
+
+.egnitech-image-engines .egnitech-highlight-badge:not(.highlight-load, .highlight-location) {
+    background: #f3f4f6;
+    color: #4b5563;
+}
+
 /* ===== Tooltips ===== */
 
 /* ===== Tooltips ===== */

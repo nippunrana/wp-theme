@@ -97,3 +97,10 @@ if ( is_admin() ) {
 // 20. Shop and product category pages, and the check that keeps moving pictures out of them
 require_once get_theme_file_path( 'inc/still-image.php' );
 require_once get_theme_file_path( 'inc/woocommerce-shop.php' );
+
+// 21. New JPEG and PNG uploads are saved as WebP; the Theme Options card in wp-admin.
+// After 20: it uses egnitech_one_is_animated_file().
+require_once get_theme_file_path( 'inc/webp-uploads.php' );
+if ( is_admin() ) {
+	require_once get_theme_file_path( 'inc/webp-uploads-admin.php' );
+}
