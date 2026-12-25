@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /**
- * Theme Options > General: the Image Uploads card (inc/webp-uploads.php).
+ * Theme Options > Speed & images: the picture uploads card (inc/webp-uploads.php).
  *
  * @package EgniTech_One
  */
@@ -63,9 +63,36 @@ function egnitech_one_image_engines(): array {
 }
 
 /**
- * Print the Image Uploads card.
+ * Print the picture uploads card.
  */
 function egnitech_one_render_webp_uploads_card(): void {
+	egnitech_one_card_start( __( 'Picture uploads', 'egnitech-one' ), __( 'Smaller picture files make pages load faster.', 'egnitech-one' ) );
+	egnitech_one_switch_setting(
+		'egnitech_one_webp_uploads',
+		array(
+			'title' => __( 'Save uploads as WebP', 'egnitech-one' ),
+			/* translators: %d: quality, 1 to 100. */
+			'help'  => esc_html( sprintf( __( 'New JPEG, PNG and iPhone (HEIC) pictures, their smaller sizes and their crops are saved as WebP at %d%% quality. The file you upload is kept too. Pictures already in the Media Library, animated pictures and the favicon keep their format.', 'egnitech-one' ), EGNITECH_ONE_WEBP_QUALITY ) ),
+			'words' => __( 'image uploads webp compress compression optimise optimize jpeg png heic iphone photos size quality', 'egnitech-one' ),
+		)
+	);
+	egnitech_one_setting(
+		array(
+			'id'    => 'setting-image-engine',
+			'title' => __( 'Compression tool', 'egnitech-one' ),
+			'help'  => __( 'The tools found on this server. Automatic takes ImageMagick if it can make WebP, otherwise GD. A picture the chosen tool cannot open goes to the other one: GD cannot read iPhone (HEIC) photos.', 'egnitech-one' ),
+			'words' => __( 'imagemagick imagick gd image engine library', 'egnitech-one' ),
+			'wide'  => true,
+		),
+		'egnitech_one_render_image_engines'
+	);
+	egnitech_one_card_end();
+}
+
+/**
+ * Print the choice of compression tool.
+ */
+function egnitech_one_render_image_engines(): void {
 	$is_on    = 'yes' === egnitech_one_get_option( 'egnitech_one_webp_uploads', 'yes' );
 	$engines  = egnitech_one_image_engines();
 	$has_webp = in_array( true, array_column( $engines, 'used' ), true );
@@ -73,68 +100,33 @@ function egnitech_one_render_webp_uploads_card(): void {
 	$chosen = egnitech_one_get_option( 'egnitech_one_image_engine', 'auto' );
 	$chosen = in_array( $chosen, array_column( array_filter( $engines, static fn( array $engine ): bool => $engine['webp'] ), 'key' ), true ) ? $chosen : 'auto';
 	?>
-	<div class="egnitech-card" id="egnitech-image-uploads">
-		<div class="egnitech-card-header">
-			<h2 class="egnitech-card-title"><?php esc_html_e( 'Image Uploads', 'egnitech-one' ); ?></h2>
-			<p class="egnitech-card-desc"><?php esc_html_e( 'Smaller picture files make pages load faster.', 'egnitech-one' ); ?></p>
-		</div>
-		<div class="egnitech-card-body">
-			<div class="egnitech-option-row">
-				<div class="egnitech-option-info">
-					<label for="egnitech-webp-uploads"><?php esc_html_e( 'Save Uploads as WebP', 'egnitech-one' ); ?></label>
-					<p class="description">
-						<?php
-						/* translators: %d: quality, 1 to 100. */
-						echo esc_html( sprintf( __( 'New JPEG, PNG and iPhone (HEIC) pictures, their smaller sizes and their crops are saved as WebP at %d%% quality. The file you upload is kept too. Pictures already in the Media Library, animated pictures and the favicon keep their format.', 'egnitech-one' ), EGNITECH_ONE_WEBP_QUALITY ) );
-						?>
-					</p>
-				</div>
-				<div class="egnitech-option-control">
-					<label class="egnitech-switch">
-						<input type="checkbox" id="egnitech-webp-uploads" name="egnitech_one_webp_uploads" value="yes" <?php checked( $is_on ); ?> />
-						<span class="egnitech-slider"></span>
-					</label>
-				</div>
-			</div>
-
-			<div class="egnitech-option-row">
-				<div class="egnitech-option-info">
-					<label><?php esc_html_e( 'Compression Tool', 'egnitech-one' ); ?></label>
-					<p class="description"><?php esc_html_e( 'The tools found on this server. Automatic takes ImageMagick if it can make WebP, otherwise GD. A picture the chosen tool cannot open goes to the other one: GD cannot read iPhone (HEIC) photos.', 'egnitech-one' ); ?></p>
-				</div>
-				<div class="egnitech-option-control">
-					<ul class="egnitech-image-engines">
-						<li>
-							<label>
-								<input type="radio" name="egnitech_one_image_engine" value="auto" <?php checked( 'auto', $chosen ); ?> />
-								<strong><?php esc_html_e( 'Automatic (recommended)', 'egnitech-one' ); ?></strong>
-							</label>
-						</li>
-						<?php foreach ( $engines as $engine ) : ?>
-							<li>
-								<label>
-									<input type="radio" name="egnitech_one_image_engine" value="<?php echo esc_attr( $engine['key'] ); ?>" <?php checked( $engine['key'], $chosen ); ?> <?php disabled( ! $engine['webp'] || '' === $engine['key'] ); ?> />
-									<strong><?php echo esc_html( $engine['name'] ); ?></strong>
-								</label>
-								<?php if ( ! $engine['available'] ) : ?>
-									<span class="egnitech-highlight-badge"><?php esc_html_e( 'Not available', 'egnitech-one' ); ?></span>
-								<?php elseif ( ! $engine['webp'] ) : ?>
-									<span class="egnitech-highlight-badge"><?php esc_html_e( 'Cannot make WebP', 'egnitech-one' ); ?></span>
-								<?php else : ?>
-									<span class="egnitech-highlight-badge highlight-load"><?php esc_html_e( 'Can make WebP', 'egnitech-one' ); ?></span>
-									<?php if ( $is_on && $engine['used'] ) : ?>
-										<span class="egnitech-highlight-badge highlight-location"><?php esc_html_e( 'In use', 'egnitech-one' ); ?></span>
-									<?php endif; ?>
-								<?php endif; ?>
-							</li>
-						<?php endforeach; ?>
-					</ul>
-					<?php if ( ! $has_webp ) : ?>
-						<p class="description"><?php esc_html_e( 'This server cannot make WebP, so uploads keep their own format. Ask your host to turn on WebP for ImageMagick or GD. It then starts by itself.', 'egnitech-one' ); ?></p>
-					<?php endif; ?>
-				</div>
-			</div>
-		</div>
+	<div class="egnitech-choices">
+		<label class="egnitech-choice">
+			<input type="radio" name="egnitech_one_image_engine" value="auto" <?php checked( 'auto', $chosen ); ?> />
+			<span class="egnitech-choice__label"><?php esc_html_e( 'Automatic', 'egnitech-one' ); ?></span>
+			<span class="egnitech-choice__help"><?php esc_html_e( 'Recommended', 'egnitech-one' ); ?></span>
+		</label>
+		<?php foreach ( $engines as $engine ) : ?>
+			<label class="egnitech-choice">
+				<input type="radio" name="egnitech_one_image_engine" value="<?php echo esc_attr( $engine['key'] ); ?>" <?php checked( $engine['key'], $chosen ); ?> <?php disabled( ! $engine['webp'] || '' === $engine['key'] ); ?> />
+				<span class="egnitech-choice__label"><?php echo esc_html( $engine['name'] ); ?></span>
+				<span class="egnitech-choice__help">
+					<?php
+					echo esc_html(
+						match ( true ) {
+							! $engine['available']      => __( 'Not available', 'egnitech-one' ),
+							! $engine['webp']           => __( 'Cannot make WebP', 'egnitech-one' ),
+							$is_on && $engine['used']   => __( 'Can make WebP. In use now.', 'egnitech-one' ),
+							default                     => __( 'Can make WebP', 'egnitech-one' ),
+						}
+					);
+					?>
+				</span>
+			</label>
+		<?php endforeach; ?>
 	</div>
+	<?php if ( ! $has_webp ) : ?>
+		<p class="egnitech-note egnitech-note--bad"><?php esc_html_e( 'This server cannot make WebP, so uploads keep their own format. Ask your host to turn on WebP for ImageMagick or GD. It then starts by itself.', 'egnitech-one' ); ?></p>
+	<?php endif; ?>
 	<?php
 }

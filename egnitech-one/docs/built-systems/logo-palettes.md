@@ -1,11 +1,11 @@
 # Logo palettes
 
-Code: `inc/palette/` (loaded from `functions.php` in wp-admin only), `assets/js/admin-palettes.js`, `assets/css/admin-palettes.css`. UI: Theme Options > General > Appearance > Palette Suggestions.
+Code: `inc/palette/` (loaded from `functions.php` in wp-admin only), `assets/js/admin-palettes.js`, `assets/css/admin-palettes.css`. UI: Theme Options > Colours & fonts > Palettes.
 
 ## Bans
 
-- **Never apply a palette from the Theme Options form, a `register_setting()` sanitizer or an option hook.** That form rewrites every setting on each save (`theme-options.md`), so the palette would be re-applied, and Site Editor colour edits overwritten, whenever any tab is saved. Applying is its own AJAX action.
-- **Never register `egnitech_one_palette_history` or `egnitech_one_palette_applied` with `register_setting()`.** The form does not print them, so the next save of any tab would blank them.
+- **Never apply a palette from the Theme Options form, a `register_setting()` sanitizer or an option hook.** That form rewrites every setting on each save (`theme-options.md`), so the palette would be re-applied, and Site Editor colour edits overwritten, whenever anything is saved. Applying is its own AJAX action.
+- **Never register `egnitech_one_palette_history` or `egnitech_one_palette_applied` with `register_setting()`.** The form does not print them, so the next save would blank them.
 - **Never give the "Also replace colours changed in the Site Editor" switch a `name` attribute.** It would be posted to `options.php` with the form.
 - **Never hand an SVG to Imagick.** Rendering SVG can make the server read local files or fetch URLs. SVG logos get the "unreadable" message instead.
 - **Never hard-code a text colour on an Accent background, or use Base for it.** Use `var(--egnitech-on-accent, …)`: no single colour reads on every accent (black on the default teal, white on a dark blue).

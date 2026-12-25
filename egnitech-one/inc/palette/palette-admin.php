@@ -2,12 +2,12 @@
 declare(strict_types=1);
 
 /**
- * Theme Options > General > Appearance: palette suggestions from the logo, ready-made palettes,
+ * Theme Options > Colours & fonts: palette suggestions from the logo, ready-made palettes,
  * the last three palettes used, and applying one to Global Styles.
  *
  * Applying is its own AJAX action, never part of the Theme Options form: that form rewrites every
  * registered setting on each save, so a palette applied from it would be re-applied (and overwrite
- * Site Editor colour edits) whenever any tab is saved. For the same reason the two options below are
+ * Site Editor colour edits) on every save. For the same reason the two options below are
  * never registered with register_setting().
  *
  * @package EgniTech_One
@@ -45,7 +45,7 @@ function egnitech_one_logo_palette_data( int $attachment_id ): array {
 	$result   = egnitech_one_logo_seed_colors( $attachment_id );
 	$messages = array(
 		'ok'             => '',
-		'no_logo'        => __( 'Add a Light Mode Logo under Branding & Logo and palettes made from its colours will appear here.', 'egnitech-one' ),
+		'no_logo'        => __( 'Choose a main logo under Logo & favicon, and palettes made from its colours will appear here.', 'egnitech-one' ),
 		'no_library'     => __( 'Your server cannot read images: PHP has neither the GD nor the Imagick extension. If your host enabled GD (the php-gd package), we would suggest palettes made from your logo here. Until then, pick one of the ready-made palettes below.', 'egnitech-one' ),
 		/* translators: %s: file type, e.g. image/svg+xml. */
 		'unreadable'     => sprintf( __( 'This server cannot read your logo\'s file type (%s). Upload a PNG, JPEG or WebP version of the logo to get palettes made from its colours. Until then, pick one of the ready-made palettes below.', 'egnitech-one' ), $result['mime'] ),
@@ -247,7 +247,7 @@ function egnitech_one_palette_screen_data(): array {
 			'reading'   => __( 'Reading your logo…', 'egnitech-one' ),
 			'applied'   => __( 'Palette applied. The site uses it now; no need to save.', 'egnitech-one' ),
 			/* translators: %s: comma-separated colour names. */
-			'skipped'   => __( 'Kept your Site Editor colours for: %s. Turn on the switch above to replace them too.', 'egnitech-one' ),
+			'skipped'   => __( 'Kept your Site Editor colours for: %s. Turn on the switch below the palettes to replace them too.', 'egnitech-one' ),
 			'failed'    => __( 'Could not apply the palette.', 'egnitech-one' ),
 		),
 	);
@@ -300,6 +300,7 @@ function egnitech_one_ajax_apply_palette(): void {
 			'skipped' => $result['skipped'],
 			'current' => egnitech_one_current_palette(),
 			'history' => array_values( (array) get_option( EGNITECH_ONE_PALETTE_HISTORY, array() ) ),
+			'drawing' => egnitech_one_site_map_style(),
 		)
 	);
 }
@@ -309,7 +310,7 @@ add_action( 'wp_ajax_egnitech_one_apply_palette', 'egnitech_one_ajax_apply_palet
  * Load the palette UI's script and style on the Theme Options page.
  */
 function egnitech_one_palette_admin_assets( string $hook ): void {
-	if ( 'appearance_page_egnitech-one-options' !== $hook ) {
+	if ( EGNITECH_ONE_OPTIONS_HOOK !== $hook ) {
 		return;
 	}
 

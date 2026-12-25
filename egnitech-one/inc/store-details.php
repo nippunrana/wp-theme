@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /**
- * Store details from Theme Options > Footer: the footer line, contact details, promises and
+ * Store details from Theme Options > Footer & contact: the footer line, contact details, promises and
  * payment names, and the two shortcodes that print them.
  *
  * All of it is one setting, EGNITECH_ONE_STORE_DETAILS_OPTION. Nothing here has a default text: a

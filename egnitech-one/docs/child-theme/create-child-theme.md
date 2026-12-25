@@ -149,7 +149,7 @@ For all development tasks involving templates, patterns, `theme.json`, or asset 
 ## Project-Specific Systems
 
 ### Dark/Light Mode System
-The site is **light only** by default. Dark/light mode and the visitor toggle exist only after the **Dark Mode** switch under **Appearance > Theme Options > General** is turned on and saved.
+The site is **light only** by default. Dark/light mode and the visitor toggle exist only after the **Dark mode** switch under **Theme Options > Colours & fonts** is turned on and saved.
 - **Never** add a code switch for dark mode (`add_theme_support`, a `theme.json` flag), and **never** define `egnitech_one_is_dark_mode_enabled()` in this child theme: it would replace the parent's and ignore the Theme Options switch.
 - **Never** enqueue the parent's `style.css` from this child theme. The parent loads its own `style.css` and then this theme's `style.css` after it, so overrides belong in this theme's file. (The child template in the `wp-block-theme` skill still enqueues the parent stylesheet; leave that block out, or it loads twice.)
 - **Writing Styles**: When enabled, write scoped styles using the `light-dark()` CSS function to dynamically support the scheme toggle. When disabled, the browser will natively resolve all `light-dark()` properties to their light mode values automatically.
@@ -202,4 +202,4 @@ Refer to the following in the local `wp-block-theme` skill (`OSR/skills/wp-block
     T=/var/www/<domain>/html/wp-content/themes/<slug>; sudo chown -R ubuntu:www-data "$T" && sudo chmod -R g+w "$T" && sudo find "$T" -type d -exec chmod g+s {} +
     ```
 3. **Activate it** in **Appearance > Themes**. Then load the home page and one inner page; both must render normally.
-4. **Dark mode** stays off (light only) until it is switched on in **Appearance > Theme Options > General** (see [README.md](README.md)).
+4. **Dark mode** stays off (light only) until it is switched on in **Theme Options > Colours & fonts** (see [README.md](README.md)).

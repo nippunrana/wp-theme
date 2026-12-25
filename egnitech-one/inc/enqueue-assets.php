@@ -413,53 +413,68 @@ add_action( 'wp_enqueue_scripts', 'egnitech_one_enqueue_scroll_to_top' );
  */
 if ( ! function_exists( 'egnitech_one_admin_scripts' ) ) {
 	function egnitech_one_admin_scripts( string $hook ): void {
-		if ( 'appearance_page_egnitech-one-options' !== $hook ) {
+		if ( EGNITECH_ONE_OPTIONS_HOOK !== $hook ) {
 			return;
 		}
 
 		wp_enqueue_media();
 
-		$admin_css_ver = egnitech_one_asset_version( get_theme_file_path( 'assets/css/admin-options.css' ) );
-		wp_enqueue_style(
-			'egnitech-one-admin',
-			get_theme_file_uri( 'assets/css/admin-options.css' ),
-			array(),
-			$admin_css_ver
-		);
+		foreach ( array(
+			'egnitech-one-admin'          => 'assets/css/admin-options.css',
+			'egnitech-one-admin-search'   => 'assets/css/admin-options-search.css',
+			'egnitech-one-admin-fields'   => 'assets/css/admin-options-fields.css',
+			'egnitech-one-admin-overview' => 'assets/css/admin-options-overview.css',
+			'egnitech-one-admin-features' => 'assets/css/admin-options-features.css',
+		) as $handle => $file ) {
+			wp_enqueue_style( $handle, get_theme_file_uri( $file ), array(), egnitech_one_asset_version( get_theme_file_path( $file ) ) );
+		}
 
 		// The product page's stylesheet draws the Trust Badges style previews (inc/theme-setup.php).
 		if ( class_exists( 'WooCommerce' ) ) {
 			wp_enqueue_style( 'egnitech-one-single-product-details' );
 		}
 
-		$admin_js_ver = egnitech_one_asset_version( get_theme_file_path( 'assets/js/admin-options.js' ) );
-		wp_enqueue_script(
-			'egnitech-one-admin',
-			get_theme_file_uri( 'assets/js/admin-options.js' ),
-			array(),
-			$admin_js_ver,
-			true
-		);
+		// In this order: the fields script tidies the snippets' field before the page script notes what is saved.
+		foreach ( array(
+			'egnitech-one-admin-fields'  => 'assets/js/admin-options-fields.js',
+			'egnitech-one-admin'         => 'assets/js/admin-options.js',
+			'egnitech-one-admin-search'  => 'assets/js/admin-options-search.js',
+			'egnitech-one-admin-favicon' => 'assets/js/admin-favicon.js',
+		) as $handle => $file ) {
+			wp_enqueue_script( $handle, get_theme_file_uri( $file ), array(), egnitech_one_asset_version( get_theme_file_path( $file ) ), true );
+		}
 
-		wp_localize_script( 'egnitech-one-admin', 'egnitechAdmin', array(
-			'selectLogoTitle' => __( 'Select Dark Mode Logo', 'egnitech-one' ),
-			'useLogoText'     => __( 'Use this logo', 'egnitech-one' ),
-			'ajaxUrl'         => admin_url( 'admin-ajax.php' ),
-			'nonce'           => wp_create_nonce( 'egnitech_scripts_nonce' ),
-			'i18n'            => array(
-				'loading'       => __( 'Loading…', 'egnitech-one' ),
-				'confirmDelete' => __( 'Are you sure you want to delete this code snippet?', 'egnitech-one' ),
-				'error'         => __( 'Failed to add script.', 'egnitech-one' ),
+		wp_localize_script( 'egnitech-one-admin-fields', 'egnitechAdmin', array(
+			'ajaxUrl' => admin_url( 'admin-ajax.php' ),
+			'i18n'    => array(
+				'selectLogo'     => __( 'Choose a logo', 'egnitech-one' ),
+				'selectDarkLogo' => __( 'Choose a logo for dark backgrounds', 'egnitech-one' ),
+				'useLogo'        => __( 'Use this logo', 'egnitech-one' ),
+				'newSnippet'     => __( 'New snippet', 'egnitech-one' ),
+				'deleteSnippet'  => __( 'Delete this snippet? It stays on the site until you save.', 'egnitech-one' ),
+				'working'        => __( 'Working…', 'egnitech-one' ),
+				'failed'         => __( 'That did not work. Check your connection and try again.', 'egnitech-one' ),
+				'unsaved'        => __( 'Unsaved changes', 'egnitech-one' ),
+				'saving'         => __( 'Saving…', 'egnitech-one' ),
+				'saved'          => __( 'Saved', 'egnitech-one' ),
+				'discard'        => __( 'Discard all changes you have not saved?', 'egnitech-one' ),
+				/* translators: 1: the setting that decides, 2: the setting that is hidden. */
+				'needs'          => __( 'Change "%1$s" first to use "%2$s".', 'egnitech-one' ),
+				'recent'         => __( 'Opened recently', 'egnitech-one' ),
+				'suggested'      => __( 'Often looked for', 'egnitech-one' ),
+				/* translators: %s: what was typed in the search field. */
+				'noResults'      => __( 'Nothing found for "%s"', 'egnitech-one' ),
+				'oneResult'      => __( '1 setting found', 'egnitech-one' ),
+				/* translators: %d: number of settings. */
+				'results'        => __( '%d settings found', 'egnitech-one' ),
+				'on'             => __( 'On', 'egnitech-one' ),
+				'off'            => __( 'Off', 'egnitech-one' ),
+				'set'            => __( 'Set', 'egnitech-one' ),
+				'notSet'         => __( 'Not set', 'egnitech-one' ),
+				/* translators: Words left out of a search, separated by spaces. People type "how to change the logo". */
+				'smallWords'     => __( 'a an the to of in on for my i is are and or with how what where do does can want change set setting settings option options edit turn make', 'egnitech-one' ),
 			),
 		) );
-
-		wp_enqueue_script(
-			'egnitech-one-admin-favicon',
-			get_theme_file_uri( 'assets/js/admin-favicon.js' ),
-			array(),
-			egnitech_one_asset_version( get_theme_file_path( 'assets/js/admin-favicon.js' ) ),
-			true
-		);
 	}
 }
 add_action( 'admin_enqueue_scripts', 'egnitech_one_admin_scripts' );
@@ -499,14 +514,14 @@ add_action( 'admin_enqueue_scripts', 'egnitech_one_trust_badges_admin_assets' );
 
 /**
  * Enqueue the Featured Reviews rows' assets on the product edit screen and on Theme Options,
- * where the site-wide reviews are edited (WooCommerce tab, so only while WooCommerce is active).
+ * where the site-wide reviews are edited (only while WooCommerce is active).
  *
  * @param string $hook The admin page hook.
  */
 if ( ! function_exists( 'egnitech_one_featured_reviews_admin_assets' ) ) {
 	function egnitech_one_featured_reviews_admin_assets( string $hook ): void {
 		$is_product = in_array( $hook, array( 'post.php', 'post-new.php' ), true ) && 'product' === get_current_screen()?->post_type;
-		if ( ! class_exists( 'WooCommerce' ) || ( ! $is_product && 'appearance_page_egnitech-one-options' !== $hook ) ) {
+		if ( ! class_exists( 'WooCommerce' ) || ( ! $is_product && EGNITECH_ONE_OPTIONS_HOOK !== $hook ) ) {
 			return;
 		}
 
@@ -544,7 +559,7 @@ add_action( 'admin_enqueue_scripts', 'egnitech_one_featured_reviews_admin_assets
 if ( ! function_exists( 'egnitech_one_product_stories_admin_assets' ) ) {
 	function egnitech_one_product_stories_admin_assets( string $hook ): void {
 		$is_product = in_array( $hook, array( 'post.php', 'post-new.php' ), true ) && 'product' === get_current_screen()?->post_type;
-		if ( ! class_exists( 'WooCommerce' ) || ( ! $is_product && 'appearance_page_egnitech-one-options' !== $hook ) ) {
+		if ( ! class_exists( 'WooCommerce' ) || ( ! $is_product && EGNITECH_ONE_OPTIONS_HOOK !== $hook ) ) {
 			return;
 		}
 

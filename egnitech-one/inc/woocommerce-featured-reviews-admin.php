@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 /**
  * Featured reviews in wp-admin: the product's Featured Reviews box and its save handler, the
- * Featured Reviews card in Theme Options > WooCommerce, and the review rows both share. The data
+ * Featured reviews card in Theme Options > Reviews & stories, and the review rows both share. The data
  * and the product page are in inc/woocommerce-featured-reviews.php; the Theme Options settings are
  * registered in inc/admin-options.php. Styles and script: assets/{css,js}/admin-featured-reviews.*.
  *
@@ -80,7 +80,7 @@ function egnitech_one_render_featured_reviews_metabox( \WP_Post $post ): void {
 			</label>
 
 			<?php if ( current_user_can( 'manage_options' ) ) : ?>
-				<a class="egnitech-featured-reviews-box__link" href="<?php echo esc_url( admin_url( 'themes.php?page=egnitech-one-options#tab-woocommerce' ) ); ?>"><?php esc_html_e( 'Change site default and site-wide reviews', 'egnitech-one' ); ?></a>
+				<a class="egnitech-featured-reviews-box__link" href="<?php echo esc_url( egnitech_one_options_url( 'setting-featured-reviews' ) ); ?>"><?php esc_html_e( 'Change site default and site-wide reviews', 'egnitech-one' ); ?></a>
 			<?php endif; ?>
 		</div>
 
@@ -248,90 +248,69 @@ function egnitech_one_render_featured_review_item( string $name, string $index, 
 }
 
 /**
- * Prints the Featured Reviews card on Theme Options > WooCommerce. Its settings are registered in
- * inc/admin-options.php under the same condition as this tab (WooCommerce active).
+ * Prints the Featured reviews card in Theme Options > Reviews & stories.
  */
 function egnitech_one_render_featured_reviews_options_card(): void {
-	$placements = egnitech_one_featured_review_placements();
-	$heading    = (string) get_option( EGNITECH_ONE_FEATURED_REVIEWS_HEADING_OPTION, '' );
-	$autoslide  = egnitech_one_sanitize_featured_reviews_autoslide( get_option( EGNITECH_ONE_FEATURED_REVIEWS_AUTOSLIDE_OPTION, '' ) );
-	$interval   = egnitech_one_sanitize_featured_reviews_interval( get_option( EGNITECH_ONE_FEATURED_REVIEWS_INTERVAL_OPTION, EGNITECH_ONE_FEATURED_REVIEWS_INTERVAL ) );
-	$devices    = array(
-		'desktop' => array(
-			'option' => EGNITECH_ONE_FEATURED_REVIEWS_DESKTOP_OPTION,
-			'label'  => __( 'On computers', 'egnitech-one' ),
-			'help'   => __( 'Screens 992px wide and up.', 'egnitech-one' ),
+	egnitech_one_card_start( __( 'Featured reviews', 'egnitech-one' ), __( 'Customer reviews in a slider on product pages. Each product adds its own in its Featured Reviews box, and can choose its own place for them there. Visitors see a change as soon as you save it.', 'egnitech-one' ) );
+	egnitech_one_setting(
+		array(
+			'id'    => egnitech_one_setting_id( EGNITECH_ONE_FEATURED_REVIEWS_OPTION ),
+			'title' => __( 'Reviews on every product', 'egnitech-one' ),
+			'help'  => __( 'Shown after a product\'s own reviews, on every product whose "Also show the site-wide reviews" box is ticked (it is, until someone unticks it). Write about the shop, such as delivery, packing or service, not one product. Paste customers\' own words, with their permission.', 'egnitech-one' ),
+			'words' => __( 'featured reviews testimonials ratings stars customers site-wide feedback', 'egnitech-one' ),
+			'wide'  => true,
 		),
-		'mobile'  => array(
-			'option' => EGNITECH_ONE_FEATURED_REVIEWS_MOBILE_OPTION,
-			'label'  => __( 'On phones and tablets', 'egnitech-one' ),
-			'help'   => __( 'Screens narrower than 992px.', 'egnitech-one' ),
-		),
+		static fn() => egnitech_one_render_featured_reviews_editor( EGNITECH_ONE_FEATURED_REVIEWS_OPTION, egnitech_one_get_site_featured_reviews() )
 	);
-	?>
-	<div class="egnitech-card">
-		<div class="egnitech-card-header">
-			<h2 class="egnitech-card-title"><?php esc_html_e( 'Featured Reviews', 'egnitech-one' ); ?></h2>
-			<p class="egnitech-card-desc"><?php esc_html_e( 'Customer reviews shown as a slider on product pages. Each product adds its own in its Featured Reviews box, and can choose its own place for them. Saving a change clears the page cache, so visitors see it straight away.', 'egnitech-one' ); ?></p>
-		</div>
-		<div class="egnitech-card-body">
-			<div class="egnitech-option-row">
-				<div class="egnitech-option-info">
-					<label for="egnitech-featured-reviews-heading"><?php esc_html_e( 'Heading', 'egnitech-one' ); ?></label>
-					<p class="description"><?php esc_html_e( 'Shown above the reviews. Leave empty for "What customers say".', 'egnitech-one' ); ?></p>
-				</div>
-				<div class="egnitech-option-control">
-					<input type="text" id="egnitech-featured-reviews-heading" class="egnitech-input" name="<?php echo esc_attr( EGNITECH_ONE_FEATURED_REVIEWS_HEADING_OPTION ); ?>" value="<?php echo esc_attr( $heading ); ?>" maxlength="<?php echo (int) EGNITECH_ONE_FEATURED_REVIEW_LINE_LIMIT; ?>" placeholder="<?php esc_attr_e( 'What customers say', 'egnitech-one' ); ?>" />
-				</div>
-			</div>
-
-			<?php foreach ( $devices as $device => $details ) : ?>
-				<div class="egnitech-option-row">
-					<div class="egnitech-option-info">
-						<label for="egnitech-featured-reviews-<?php echo esc_attr( $device ); ?>"><?php echo esc_html( $details['label'] ); ?></label>
-						<p class="description"><?php echo esc_html( $details['help'] . ' ' . __( 'A product can choose its own place in its Featured Reviews box.', 'egnitech-one' ) ); ?></p>
-					</div>
-					<div class="egnitech-option-control">
-						<select id="egnitech-featured-reviews-<?php echo esc_attr( $device ); ?>" class="egnitech-input" name="<?php echo esc_attr( $details['option'] ); ?>">
-							<?php foreach ( $placements as $placement => $label ) : ?>
-								<option value="<?php echo esc_attr( $placement ); ?>" <?php selected( $placement, egnitech_one_site_featured_review_placement( $device ) ); ?>><?php echo esc_html( $label ); ?></option>
-							<?php endforeach; ?>
-						</select>
-					</div>
-				</div>
-			<?php endforeach; ?>
-
-			<div class="egnitech-option-row">
-				<div class="egnitech-option-info">
-					<label><?php esc_html_e( 'Auto-slide', 'egnitech-one' ); ?></label>
-					<p class="description"><?php esc_html_e( 'Move to the next review by itself. It pauses while a shopper points at or focuses the reviews, stops once they swipe or tap a dot, and never runs on devices set to reduce motion.', 'egnitech-one' ); ?></p>
-				</div>
-				<div class="egnitech-option-control">
-					<label class="egnitech-switch">
-						<input type="checkbox" name="<?php echo esc_attr( EGNITECH_ONE_FEATURED_REVIEWS_AUTOSLIDE_OPTION ); ?>" value="yes" <?php checked( 'yes', $autoslide ); ?> />
-						<span class="egnitech-slider"></span>
-					</label>
-				</div>
-			</div>
-
-			<div class="egnitech-option-row">
-				<div class="egnitech-option-info">
-					<label for="egnitech-featured-reviews-interval"><?php esc_html_e( 'Seconds per review', 'egnitech-one' ); ?></label>
-					<p class="description"><?php esc_html_e( 'Used when Auto-slide is on. From 5 to 20; a full-length review takes about 12 seconds to read.', 'egnitech-one' ); ?></p>
-				</div>
-				<div class="egnitech-option-control">
-					<input type="number" id="egnitech-featured-reviews-interval" class="egnitech-input" name="<?php echo esc_attr( EGNITECH_ONE_FEATURED_REVIEWS_INTERVAL_OPTION ); ?>" value="<?php echo (int) $interval; ?>" min="5" max="20" step="1" />
-				</div>
-			</div>
-
-			<div class="egnitech-option-row egnitech-option-row-vertical">
-				<div class="egnitech-option-info">
-					<label><?php esc_html_e( 'Site-wide reviews', 'egnitech-one' ); ?></label>
-					<p class="description"><?php esc_html_e( 'Shown after a product\'s own reviews, on every product whose "Also show the site-wide reviews" box is ticked (it is, until someone unticks it). They appear on every product, so write about the shop, such as delivery, packing or service, not one product. Paste customers\' own words, with their permission.', 'egnitech-one' ); ?></p>
-				</div>
-				<?php egnitech_one_render_featured_reviews_editor( EGNITECH_ONE_FEATURED_REVIEWS_OPTION, egnitech_one_get_site_featured_reviews() ); ?>
-			</div>
-		</div>
-	</div>
-	<?php
+	egnitech_one_text_setting(
+		EGNITECH_ONE_FEATURED_REVIEWS_HEADING_OPTION,
+		array(
+			'title' => __( 'Reviews heading', 'egnitech-one' ),
+			'help'  => __( 'Shown above the reviews. Leave empty for "What customers say".', 'egnitech-one' ),
+			'words' => __( 'title testimonials', 'egnitech-one' ),
+		),
+		array(
+			'maxlength'   => EGNITECH_ONE_FEATURED_REVIEW_LINE_LIMIT,
+			'placeholder' => __( 'What customers say', 'egnitech-one' ),
+		)
+	);
+	foreach ( array(
+		'desktop' => array( EGNITECH_ONE_FEATURED_REVIEWS_DESKTOP_OPTION, __( 'Reviews on computers', 'egnitech-one' ), __( 'Their place on screens 992px wide and up.', 'egnitech-one' ) ),
+		'mobile'  => array( EGNITECH_ONE_FEATURED_REVIEWS_MOBILE_OPTION, __( 'Reviews on phones and tablets', 'egnitech-one' ), __( 'Their place on screens narrower than 992px.', 'egnitech-one' ) ),
+	) as $device => list( $option, $title, $help ) ) {
+		egnitech_one_select_setting(
+			$option,
+			egnitech_one_featured_review_placements(),
+			array(
+				'title' => $title,
+				'help'  => $help,
+				'words' => __( 'position place placement desktop mobile testimonials', 'egnitech-one' ),
+			),
+			egnitech_one_site_featured_review_placement( $device )
+		);
+	}
+	egnitech_one_switch_setting(
+		EGNITECH_ONE_FEATURED_REVIEWS_AUTOSLIDE_OPTION,
+		array(
+			'title' => __( 'Reviews move by themselves', 'egnitech-one' ),
+			'help'  => __( 'Goes on to the next review. It pauses while a shopper points at or focuses the reviews, stops once they swipe or tap a dot, and never runs on devices set to reduce motion.', 'egnitech-one' ),
+			'words' => __( 'auto-slide autoslide autoplay slider carousel reviews', 'egnitech-one' ),
+		)
+	);
+	egnitech_one_text_setting(
+		EGNITECH_ONE_FEATURED_REVIEWS_INTERVAL_OPTION,
+		array(
+			'title' => __( 'Seconds per review', 'egnitech-one' ),
+			'help'  => __( 'From 5 to 20. A full-length review takes about 12 seconds to read.', 'egnitech-one' ),
+			'words' => __( 'auto-slide interval speed time', 'egnitech-one' ),
+			'needs' => array( EGNITECH_ONE_FEATURED_REVIEWS_AUTOSLIDE_OPTION => array( 'yes' ) ),
+		),
+		array(
+			'type'  => 'number',
+			'value' => egnitech_one_sanitize_featured_reviews_interval( get_option( EGNITECH_ONE_FEATURED_REVIEWS_INTERVAL_OPTION, EGNITECH_ONE_FEATURED_REVIEWS_INTERVAL ) ),
+			'min'   => 5,
+			'max'   => 20,
+		)
+	);
+	egnitech_one_card_end();
 }

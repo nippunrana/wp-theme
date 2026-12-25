@@ -112,14 +112,14 @@ function egnitech_one_read_secret( string $option ): ?string {
  */
 function egnitech_one_secrets_notices(): void {
 	$screen = get_current_screen();
-	if ( ! current_user_can( 'manage_options' ) || ! $screen || ! in_array( $screen->id, array( 'dashboard', 'appearance_page_egnitech-one-options' ), true ) ) {
+	if ( ! current_user_can( 'manage_options' ) || ! $screen || ! in_array( $screen->id, array( 'dashboard', EGNITECH_ONE_OPTIONS_HOOK ), true ) ) {
 		return;
 	}
 
 	$unreadable = array();
 	foreach ( egnitech_one_secret_options() as $option => $label ) {
 		if ( null === egnitech_one_read_secret( $option ) ) {
-			$unreadable[] = $label;
+			$unreadable[ $option ] = $label;
 		}
 	}
 
@@ -130,12 +130,12 @@ function egnitech_one_secrets_notices(): void {
 			/* translators: %s: comma-separated list of secrets, e.g. "SMTP password". */
 			esc_html( sprintf( __( 'WordPress\'s security keys in wp-config.php (LOGGED_IN_KEY or LOGGED_IN_SALT) have changed, so these can no longer be decrypted: %s.', 'egnitech-one' ), implode( ', ', $unreadable ) ) ),
 			esc_html__( 'Until they are entered again, Cloudflare Turnstile is switched off and SMTP email cannot sign in. Putting the old keys back in wp-config.php also restores them.', 'egnitech-one' ),
-			esc_url( admin_url( 'themes.php?page=egnitech-one-options' ) ),
+			esc_url( egnitech_one_options_url( egnitech_one_setting_id( (string) array_key_first( $unreadable ) ) ) ),
 			esc_html__( 'Enter them again in Theme Options', 'egnitech-one' )
 		);
 	}
 
-	if ( 'appearance_page_egnitech-one-options' === $screen->id && null === egnitech_one_secrets_key() ) {
+	if ( EGNITECH_ONE_OPTIONS_HOOK === $screen->id && null === egnitech_one_secrets_key() ) {
 		printf(
 			'<div class="notice notice-warning"><p>%s</p></div>',
 			esc_html__( 'EgniTech One: the SMTP password and the Turnstile secret key are saved without encryption, because wp-config.php does not define LOGGED_IN_KEY and LOGGED_IN_SALT (or PHP\'s sodium library is missing). Anyone with a copy of the database can read them.', 'egnitech-one' )

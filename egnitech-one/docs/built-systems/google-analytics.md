@@ -1,6 +1,6 @@
 # Google tags: Google Analytics 4 and Tag Manager
 
-Code: `inc/google-analytics.php` (sanitizers, the tags, the ad-parameter carry-over, purge) and the Google Tracking rows at the top of Theme Options > Advanced in `inc/admin-options.php`, shown and hidden by `assets/js/admin-options.js`. Owner's decisions and build records: `docs/plans/2026-12-12-ga4-measurement-id.md` and `docs/plans/2026-12-15-google-tag-manager-and-load-types.md`.
+Code: `inc/google-analytics.php` (sanitizers, the tags, the ad-parameter carry-over, purge) and the Google card of Theme Options > Analytics & code (`inc/theme-options/sections-tools.php`), its rows shown and hidden by `assets/js/admin-options.js`. Owner's decisions and build records: `docs/plans/2026-12-12-ga4-measurement-id.md` and `docs/plans/2026-12-15-google-tag-manager-and-load-types.md`.
 
 ## Settings
 
@@ -26,6 +26,8 @@ Code: `inc/google-analytics.php` (sanitizers, the tags, the ad-parameter carry-o
 - **Saving a changed Google tag setting (the picker, either ID or either load type) clears the whole page cache** (`page-cache.md`), once per save. Every cached page carries the tags.
 
 ## Load types
+
+The names on the screen are in `custom-scripts.md`.
 
 - **Normal is the default and prints Google's own snippet.** A site that never chose a load type prints what it printed before load types existed.
 - **Only Google's script file waits.** The `dataLayer` and `gtag` setup, and Tag Manager's start push, print at once in every load type. **Never** delay them: the consent order above, the global `gtag`, and the queue that holds events sent before the file arrives all depend on it.

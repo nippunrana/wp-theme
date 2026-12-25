@@ -33,7 +33,7 @@ The `wp-block-theme` skill (`OSR/skills/wp-block-theme/`, outside this repo) has
 
 ## Dark mode
 
-Dark mode works the same with or without a child theme: every site is **light only** until **Dark Mode** is switched on under **Appearance > Theme Options > General** and saved. When it is off, the theme forces `color-scheme: light`, and every `light-dark()` value shows its light colour.
+Dark mode works the same with or without a child theme: every site is **light only** until **Dark mode** is switched on under **Theme Options > Colours & fonts** and saved. When it is off, the theme forces `color-scheme: light`, and every `light-dark()` value shows its light colour.
 
 There is no code switch. Don't use `add_theme_support()` or a `theme.json` flag for it, and **never** define `egnitech_one_is_dark_mode_enabled()` in the child theme: the child's version would replace the parent's and ignore the Theme Options switch.
 

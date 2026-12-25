@@ -81,7 +81,7 @@ if ( is_admin() ) {
 	require_once get_theme_file_path( 'inc/woocommerce-product-stories-admin.php' );
 }
 
-// 17. Google Analytics 4: Google's tag for the Measurement ID saved in Theme Options > Advanced
+// 17. Google Analytics 4: Google's tag for the Measurement ID saved in Theme Options > Analytics & code
 require_once get_theme_file_path( 'inc/google-analytics.php' );
 
 // 18. jQuery waits until the page is drawn, except on pages that need it sooner
