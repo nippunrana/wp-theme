@@ -168,22 +168,23 @@ function egnitech_one_render_store_promises(): string {
 }
 
 /**
- * The footer's help pages: published pages only, so a policy that does not exist is never linked.
- * WordPress and WooCommerce record which page is the privacy, terms and returns policy. The others
- * are found by the addresses people normally give them.
+ * The footer's policies and help pages: published pages only, so a policy that does not exist is
+ * never linked. WordPress and WooCommerce record which page is the privacy, terms and returns
+ * policy. The others are found by the addresses people normally give them.
  *
- * @return array<string, string> Page title by address.
+ * @return array<string, string> Link text by address.
  */
 function egnitech_one_footer_help_pages(): array {
-	$ids   = array_filter(
+	$returns = (int) get_option( 'woocommerce_refund_returns_page_id' );
+	$ids     = array_filter(
 		array(
-			(int) get_option( 'woocommerce_refund_returns_page_id' ),
+			$returns,
 			(int) get_option( 'wp_page_for_privacy_policy' ),
 			(int) get_option( 'woocommerce_terms_page_id' ),
 		)
 	);
-	$slugs = array( 'about', 'about-us', 'contact', 'contact-us', 'faq', 'faqs', 'shipping', 'shipping-policy', 'delivery', 'returns', 'refund-policy', 'refund_returns', 'privacy-policy', 'terms', 'terms-and-conditions', 'terms-of-service' );
-	$query = array(
+	$slugs   = array( 'shipping', 'shipping-policy', 'delivery', 'returns', 'refund-policy', 'refund_returns', 'privacy-policy', 'terms', 'terms-and-conditions', 'terms-of-service', 'about', 'about-us', 'contact', 'contact-us', 'faq', 'faqs' );
+	$query   = array(
 		'post_type'              => 'page',
 		'post_status'            => 'publish',
 		'posts_per_page'         => 12,
@@ -199,7 +200,19 @@ function egnitech_one_footer_help_pages(): array {
 
 	$links = array();
 	foreach ( $pages as $page ) {
-		$links[ (string) get_permalink( $page ) ] = get_the_title( $page );
+		$links[ (string) get_permalink( $page ) ] = 'terms-and-conditions' === $page->post_name ? __( 'Terms & Conditions', 'egnitech-one' ) : get_the_title( $page );
+	}
+
+	// The returns page can hold all three: link to each part when its headings have these anchors.
+	$url     = $returns ? (string) get_permalink( $returns ) : '';
+	$content = isset( $links[ $url ] ) ? (string) get_post_field( 'post_content', $returns ) : '';
+	if ( str_contains( $content, 'id="cancel"' ) && str_contains( $content, 'id="return"' ) && str_contains( $content, 'id="refund"' ) ) {
+		unset( $links[ $url ] );
+		$links = array(
+			$url . '#cancel' => __( 'Cancellation', 'egnitech-one' ),
+			$url . '#return' => __( 'Return', 'egnitech-one' ),
+			$url . '#refund' => __( 'Refund', 'egnitech-one' ),
+		) + $links;
 	}
 	return $links;
 }
@@ -312,7 +325,7 @@ function egnitech_one_footer_shortcode(): string {
 		. ( '' === $payments ? '' : '<ul class="egnitech-footer__payments" role="list" aria-label="' . esc_attr__( 'Ways to pay', 'egnitech-one' ) . '">' . $payments . '</ul>' )
 		. '</div>'
 		. egnitech_one_footer_link_column( __( 'Shop', 'egnitech-one' ), egnitech_one_footer_shop_links() )
-		. egnitech_one_footer_link_column( __( 'Help', 'egnitech-one' ), egnitech_one_footer_help_pages() )
+		. egnitech_one_footer_link_column( __( 'Help & policies', 'egnitech-one' ), egnitech_one_footer_help_pages() )
 		. egnitech_one_footer_contact_column( $details )
 		. '</div></div>';
 }
