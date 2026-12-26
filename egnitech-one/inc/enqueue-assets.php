@@ -425,6 +425,7 @@ if ( ! function_exists( 'egnitech_one_admin_scripts' ) ) {
 			'egnitech-one-admin-fields'   => 'assets/css/admin-options-fields.css',
 			'egnitech-one-admin-overview' => 'assets/css/admin-options-overview.css',
 			'egnitech-one-admin-features' => 'assets/css/admin-options-features.css',
+			'egnitech-one-admin-platform' => 'assets/css/admin-options-platforms.css',
 		) as $handle => $file ) {
 			wp_enqueue_style( $handle, get_theme_file_uri( $file ), array(), egnitech_one_asset_version( get_theme_file_path( $file ) ) );
 		}

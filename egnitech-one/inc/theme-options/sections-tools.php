@@ -245,5 +245,8 @@ function egnitech_one_render_analytics_section(): void {
 	}
 	egnitech_one_card_end();
 
+	if ( class_exists( 'WooCommerce' ) ) {
+		egnitech_one_render_journeys_card();
+	}
 	egnitech_one_render_snippets_card();
 }

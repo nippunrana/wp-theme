@@ -57,6 +57,9 @@ function egnitech_one_features(): array {
 		array( 'name' => __( 'Google Analytics and Tag Manager', 'egnitech-one' ), 'text' => __( 'Visitors are counted, with no plugin.', 'egnitech-one' ), 'state' => 'none' !== egnitech_one_google_tags_choice(), 'to' => 'setting-google-tags' ),
 		array( 'name' => __( 'Code snippets', 'egnitech-one' ), 'text' => __( 'A place for the code that chat, ads and search tools ask you to add.', 'egnitech-one' ), 'state' => $snippets > 0 ?: $not_yet, 'to' => 'setting-snippets' ),
 	);
+	if ( class_exists( 'WooCommerce' ) ) {
+		$tools[] = array( 'name' => __( 'Visitor journeys', 'egnitech-one' ), 'text' => __( 'Shows the ads and pages behind each order, from the first click to the sale.', 'egnitech-one' ), 'state' => egnitech_one_journeys_are_on(), 'to' => 'setting-journeys' );
+	}
 	if ( egnitech_one_is_nginx() ) {
 		array_unshift( $tools, array( 'name' => __( 'Page cache clearing', 'egnitech-one' ), 'text' => __( 'Visitors see an edited page at once, not an old copy.', 'egnitech-one' ), 'state' => $is_on( 'egnitech_one_fastcgi_cache_enabled' ), 'to' => 'setting-fastcgi-cache-enabled' ) );
 	}

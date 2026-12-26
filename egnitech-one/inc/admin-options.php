@@ -341,6 +341,17 @@ register_setting( 'egnitech_one_options', 'egnitech_one_smtp_from_name', [
 // Registered only while WooCommerce is active, which is also when their tab is printed:
 // options.php blanks every registered setting whose field the form did not send.
 if ( class_exists( 'WooCommerce' ) ) {
+// Visitor journeys: the code is in inc/journeys/, the card in inc/journeys/settings-card.php.
+register_setting( 'egnitech_one_options', EGNITECH_ONE_JOURNEYS_OPTION, [
+	'type'              => 'string',
+	'default'           => '',
+	'sanitize_callback' => 'sanitize_text_field',
+] );
+register_setting( 'egnitech_one_options', EGNITECH_ONE_AD_PLATFORMS_OPTION, [
+	'type'              => 'array',
+	'default'           => [],
+	'sanitize_callback' => 'egnitech_one_sanitize_ad_platforms',
+] );
 register_setting( 'egnitech_one_options', EGNITECH_ONE_SHOP_HEADING_OPTION, [
 	'type'              => 'string',
 	'default'           => '',

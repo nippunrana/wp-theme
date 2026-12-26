@@ -122,6 +122,8 @@ function egnitech_one_google_tags(): array {
  *   the page: it re-records the entry page and referrer whenever utm_ or gclid is in the address.
  * - With the browser's own replaceState, saved here before any tag can wrap it, so a tag already
  *   running does not count the change as a new page.
+ * - The new address is noted in the browser tab, so that Visitor journeys does not take it for another
+ *   click on the ad when the page is loaded again (assets/js/journey.js).
  * - Kept 2 minutes from the click, and deleted 5 seconds after the last late tag loads: Tag Manager
  *   then loads Meta's and Taboola's own scripts, which read the address a moment later.
  */
@@ -138,7 +140,7 @@ function egnitech_one_print_ad_params_carry_over(): void {
 		<<<'JS'
 window.egnitechOneAdParams = ( function () {
 	var keys = [ 'gclid', 'gbraid', 'wbraid', 'srsltid', 'fbclid', 'tblci', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'utm_id' ];
-	var name = 'egnitechOneAdParams';
+	var name = 'egnitechOneAdParams', written = 'egnitechOneAdAddresses';
 	var replaceState = History.prototype.replaceState, timer;
 	try {
 		var url = new URL( location.href ), params = {}, found = false;
@@ -172,6 +174,7 @@ window.egnitechOneAdParams = ( function () {
 				if ( add.toString() ) {
 					url.search = ( url.search ? url.search + '&' : '?' ) + add.toString();
 					replaceState.call( history, history.state, '', url.href );
+					sessionStorage.setItem( written, ( sessionStorage.getItem( written ) || '' ) + location.pathname + location.search + '\n' );
 				}
 			} catch ( e ) {}
 		},

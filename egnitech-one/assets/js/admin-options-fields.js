@@ -1,7 +1,7 @@
 /**
  * EgniTech One — the Theme Options fields that need a script: the logo pickers, the sliders, the
- * suggested promises, the code snippets and the page cache buttons. The favicon and the palettes have
- * scripts of their own (admin-favicon.js, admin-palettes.js).
+ * suggested promises, the code snippets, the ad platforms and the page cache buttons. The favicon and
+ * the palettes have scripts of their own (admin-favicon.js, admin-palettes.js).
  */
 ( () => {
 	'use strict';
@@ -114,6 +114,20 @@
 	} );
 
 	writeSnippets();
+
+	/* ----- Ad platforms: rows with names of their own (WooCommerce only) ----- */
+
+	const platforms = document.querySelector( '.egnitech-platforms' );
+
+	platforms?.addEventListener( 'click', ( event ) => {
+		event.target.closest( '.egnitech-platform__delete' )?.closest( '.egnitech-platform' ).remove();
+		if ( event.target.closest( '.egnitech-platforms__add' ) ) {
+			added += 1;
+			const rows = platforms.querySelector( '.egnitech-platforms__list' );
+			rows.insertAdjacentHTML( 'beforeend', platforms.querySelector( 'template' ).innerHTML.replaceAll( '__INDEX__', `new${ added }` ) );
+			rows.lastElementChild.querySelector( 'input' ).focus();
+		}
+	} );
 
 	/* ----- Page cache (nginx only) ----- */
 
