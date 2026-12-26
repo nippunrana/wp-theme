@@ -89,29 +89,31 @@ function egnitech_one_ad_platforms(): array {
  * "utm_source=taboola" asks for that value, and parts joined by "&" are all needed.
  *
  * @param array<string, string> $query The address's parameters, names in small letters.
- * @return array{name: string, click: string}|null The platform, and what tells this click from others, if it sent that.
+ * @return array{name: string, click: string, has_id: bool}|null The platform, what tells this click from others, if
+ *                                                               it sent that, and whether that is never the same twice.
  */
 function egnitech_one_match_ad_platform( array $query ): ?array {
 	foreach ( egnitech_one_ad_platforms() as $platform ) {
 		$parameters = explode( ', ', $platform['parameters'] );
 		foreach ( $parameters as $parameter ) {
-			$parts   = explode( '&', $parameter );
-			$matched = array_filter(
-				$parts,
-				static function ( string $part ) use ( $query ): bool {
-					list( $name, $value ) = array_pad( explode( '=', urldecode( $part ), 2 ), 2, '' );
-					return array_key_exists( $name, $query ) && ( '' === $value || strtolower( $query[ $name ] ) === $value );
-				}
+			wp_parse_str( $parameter, $wanted ); // As the address was read: a dot in a name becomes "_" in both.
+			$missing = array_filter(
+				$wanted,
+				static fn( mixed $value, int|string $name ): bool => ! array_key_exists( $name, $query ) || ( '' !== $value && strtolower( $query[ $name ] ) !== $value ),
+				ARRAY_FILTER_USE_BOTH
 			);
-			if ( count( $matched ) !== count( $parts ) ) {
+			if ( ! $wanted || $missing ) {
 				continue;
 			}
-			// A click id is long and never the same twice. Short values such as gad_source=1 are not one.
-			// The big platforms add theirs to every ad, so one can stand beside the owner's own parameter.
+			// A click id is long. Short values such as gad_source=1 are not one. The big platforms add theirs
+			// to every ad, so one can stand beside the owner's own parameter. Only theirs are never the same
+			// twice: a long value of the owner's own may be the ad's name.
 			$ids = array_intersect_key( $query, array_flip( array( ...$parameters, ...EGNITECH_ONE_CLICK_PARAMETERS ) ) );
+			$ids = array_filter( $ids, static fn( string $value ): bool => strlen( $value ) >= 20 );
 			return array(
-				'name'  => $platform['name'],
-				'click' => implode( ' ', array_filter( $ids, static fn( string $value ): bool => strlen( $value ) >= 20 ) ),
+				'name'   => $platform['name'],
+				'click'  => implode( ' ', $ids ),
+				'has_id' => (bool) array_intersect_key( $ids, array_flip( EGNITECH_ONE_CLICK_PARAMETERS ) ),
 			);
 		}
 	}
@@ -141,7 +143,7 @@ function egnitech_one_referrer_site( string $referrer ): string {
  *
  * @param string $address  The page's full address.
  * @param string $referrer The address the visitor came from, or an empty string.
- * @return array{source: string, medium: string, campaign: string, content: string, term: string, click: string, landing: string, referrer: string}
+ * @return array{source: string, medium: string, campaign: string, content: string, term: string, click: string, has_id: bool, landing: string, referrer: string}
  */
 function egnitech_one_read_arrival( string $address, string $referrer ): array {
 	wp_parse_str( (string) wp_parse_url( $address, PHP_URL_QUERY ), $query );
@@ -153,8 +155,13 @@ function egnitech_one_read_arrival( string $address, string $referrer ): array {
 			unset( $query[ $name ] );
 		}
 	}
+	$site = egnitech_one_referrer_site( $referrer );
+	if ( '' !== $referrer && '' === $site ) {
+		// A link on the shop's own pages. nginx keeps a page as its first visitor got it, and WordPress writes
+		// the address into some of its links: the click named there may be that other person's.
+		$query = array();
+	}
 	$platform = egnitech_one_match_ad_platform( $query );
-	$site     = egnitech_one_referrer_site( $referrer );
 	$utm      = strtolower( egnitech_one_journey_text( $query['utm_source'] ?? '', 100 ) );
 
 	if ( $platform ) {
@@ -175,6 +182,7 @@ function egnitech_one_read_arrival( string $address, string $referrer ): array {
 		'content'  => egnitech_one_journey_text( $query['utm_content'] ?? '', 191 ),
 		'term'     => egnitech_one_journey_text( $query['utm_term'] ?? '', 191 ),
 		'click'    => egnitech_one_journey_text( $platform['click'] ?? '', 512 ),
+		'has_id'   => $platform['has_id'] ?? false,
 		// The path alone: an order's page has its secret key in the rest of the address. It always starts
 		// with "/", because the report links to it and "@other.site" would lead away from this one.
 		'landing'  => '/' . ltrim( egnitech_one_journey_text( rawurldecode( (string) wp_parse_url( $address, PHP_URL_PATH ) ), 190 ), '/\\' ),
@@ -185,7 +193,7 @@ function egnitech_one_read_arrival( string $address, string $referrer ): array {
 /**
  * Whether an arrival names a campaign or an ad, not only the site it came from.
  *
- * @param array<string, string> $arrival From egnitech_one_read_arrival().
+ * @param array<string, string|bool> $arrival From egnitech_one_read_arrival().
  */
 function egnitech_one_is_campaign( array $arrival ): bool {
 	return ! in_array( $arrival['source'], array( EGNITECH_ONE_SOURCE_DIRECT, EGNITECH_ONE_SOURCE_GOOGLE, mb_substr( $arrival['referrer'], 0, 100 ) ), true );

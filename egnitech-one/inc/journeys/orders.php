@@ -31,14 +31,47 @@ function egnitech_one_shopper(): string {
 
 /**
  * A visitor's newest visit, on a journey that is still open. Buying again right after an order is a
- * journey of its own, from the same ad.
+ * journey of its own, from the visit that has the credit for that order.
  *
  * @return array<string, mixed>|null
  */
 function egnitech_one_open_visit( string $visitor ): ?array {
 	$visit = egnitech_one_latest_visit( $visitor );
-	return $visit && EGNITECH_ONE_STAGE_ORDERED === (int) $visit['journey_stage'] ? egnitech_one_start_visit( $visitor, $visit, $visit ) : $visit;
+	if ( ! $visit || EGNITECH_ONE_STAGE_ORDERED !== (int) $visit['journey_stage'] ) {
+		return $visit;
+	}
+	global $wpdb;
+	$credited = $wpdb->get_row( $wpdb->prepare( 'SELECT v.* FROM %i j JOIN %i v ON v.id = j.last_visit WHERE j.id = %d', egnitech_one_journey_table( 'journeys' ), egnitech_one_journey_table( 'visits' ), $visit['journey_id'] ), ARRAY_A );
+	return egnitech_one_start_visit( $visitor, $visit, $credited ?? $visit );
 }
+
+/**
+ * Whether this request is itself a click on an ad, whose link fills the cart.
+ */
+function egnitech_one_is_ad_click(): bool {
+	$address = isset( $_SERVER['REQUEST_URI'] ) ? esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
+	return egnitech_one_is_campaign( egnitech_one_read_arrival( $address, (string) wp_get_raw_referer() ) );
+}
+
+/**
+ * Let the ad's parameters go along when its link fills the cart and leads on to the cart or checkout
+ * page, as WooCommerce's own checkout links do. The visit starts on that page, and would have no ad.
+ *
+ * @param mixed $url     Where the shopper is sent, if anywhere.
+ * @param mixed $product The product just added. WooCommerce also runs this filter without one, for an
+ *                       address it prints into every page. nginx keeps those for everyone, so nothing
+ *                       about this visitor may go into them.
+ */
+function egnitech_one_keep_ad_in_redirect( mixed $url, mixed $product = null ): mixed {
+	$page = $url ? $url : ( 'yes' === get_option( 'woocommerce_cart_redirect_after_add' ) ? wc_get_cart_url() : '' );
+	if ( ! $product || ! $page || ! egnitech_one_journeys_are_on() || ! egnitech_one_is_ad_click() ) {
+		return $url;
+	}
+	// WordPress's own parameters name the page the link was for, and would show that one instead.
+	$parameters = array_diff_key( wp_unslash( $_GET ), array( 'add-to-cart' => '' ), array_flip( $GLOBALS['wp']->public_query_vars ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- passed on as they came.
+	return add_query_arg( urlencode_deep( $parameters ), $page );
+}
+add_filter( 'woocommerce_add_to_cart_redirect', 'egnitech_one_keep_ad_in_redirect', 20, 2 ); // After Buy Now's own.
 
 /**
  * Note a product put into the cart, whichever button or script put it there.
@@ -48,7 +81,7 @@ function egnitech_one_note_added_to_cart( mixed $key, mixed $product_id, mixed $
 	$is_page = ! wp_doing_ajax() && ! wp_is_serving_rest_request();
 	// A link that fills the cart may be the start of a new visit. The view of the page it opens starts
 	// that visit and notes the cart (egnitech_one_enqueue_journey_script()).
-	if ( '' === $visitor || ( $is_page && ! egnitech_one_is_active_visit( egnitech_one_latest_visit( $visitor ) ) ) ) {
+	if ( '' === $visitor || ( $is_page && ( egnitech_one_is_ad_click() || ! egnitech_one_is_active_visit( egnitech_one_latest_visit( $visitor ) ) ) ) ) {
 		return;
 	}
 	$visit = egnitech_one_open_visit( $visitor );
@@ -174,14 +207,18 @@ function egnitech_one_sync_order( int $order_id ): void {
 	$wpdb->update( egnitech_one_journey_table( 'journeys' ), $values, array( 'id' => $journey['id'] ) );
 
 	if ( $is_bought ) {
-		$visit_id = $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM %i WHERE journey_id = %d ORDER BY number DESC LIMIT 1', egnitech_one_journey_table( 'visits' ), $journey['id'] ) );
+		// The visit in which it was placed. It may have been paid in a later one, from an email.
+		$visit_id = $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM %i WHERE journey_id = %d ORDER BY started_at <= %s DESC, number DESC LIMIT 1', egnitech_one_journey_table( 'visits' ), $journey['id'], $values['ordered_at'] ) );
 		egnitech_one_add_step(
 			array(
 				'id'         => $visit_id,
 				'journey_id' => $journey['id'],
 				'number'     => $journey['visits'],
 			),
-			array( 'o' => (string) $order->get_order_number() ),
+			array(
+				't' => $order->get_date_created()->getTimestamp(), // Not now: it may be paid days later.
+				'o' => (string) $order->get_order_number(),
+			),
 			EGNITECH_ONE_STAGE_ORDERED
 		);
 

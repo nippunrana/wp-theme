@@ -48,8 +48,12 @@ function egnitech_one_register_journey_route(): void {
 				),
 				'page'     => array(
 					'type'    => 'string',
-					'enum'    => array( '', 'cart', 'checkout', 'order' ),
+					'enum'    => array( '', 'cart', 'cart-empty', 'checkout', 'order' ),
 					'default' => '',
+				),
+				'again'    => array(
+					'type'    => 'boolean',
+					'default' => false,
 				),
 			),
 		)
@@ -83,7 +87,8 @@ function egnitech_one_receive_page_view( WP_REST_Request $request ): WP_REST_Res
 		egnitech_one_record_page_view(
 			$visitor,
 			egnitech_one_read_arrival( $request['address'], $request['referrer'] ) + array( 'device' => egnitech_one_device( $agent ) ),
-			$request['page']
+			$request['page'],
+			$request['again']
 		);
 	}
 
@@ -154,14 +159,15 @@ function egnitech_one_is_active_visit( ?array $visit ): bool {
  * A new visit starts after half an hour without a page view, and at once when the visitor clicks
  * another ad: a Facebook ad ten minutes after a Taboola one is a second visit.
  *
- * @param string                $visitor The visitor's id.
- * @param array<string, string> $arrival From egnitech_one_read_arrival(), with the device.
- * @param string                $page    "cart" when opening it filled the cart, "checkout", "order" or an empty string.
+ * @param string                     $visitor The visitor's id.
+ * @param array<string, string|bool> $arrival From egnitech_one_read_arrival(), with the device.
+ * @param string                     $page    "cart", "cart-empty", "checkout", "order" or "", from egnitech_one_enqueue_journey_script().
+ * @param bool                       $again   Whether the browser opened it again: a reload, Back, or a tab from before.
  */
-function egnitech_one_record_page_view( string $visitor, array $arrival, string $page ): void {
+function egnitech_one_record_page_view( string $visitor, array $arrival, string $page, bool $again = false ): void {
 	$latest    = egnitech_one_latest_visit( $visitor );
 	$is_active = egnitech_one_is_active_visit( $latest );
-	$is_used   = egnitech_one_is_used_click( $visitor, $arrival, $is_active ? $latest : null );
+	$is_used   = egnitech_one_is_used_click( $visitor, $arrival, $is_active ? $latest : null, $again );
 	$visit     = $latest;
 
 	if ( ! $is_active || ( egnitech_one_is_campaign( $arrival ) && ! $is_used ) ) {
@@ -169,7 +175,10 @@ function egnitech_one_record_page_view( string $visitor, array $arrival, string 
 		if ( 'order' === $page ) {
 			return;
 		}
-		if ( $is_used ) {
+		// No other site brought someone who was here before when their browser opened an old page again, or when
+		// they come to the cart or checkout: they are back from paying, or from the email about an unpaid order.
+		$is_back = $latest && ( $again || in_array( $page, array( 'cart', 'cart-empty', 'checkout' ), true ) ) && ! egnitech_one_is_campaign( $arrival );
+		if ( $is_used || $is_back ) {
 			$arrival = array_merge( $arrival, array_fill_keys( array( 'medium', 'campaign', 'content', 'term', 'click', 'referrer' ), '' ), array( 'source' => EGNITECH_ONE_SOURCE_DIRECT ) );
 		}
 		$visit = egnitech_one_start_visit( $visitor, $latest, $arrival );
@@ -184,34 +193,30 @@ function egnitech_one_record_page_view( string $visitor, array $arrival, string 
 }
 
 /**
- * Whether an ad address was opened before, so that opening it again is not another click on the ad:
- * the page was reloaded, or a phone loaded an old tab again days later.
+ * Whether the click that led here was written down before, so that opening the page again is not
+ * another one: it was reloaded, or a phone loaded an old tab again days later.
  *
  * @param string                     $visitor The visitor's id.
- * @param array<string, string>      $arrival From egnitech_one_read_arrival().
+ * @param array<string, string|bool> $arrival From egnitech_one_read_arrival().
  * @param array<string, string>|null $active  The visit going on now, if any.
+ * @param bool                       $again   Whether the browser opened the page again.
  */
-function egnitech_one_is_used_click( string $visitor, array $arrival, ?array $active ): bool {
-	if ( '' === $arrival['click'] ) {
-		// Without a click id, the same words within one visit are the same click.
-		$words = array( 'source', 'medium', 'campaign', 'content', 'term' );
-		foreach ( $words as $word ) {
-			if ( ! $active || $active[ $word ] !== $arrival[ $word ] ) {
-				return false;
-			}
+function egnitech_one_is_used_click( string $visitor, array $arrival, ?array $active, bool $again ): bool {
+	$words = array( 'click' );
+	if ( ! $arrival['has_id'] ) {
+		// Without a click id, the same words are the same click: within one visit, and on a page opened
+		// again. Look for them there too, because the first report may have been lost on a slow phone.
+		$words = array( 'source', 'medium', 'campaign', 'content', 'term', 'click' );
+		if ( ! $again ) {
+			return $active && ! array_diff_assoc( array_intersect_key( $arrival, array_flip( $words ) ), $active );
 		}
-		return true;
 	}
 
 	global $wpdb;
+	$same = array_map( static fn( string $word ): string => $wpdb->prepare( ' AND v.%i = %s', $word, $arrival[ $word ] ), $words );
 	return null !== $wpdb->get_var(
-		$wpdb->prepare(
-			'SELECT v.id FROM %i j JOIN %i v ON v.journey_id = j.id WHERE j.visitor = %s AND v.click = %s LIMIT 1',
-			egnitech_one_journey_table( 'journeys' ),
-			egnitech_one_journey_table( 'visits' ),
-			$visitor,
-			$arrival['click']
-		)
+		$wpdb->prepare( 'SELECT v.id FROM %i j JOIN %i v ON v.journey_id = j.id WHERE j.visitor = %s', egnitech_one_journey_table( 'journeys' ), egnitech_one_journey_table( 'visits' ), $visitor )
+		. implode( '', $same ) . ' LIMIT 1' // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- prepared above.
 	);
 }
 
@@ -224,7 +229,7 @@ function egnitech_one_is_used_click( string $visitor, array $arrival, ?array $ac
  *
  * @param string                     $visitor The visitor's id.
  * @param array<string, string>|null $latest  From egnitech_one_latest_visit().
- * @param array<string, string>      $arrival From egnitech_one_read_arrival(), with the device.
+ * @param array<string, string|bool> $arrival From egnitech_one_read_arrival(), with the device.
  * @return array{id: string, journey_id: string, number: int}
  */
 function egnitech_one_start_visit( string $visitor, ?array $latest, array $arrival ): array {
@@ -297,32 +302,33 @@ function egnitech_one_credit_visit( array $visit, string $source ): void {
  *
  * @param array<string, mixed>      $visit A visit's id, journey_id and number.
  * @param array<string, string|int> $step  "p" => path opened, and "m" => the stage that page stands for;
- *                                         "c" => put in the cart; "o" => order number.
+ *                                         "c" => put in the cart; "o" => order number. "t" => when, if
+ *                                         not now.
  * @param int                       $stage One of the EGNITECH_ONE_STAGE_ constants.
  */
 function egnitech_one_add_step( array $visit, array $step, int $stage ): void {
 	global $wpdb;
-	$now  = time();
-	$line = wp_json_encode( array( 't' => $now ) + $step, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) . "\n";
+	$when = $step['t'] ?? time();
+	$line = wp_json_encode( array( 't' => $when ) + $step, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) . "\n";
 	$wpdb->query(
 		$wpdb->prepare(
-			'UPDATE %i SET steps = IF( LENGTH( steps ) < %d, CONCAT( steps, %s ), steps ), pages = pages + %d, stage = GREATEST( stage, %d ), last_seen = %s WHERE id = %d',
+			'UPDATE %i SET steps = IF( LENGTH( steps ) < %d, CONCAT( steps, %s ), steps ), pages = pages + %d, stage = GREATEST( stage, %d ), last_seen = GREATEST( last_seen, %s ) WHERE id = %d',
 			egnitech_one_journey_table( 'visits' ),
 			EGNITECH_ONE_VISIT_STEPS_LIMIT,
 			$line,
 			isset( $step['p'] ) ? 1 : 0,
 			$stage,
-			egnitech_one_journey_time( $now ),
+			egnitech_one_journey_time( $when ),
 			$visit['id']
 		)
 	);
 	$wpdb->query(
 		$wpdb->prepare(
-			'UPDATE %i SET visits = GREATEST( visits, %d ), stage = GREATEST( stage, %d ), last_seen = %s WHERE id = %d',
+			'UPDATE %i SET visits = GREATEST( visits, %d ), stage = GREATEST( stage, %d ), last_seen = GREATEST( last_seen, %s ) WHERE id = %d',
 			egnitech_one_journey_table( 'journeys' ),
 			$visit['number'],
 			$stage,
-			egnitech_one_journey_time( $now ),
+			egnitech_one_journey_time( $when ),
 			$visit['journey_id']
 		)
 	);

@@ -30,7 +30,11 @@
 		}
 	};
 
-	const send = () => {
+	/* A reload, Back or Forward, or a tab that the phone had put away and loads again. The page then still
+	   names the ad or site of the first time, though nobody clicked anything. */
+	const isOpenedAgain = [ 'reload', 'back_forward' ].includes( performance.getEntriesByType( 'navigation' )[ 0 ]?.type );
+
+	const send = ( again ) => {
 		const visitor = readVisitor() ?? nameVisitor();
 		if ( ! visitor ) {
 			return;
@@ -41,21 +45,21 @@
 			keepalive: true, // Still arrives when the visitor leaves at once.
 			headers: { 'Content-Type': 'application/json' },
 			// The id is in here too, because Chrome may send this before it has stored a new cookie.
-			body: JSON.stringify( { visitor, address, referrer: document.referrer, page } ),
+			body: JSON.stringify( { visitor, address, referrer: document.referrer, page, again } ),
 		} ).catch( () => {} );
 	};
 
 	// A page the browser loads ahead of a click is not a visit until it is shown.
 	if ( document.prerendering ) {
-		document.addEventListener( 'prerenderingchange', send, { once: true } );
+		document.addEventListener( 'prerenderingchange', () => send( isOpenedAgain ), { once: true } );
 	} else {
-		send();
+		send( isOpenedAgain );
 	}
 
 	// Back and Forward often show the page again without loading it.
 	window.addEventListener( 'pageshow', ( event ) => {
 		if ( event.persisted ) {
-			send();
+			send( true );
 		}
 	} );
 } )();
