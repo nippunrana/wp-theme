@@ -175,10 +175,12 @@ function egnitech_one_enqueue_journey_script(): void {
 		$page = 'order';
 	} elseif ( is_checkout() ) {
 		$page = 'checkout';
-	} elseif ( did_action( 'woocommerce_add_to_cart' ) ) {
-		// A link or a plain form filled the cart while this page was built. nginx never keeps such a
-		// page: WooCommerce sends it with cookies and "no-store".
+	} elseif ( did_action( 'woocommerce_add_to_cart' ) || ( is_cart() && WC()->cart && ! WC()->cart->is_empty() ) ) {
+		// A link or a plain form filled the cart while this page was built, or this is the cart page and
+		// something is in it. nginx never keeps either: WooCommerce sends them with "no-cache".
 		$page = 'cart';
+	} elseif ( is_cart() ) {
+		$page = 'cart-empty';
 	}
 
 	$file = 'assets/js/journey.js';

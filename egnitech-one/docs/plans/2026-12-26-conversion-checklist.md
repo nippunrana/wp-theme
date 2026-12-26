@@ -56,6 +56,7 @@ The videos give each point a percentage. It is the presenter's own ranking: 90% 
 - [ ] **8. Policy pages.** Look under Pages for two drafts first: WooCommerce makes "Refund and Returns Policy" and WordPress makes "Privacy Policy". Finish and publish them, then add "Shipping Policy", "Terms and Conditions" and "Contact". Use exactly these titles: the footer finds a page by its address, and an unusual one stays unlisted. WooCommerce tells Google about the returns page.
   - India's E-Commerce Rules, 2020 ask an online shop to show its legal name, its full address, the phone and email of customer care, and a grievance officer (name, designation, contact). Put these on Contact.
   - They also ask for returns, refund, exchange, warranty, delivery, who pays for sending a return back, and ways to pay. Cover these on the returns and shipping pages.
+  - **Privacy Policy: add the paragraph saved under "Texts to paste"** (the owner's wish, 26 Dec 2026). WordPress's draft does not contain it.
 - [ ] **9. Menu.** Every page you publish also joins the top menu by itself. In Appearance > Editor > Navigation, detach the page list (after that, new pages no longer join by themselves) and keep only Shop and Contact. Move Sample Page and "Hello world!" to the trash. **Never** change the menu inside the Header template part: saving that part freezes it (`docs/built-systems/templates-and-patterns.md`).
 - [ ] **10. Homepage.** Settings > Reading > "A static page" > Homepage: Shop. While there is one product, a heading that names the problem would sell better than "Smart gear for a better home", for example "Kill mosquitoes without coils, sprays or refills" (Theme Options > Shop & product page).
 - [ ] **11. Tax.** Taxes are switched on, and the cart shows prices without tax. If a GST rate is saved, it is added on top at checkout: at 18%, ₹1,995 would become ₹2,354. If ₹1,995 already includes GST, go to WooCommerce > Settings > Tax, set "Prices entered with tax" to yes, and set both "Display prices" settings to including tax.
@@ -92,6 +93,12 @@ Keep the dash with a space on each side: the Shop page shows the words after it 
 | "The is ingeniously designed for ultimate convenience…" | "Stand the Zapinator on a table or hang it on a wall." |
 | "The features an additional protective layer, ensuring children and pets are safe…" | "The Zapinator has a safety net on both sides of the electric net, against accidental touch. Keep it out of small children's reach." |
 | "Join thousands of satisfied customers and protect yourself from mosquito-borne diseases with the today." | Delete it. The page says "No reviews yet" just below, and a health promise needs proof. |
+
+**Privacy Policy** (step 8), a paragraph of its own. It describes Visitor journeys, so the page must have it once "Record visitor journeys" is on.
+
+> We set one cookie of our own, called egnitech_visitor, which holds a random number and lasts 90 days. It lets us see which advertisement or website you came from, which pages of our shop you opened and whether you placed an order, so that we know which advertising works. We keep this record for 180 days after your last visit, and with your order if you place one. We do not share it with anyone.
+
+The theme holds the same words (`inc/journeys/settings-card.php`) and, while the switch is on, shows them under Settings > Privacy > Policy Guide > EgniTech One, with a copy button. If the two differ, the theme's are right.
 
 ## Decisions for the owner
 
