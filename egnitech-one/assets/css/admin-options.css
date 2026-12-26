@@ -41,7 +41,7 @@
 	color-scheme: light;
 }
 
-.toplevel_page_egnitech-one-options {
+body.toplevel_page_egnitech-one-options { /* Its item in the admin menu has the same class. */
 	background: #f3f5f8;
 }
 

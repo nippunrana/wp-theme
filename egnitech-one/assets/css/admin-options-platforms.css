@@ -1,0 +1,94 @@
+/**
+ * EgniTech One — the Visitor journeys card on Theme Options: the ad platforms and the parameters for ads.
+ * Colours and sizes: admin-options.css.
+ */
+
+.egnitech-platforms__list {
+	display: grid;
+	gap: 12px;
+	margin-block-end: 12px;
+}
+
+.egnitech-platforms + .egnitech-setting__help {
+	margin-block-start: 12px;
+}
+
+.egnitech-platform {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto;
+	align-items: start;
+	gap: 8px 12px;
+}
+
+/* Beside the first row's fields, not beside the names above them. */
+.egnitech-platform:first-child .egnitech-platform__delete {
+	margin-block-start: 24px;
+}
+
+.egnitech-options .egnitech-platform textarea {
+	height: 40px;
+	resize: vertical;
+	field-sizing: content; /* Grows with the text where the browser can. */
+}
+
+@supports (field-sizing: content) {
+	.egnitech-options .egnitech-platform textarea {
+		height: auto;
+	}
+}
+
+.egnitech-platform:not(:first-child) .egnitech-field__label {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+}
+
+.egnitech-ad-tags {
+	display: grid;
+	gap: 16px;
+	margin: 0;
+}
+
+.egnitech-ad-tags dt {
+	font-weight: 600;
+}
+
+.egnitech-ad-tags dd {
+	margin: 0;
+	color: var(--egnitech-text-muted);
+	font-size: 13px;
+}
+
+.egnitech-ad-tags code {
+	display: block;
+	margin-block-start: 6px;
+	padding: 10px 12px;
+	border-radius: var(--egnitech-radius-sm);
+	background: var(--egnitech-page);
+	color: var(--egnitech-text-main);
+	font-size: 12.5px;
+	direction: ltr;
+	overflow-wrap: anywhere;
+	-webkit-user-select: all;
+	user-select: all;
+	cursor: pointer;
+}
+
+@media (max-width: 782px) {
+	.egnitech-platform {
+		grid-template-columns: minmax(0, 1fr) auto;
+	}
+
+	/* The bin stays beside the platform's name. */
+	.egnitech-platform > label:nth-of-type(2) {
+		grid-row: 2;
+		grid-column: 1 / -1;
+	}
+
+	.egnitech-platform:not(:first-child) {
+		padding-block-start: 12px;
+		border-block-start: 1px solid var(--egnitech-hairline);
+	}
+}

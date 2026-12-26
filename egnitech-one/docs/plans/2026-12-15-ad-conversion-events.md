@@ -1,7 +1,7 @@
 # Plan: ad conversion events (add to cart, begin checkout and purchase) for Google, Meta and Taboola
 
 - **Written:** 15 Dec 2026
-- **Last reviewed:** 15 Dec 2026 (WooCommerce 11.3.0 source, Taboola's WooCommerce plugin 1.1.8, and the live homegears.in pages, read that day)
+- **Last reviewed:** 15 Dec 2026 (WooCommerce 11.3.0 source, Taboola's WooCommerce plugin 1.1.8, and the live homegears.in pages, read that day). On 26 Dec 2026 only the ban on our own UTM capture was changed, the ready-made UTM parameters were added, and the server task's list of parameters was checked again
 - **Status:** Draft. The owner decided 1, 2, 3, 7 and 8 on 15 Dec 2026 (marked below); 5 and 6 wait for the owner after the industry-practice notes added that day. Third-party checkouts were researched the same day ("Third-party checkouts" below). The Shiprocket half waits for the owner, who is contacting Shiprocket for its WooCommerce plugin or a test store. The other decisions are open. Nothing is built.
 
 ## What the owner asked for (15 Dec 2026)
@@ -37,7 +37,7 @@ Settle these first. The details are in the sections named.
 - **One simple product, with no SKU.** Its only button is **Buy Now**, and it **opens the side cart** rather than going to checkout. So on homegears.in the button labelled "Buy Now" is the add to cart, and the side cart's checkout button starts checkout.
 - **Bulk discounts are on**, and prices are in INR with no decimals.
 - **No Google, Meta or Taboola tag is on any page fetched.** Changed by 20 Dec 2026: the owner's Tag Manager container is on every page, with GA4 in it and no ad platform's tag yet.
-- **WooCommerce's Order Attribution is running.** It already records each order's `utm_*` values, referrer and device type, but not ad click ids. **Never build our own UTM capture.**
+- **WooCommerce's Order Attribution is running.** It already records each order's `utm_*` values, referrer and device type, but not ad click ids. The ban on our own UTM capture that stood here was reversed by the owner on 26 Dec 2026: Visitor journeys (`docs/built-systems/visitor-journeys.md`) records every visit, and its copy on the order holds the click ids a server-side purchase event would need. Order Attribution stays on.
 
 ## What the events are for
 
@@ -208,7 +208,7 @@ Checked on the live product page on 15 Dec 2026, one fresh value per request, re
   - `?remove_item=` and `?undo_item=` (cart actions);
   - `?preview=` (editors' previews);
   - Shiprocket's `?clear-cart`, `?cart_id=` and `?fastrr_…`.
-- **The list to ignore:** the server already ignores `gclid`, `fbclid` and `utm_source`. Add `tblci`, `gbraid`, `wbraid` and `srsltid`. Check that every `utm_…` is covered, not only `utm_source`, which was the only one tested. Every other parameter keeps today's behaviour.
+- **The list to ignore:** add `gad_campaignid`, `tblci`, `gbraid`, `wbraid` and `srsltid`. Checked again on the live pages on 26 Dec 2026: the server already ignores `gclid`, `gad_source` and `fbclid`, but only one `utm_…` parameter per address, the last. Several together are a stored copy for each combination, so **make it ignore every one**. **`tblci` matters most:** three clicks with an id each were three `MISS`, and a page built from scratch answered 0.19 s later than a stored one (median of 14 each). `gad_campaignid`, which Google adds to its ad clicks by itself, was `MISS`, `HIT`, `HIT` for one campaign. Every other parameter keeps today's behaviour.
 - **`nocache=1` is optional.** It is useful for checking a fresh page, but any unknown parameter already gives one today. Anyone can use it, so it lets bots skip the cache on purpose.
 - **Change nginx's cache key and the theme's purger together** (`docs/built-systems/page-cache.md`).
 - **Never strip these parameters with a redirect.** Ignoring them only for the cache key keeps them in the address bar, where the tag scripts and WooCommerce's Order Attribution read them.
@@ -228,7 +228,7 @@ These are the developer's recommendations from common practice, not checked agai
   - create event-based conversions whose names match the events exactly (`add_to_cart`, `start_checkout`, `make_purchase`);
   - count only the purchase toward the conversions it bids on;
   - use add-to-cart rate per site to block poor-quality Taboola sites early.
-- **UTMs on every ad.** WooCommerce's Order Attribution then shows the source of every order in WooCommerce itself, whatever any platform claims:
+- **UTMs on every ad.** WooCommerce's Order Attribution then shows the source of every order in WooCommerce itself, whatever any platform claims. Parameters ready to paste are on the Visitor journeys card in Theme Options > Analytics & code, under Campaign and ad names; give the owner those:
   - Meta: under URL parameters;
   - Taboola: its tracking macros such as `{campaign_id}` and `{campaign_item_id}`;
   - Google: auto-tagging.

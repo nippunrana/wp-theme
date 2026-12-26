@@ -33,6 +33,8 @@ EgniTech One is a modern, performance-first WordPress block theme designed for s
 * New site footer with contact details, policy links, payment names and store promises, set in Theme Options > Footer & contact
 * New JPEG, PNG and iPhone (HEIC) uploads are saved as WebP where the server can do it, set in Theme Options > Speed & images
 * New Theme Options page: its own item in the admin menu, live search, and an overview of the whole site
+* Visitor journeys: the ads and landing pages behind each order, recorded in your own database, with a report. Off until switched on in Theme Options > Analytics & code
+* New order status, Returned (RTO), for parcels that come back undelivered
 
 = 1.1.0 =
 * Add Integrations tab in Theme Options with Cloudflare Turnstile

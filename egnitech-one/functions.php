@@ -104,3 +104,20 @@ require_once get_theme_file_path( 'inc/webp-uploads.php' );
 if ( is_admin() ) {
 	require_once get_theme_file_path( 'inc/webp-uploads-admin.php' );
 }
+
+// 22. The order status "Returned (RTO)", for a parcel that came back undelivered
+require_once get_theme_file_path( 'inc/woocommerce-rto-status.php' );
+
+// 23. Visitor journeys: the ads and pages behind each order, recorded in the site's own database; the
+// Theme Options card, the report and the order's box in wp-admin. After 22: it uses its status.
+require_once get_theme_file_path( 'inc/journeys/setup.php' );
+require_once get_theme_file_path( 'inc/journeys/sources.php' );
+require_once get_theme_file_path( 'inc/journeys/recorder.php' );
+require_once get_theme_file_path( 'inc/journeys/orders.php' );
+if ( is_admin() ) {
+	require_once get_theme_file_path( 'inc/journeys/settings-card.php' );
+	require_once get_theme_file_path( 'inc/journeys/report-data.php' );
+	require_once get_theme_file_path( 'inc/journeys/journey-view.php' );
+	require_once get_theme_file_path( 'inc/journeys/report.php' );
+	require_once get_theme_file_path( 'inc/journeys/report-people.php' );
+}

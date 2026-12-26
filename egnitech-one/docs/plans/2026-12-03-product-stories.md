@@ -146,7 +146,7 @@ Each phase works on its own and is tested in a local copy before the next one st
 
 ## Owner's test pass, after phase 5
 
-One pass covers this plan, featured reviews (`2026-12-10-featured-reviews.md`), the GA4 field (`2026-12-12-ga4-measurement-id.md`), and Tag Manager with the load types (`2026-12-15-google-tag-manager-and-load-types.md`). Clear the whole page cache once after the code reaches the site.
+One pass covers this plan, featured reviews (`2026-12-10-featured-reviews.md`), the GA4 field (`2026-12-12-ga4-measurement-id.md`), Tag Manager with the load types (`2026-12-15-google-tag-manager-and-load-types.md`), and visitor journeys (`docs/built-systems/visitor-journeys.md`). Clear the whole page cache once after the code reaches the site.
 
 ### Results so far (20–24 Dec 2026)
 
@@ -207,6 +207,11 @@ The owner's own checks, 24 Dec 2026:
   - with Both, whether the story events show up in the preview;
   - a test ad link carrying `gclid`, `fbclid` and `tblci`, with Delayed chosen, left for another page within 3 seconds: Google Ads, Meta's Test events and Taboola still credit the click;
   - with GA4 on Normal and Tag Manager on Delayed, Realtime shows one page view per page.
+- **Visitor journeys** (built 26 Dec 2026), after switching them on and putting a parameter on each ad's landing page address:
+  - a click on a running ad of each platform, on a phone: Visitor journeys > All journeys shows it within a minute, with the right source. With the optional parameters, the campaign's and ad's names are there too, not the words in braces;
+  - two ads of different platforms on the same phone, then a test order: one person with the visits in the right order, and the same journey on the order's own screen. Marked Returned (RTO) there, it leaves the sales in the report;
+  - Safari on an iPhone, opened again more than 7 days later: a second visit of the same person, not a new visitor;
+  - a click inside the Facebook and Instagram apps is recorded. The same person in Chrome or Safari later counts as someone else, because those apps keep cookies of their own.
 - **Buy Now on a phone on mobile data:** the slide cart opens with a turning ring and then shows the product, never "Your cart is empty". Once more, tap Buy Now the moment the page appears.
 - **The favicon, once it is a PNG:** the browser tab shows it on a phone, also in a private window. Google says its results can take several days to several weeks to pick it up.
 - **The description's pictures:** on a phone on mobile data, flick fast down the live product page. The pictures fill in as they come near and the text stays still.

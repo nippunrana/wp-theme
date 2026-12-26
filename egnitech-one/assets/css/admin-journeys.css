@@ -1,0 +1,458 @@
+/**
+ * EgniTech One — visitor journeys in wp-admin: the report page. A journey itself, which an order's
+ * screen shows too, is in admin-journey-view.css. Colours, cards, fields and buttons come from the
+ * admin-options*.css files.
+ */
+
+/* ----- Head, views and filters ----- */
+
+.egnitech-report {
+	max-width: 1240px;
+	padding-block-end: 40px;
+}
+
+.egnitech-report__head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	margin-block: 20px 8px;
+}
+
+.egnitech-tabs {
+	display: flex;
+	gap: 24px;
+	margin-block-end: 20px;
+	border-block-end: 1px solid var(--egnitech-border);
+}
+
+.egnitech-options .egnitech-tabs a {
+	margin-block-end: -1px;
+	padding: 12px 2px;
+	border-block-end: 2px solid transparent;
+	color: var(--egnitech-text-muted);
+	font-weight: 500;
+	text-decoration: none;
+}
+
+.egnitech-options .egnitech-tabs a:hover {
+	color: var(--egnitech-text-main);
+}
+
+.egnitech-options .egnitech-tabs a[aria-current] {
+	border-color: var(--egnitech-accent);
+	color: var(--egnitech-text-main);
+	font-weight: 600;
+}
+
+.egnitech-report__filters {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px 16px;
+	margin-block-end: 20px;
+}
+
+.egnitech-report__filters label {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.egnitech-report__filters label span {
+	color: var(--egnitech-text-muted);
+	font-size: 13px;
+}
+
+.egnitech-options .egnitech-report__filters .egnitech-input {
+	width: auto;
+	max-width: 240px;
+	min-height: 38px;
+}
+
+/* Safari puts a date at the top of a taller field. */
+.egnitech-options .egnitech-report__filters [type="date"] {
+	padding-block: 4px;
+}
+
+/* A row of choices, one of them on. */
+.egnitech-pills {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+}
+
+.egnitech-options .egnitech-pills :is(a, .page-numbers) {
+	padding: 8px 12px;
+	border-radius: var(--egnitech-radius-sm);
+	color: var(--egnitech-text-muted);
+	font-size: 13px;
+	font-weight: 500;
+	line-height: 20px;
+	text-decoration: none;
+	white-space: nowrap;
+}
+
+.egnitech-options .egnitech-pills a:hover {
+	background: var(--egnitech-hairline);
+	color: var(--egnitech-text-main);
+}
+
+.egnitech-options .egnitech-pills [aria-current] {
+	background: var(--egnitech-accent-soft);
+	color: var(--egnitech-accent-strong);
+	font-weight: 600;
+}
+
+/* ----- Figures ----- */
+
+.egnitech-tiles {
+	display: grid;
+	grid-template-columns: repeat(6, minmax(0, 1fr));
+	gap: 12px;
+	margin: 0 0 20px;
+}
+
+.egnitech-tile {
+	padding: 16px 18px;
+	border: 1px solid var(--egnitech-border);
+	border-radius: var(--egnitech-radius-lg);
+	background: var(--egnitech-card);
+}
+
+.egnitech-tile :is(dt, .egnitech-tile__name) {
+	color: var(--egnitech-text-muted);
+	font-size: 13px;
+	font-weight: 500;
+}
+
+.egnitech-tile dd {
+	margin: 0;
+}
+
+.egnitech-tile__value {
+	margin-block: 2px;
+	font-size: 26px;
+	font-weight: 600;
+	line-height: 1.3;
+	letter-spacing: -0.02em;
+	white-space: nowrap;
+}
+
+.egnitech-tile__note {
+	color: var(--egnitech-text-muted);
+	font-size: 12px;
+}
+
+/* The milestones: each figure is a link to the journeys behind it. Name, figure and note share their
+   rows with the tiles beside them, so the figures stay in line when a name takes two lines. */
+.egnitech-options .egnitech-tiles--milestones {
+	grid-template-columns: repeat(auto-fit, minmax(136px, 1fr));
+	row-gap: 0;
+	margin: 0 0 8px;
+	list-style: none;
+}
+
+.egnitech-tiles--milestones :is(li, a) {
+	display: grid;
+	grid-row: span 3;
+	grid-template-rows: subgrid;
+}
+
+.egnitech-tiles--milestones li {
+	margin: 0 0 12px;
+}
+
+.egnitech-options a.egnitech-tile {
+	padding-inline: 13px;
+	color: var(--egnitech-text-main);
+	text-decoration: none;
+}
+
+.egnitech-options a.egnitech-tile:hover {
+	border-color: var(--egnitech-field-border);
+}
+
+.egnitech-options a.egnitech-tile[aria-current] {
+	border-color: var(--egnitech-accent);
+	background: var(--egnitech-accent-soft);
+	box-shadow: inset 0 0 0 1px var(--egnitech-accent);
+}
+
+.egnitech-tile[aria-current] :is(.egnitech-tile__name, .egnitech-tile__note) {
+	color: var(--egnitech-accent-strong);
+}
+
+/* ----- Tables ----- */
+
+.egnitech-report__groups {
+	padding: 4px 16px 12px;
+}
+
+.egnitech-table {
+	overflow-x: auto;
+	border-block-start: 1px solid var(--egnitech-hairline);
+}
+
+.egnitech-table:last-child {
+	border-end-start-radius: var(--egnitech-radius-lg);
+	border-end-end-radius: var(--egnitech-radius-lg);
+}
+
+.egnitech-table table {
+	width: 100%;
+	border-collapse: collapse;
+	font-variant-numeric: tabular-nums;
+}
+
+.egnitech-table :is(th, td) {
+	padding: 12px;
+	border-block-end: 1px solid var(--egnitech-hairline);
+	text-align: end;
+	white-space: nowrap;
+}
+
+.egnitech-table thead th {
+	color: var(--egnitech-text-muted);
+	font-size: 12px;
+	font-weight: 500;
+}
+
+/* What the row is about stays in view while the figures scroll. */
+.egnitech-table :is(th, td):first-child {
+	position: sticky;
+	inset-inline-start: 0;
+	min-width: 180px;
+	padding-inline-start: 24px;
+	background: var(--egnitech-card);
+	font-weight: 500;
+	text-align: start;
+	white-space: normal;
+	overflow-wrap: anywhere;
+}
+
+.egnitech-table :is(th, td):last-child {
+	padding-inline-end: 24px;
+}
+
+.egnitech-table tbody tr:last-child > * {
+	border-block-end: 0;
+}
+
+.egnitech-table tbody tr:hover > * {
+	background: #f7f9fb;
+}
+
+.egnitech-table__origin {
+	display: block;
+	color: var(--egnitech-text-muted);
+	font-size: 12px;
+	font-weight: 400;
+}
+
+.egnitech-muted {
+	color: var(--egnitech-text-muted);
+}
+
+.egnitech-report__notes {
+	display: grid;
+	gap: 6px;
+	padding: 16px 24px 20px;
+	border-block-start: 1px solid var(--egnitech-hairline);
+	color: var(--egnitech-text-muted);
+	font-size: 13px;
+}
+
+.egnitech-report__notes p {
+	max-width: 100ch;
+	text-wrap: pretty;
+}
+
+.egnitech-report__notes strong {
+	color: var(--egnitech-text-main);
+	font-weight: 600;
+}
+
+.egnitech-report__nothing {
+	padding: 28px 24px 32px;
+	border-block-start: 1px solid var(--egnitech-hairline);
+	color: var(--egnitech-text-muted);
+}
+
+.egnitech-report__pages {
+	padding: 12px 16px;
+	border-block-start: 1px solid var(--egnitech-hairline);
+}
+
+/* ----- People ----- */
+
+.egnitech-person {
+	border-block-start: 1px solid var(--egnitech-hairline);
+}
+
+.egnitech-person summary {
+	display: grid;
+	grid-template-columns: 16px minmax(130px, 1.1fr) minmax(0, 2fr) 140px 170px;
+	align-items: center;
+	gap: 4px 16px;
+	padding: 14px 24px;
+	list-style: none;
+	cursor: pointer;
+}
+
+.egnitech-person summary::-webkit-details-marker {
+	display: none;
+}
+
+.egnitech-person summary:hover {
+	background: #f7f9fb;
+}
+
+.egnitech-options .egnitech-person summary:focus-visible {
+	outline-offset: -2px;
+}
+
+.egnitech-person summary .egnitech-icon {
+	width: 16px;
+	height: 16px;
+	color: var(--egnitech-text-muted);
+	rotate: -90deg;
+	transition: rotate 0.15s;
+}
+
+[dir="rtl"] .egnitech-person summary .egnitech-icon {
+	rotate: 90deg;
+}
+
+.egnitech-person[open] summary .egnitech-icon {
+	rotate: none;
+}
+
+.egnitech-person__name {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 2px 8px;
+	font-weight: 600;
+	overflow-wrap: anywhere;
+}
+
+.egnitech-person__facts {
+	color: var(--egnitech-text-muted);
+	font-size: 13px;
+	text-align: end;
+}
+
+.egnitech-person__stage {
+	display: grid;
+	justify-items: start;
+	gap: 6px;
+}
+
+/* Four parts for the four stages, filled as far as the visitor came. */
+.egnitech-meter {
+	display: grid;
+	grid-template-columns: repeat(4, 22px);
+	gap: 3px;
+}
+
+.egnitech-meter i {
+	height: 4px;
+	border-radius: 2px;
+	background: var(--egnitech-border);
+}
+
+.egnitech-meter .is-done {
+	background: var(--egnitech-accent);
+}
+
+.egnitech-meter--on .is-done {
+	background: var(--egnitech-success);
+}
+
+.egnitech-meter--warn .is-done {
+	background: var(--egnitech-warning);
+}
+
+.egnitech-person__journey {
+	padding: 14px 24px 8px 56px;
+}
+
+/* ----- Smaller screens ----- */
+
+@media (max-width: 1100px) {
+	.egnitech-tiles {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+
+	.egnitech-person summary {
+		grid-template-columns: 16px minmax(0, 1fr) auto;
+	}
+
+	.egnitech-person summary > :is(.egnitech-person__path, .egnitech-person__facts) {
+		grid-column: 2 / -1;
+		text-align: start;
+	}
+
+	.egnitech-person summary > .egnitech-person__stage {
+		grid-row: 1;
+		grid-column: 3;
+		justify-items: end;
+	}
+}
+
+@media (max-width: 782px) {
+	.egnitech-options .egnitech-pills :is(a, .page-numbers) {
+		padding-block: 12px;
+	}
+
+	.egnitech-options .egnitech-report__filters .egnitech-input {
+		min-height: 44px;
+	}
+}
+
+@media (max-width: 600px) {
+	.egnitech-tiles {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 8px;
+	}
+
+	.egnitech-tile {
+		padding: 12px 14px;
+	}
+
+	.egnitech-tile__value {
+		font-size: 22px;
+	}
+
+	.egnitech-report__filters label {
+		flex: 1 1 100%;
+		min-width: 0;
+	}
+
+	.egnitech-report__filters label span {
+		min-width: 52px;
+	}
+
+	.egnitech-options .egnitech-report__filters .egnitech-input {
+		flex: 1;
+		min-width: 0;
+		max-width: none;
+	}
+
+	.egnitech-table :is(th, td):first-child {
+		min-width: 132px;
+		max-width: 46vw;
+		padding-inline-start: 16px;
+	}
+
+	.egnitech-person summary,
+	.egnitech-report__notes,
+	.egnitech-report__nothing {
+		padding-inline: 16px;
+	}
+
+	.egnitech-person__journey {
+		padding-inline: 16px;
+	}
+}
