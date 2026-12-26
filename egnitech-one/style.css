@@ -287,6 +287,11 @@ body.has-fixed-header .wp-site-blocks>.wp-block-template-part:first-child {
 	background-color: var(--wp--preset--color--base);
 }
 
+/* A link to a heading stops below the sticky header, not behind it. */
+body.has-fixed-header :target {
+	scroll-margin-top: 88px;
+}
+
 /* ─── Blog Layout Grids ─── */
 body.blog-layout-grid-2 .wp-block-post-template,
 body.blog-layout-grid-3 .wp-block-post-template {

@@ -2,7 +2,7 @@
 
 - **Written:** 26 Dec 2026
 - **Last reviewed:** 26 Dec 2026 (live site read on 25 and 26 Dec 2026: WordPress 7.2, WooCommerce 11.4.1)
-- **Status:** Draft. Nothing here is built. The owner starts on it on 26 Dec 2026. Five decisions are open ("Decisions for the owner").
+- **Status:** Draft. No code here is built. The texts of four policy pages were written on 26 Dec 2026 (step 8); they were published the same day. Five decisions are open ("Decisions for the owner").
 
 ## What this is
 
@@ -13,7 +13,7 @@ The videos give each point a percentage. It is the presenter's own ranking: 90% 
 ## Start here
 
 1. **Owner:** steps 1 to 5 under "Owner's part". They are typing work in wp-admin and make the biggest difference, because the page still says "hello" where its best selling points belong.
-2. **Owner:** answer the five decisions.
+2. **Owner:** answer the open decisions.
 3. **Developer:** phase 1, then phase 2.
 4. **Owner:** steps 6 to 15, ending with one test order. Then the store is ready for visitors.
 
@@ -57,7 +57,9 @@ The videos give each point a percentage. It is the presenter's own ranking: 90% 
   - India's E-Commerce Rules, 2020 ask an online shop to show its legal name, its full address, the phone and email of customer care, and a grievance officer (name, designation, contact). Put these on Contact.
   - They also ask for returns, refund, exchange, warranty, delivery, who pays for sending a return back, and ways to pay. Cover these on the returns and shipping pages.
   - **Privacy Policy: add the paragraph saved under "Texts to paste"** (the owner's wish, 26 Dec 2026). WordPress's draft does not contain it.
-- [ ] **9. Menu.** Every page you publish also joins the top menu by itself. In Appearance > Editor > Navigation, detach the page list (after that, new pages no longer join by themselves) and keep only Shop and Contact. Move Sample Page and "Hello world!" to the trash. **Never** change the menu inside the Header template part: saving that part freezes it (`docs/built-systems/templates-and-patterns.md`).
+  - **The texts of all but Contact are ready** in the owner's own `temp/policy-pages/` folder, which is not in this repo. The cookie paragraph is in them. They link to each other at `/terms-and-conditions/`, `/refund_returns/`, `/shipping-policy/` and `/privacy-policy/`: **never** change those addresses alone.
+  - **What they promise** (owner's decisions, 26 Dec 2026): free pickup for every return, also when the customer only changed their mind; no separate warranty; free standard delivery only, no same-day or next-day; 2 to 5 days, up to 8 in remote areas. **Never** print something else in the theme.
+- [ ] **9. Menu.** Every page you publish also joins the top menu by itself. In Appearance > Editor > Navigation, replace the page list with Home and Shop, and add Contact once that page exists (after that, new pages no longer join by themselves). The policies are linked in the footer instead (owner's decision, 26 Dec 2026). Once Shop is the homepage (step 10), remove Shop from the menu: both would open the same page. Move Sample Page and "Hello world!" to the trash. **Never** change the menu inside the Header template part: saving that part freezes it (`docs/built-systems/templates-and-patterns.md`).
 - [ ] **10. Homepage.** Settings > Reading > "A static page" > Homepage: Shop. While there is one product, a heading that names the problem would sell better than "Smart gear for a better home", for example "Kill mosquitoes without coils, sprays or refills" (Theme Options > Shop & product page).
 - [ ] **11. Tax.** Taxes are switched on, and the cart shows prices without tax. If a GST rate is saved, it is added on top at checkout: at 18%, ₹1,995 would become ₹2,354. If ₹1,995 already includes GST, go to WooCommerce > Settings > Tax, set "Prices entered with tax" to yes, and set both "Display prices" settings to including tax.
 - [ ] **12. Phone number.** It is optional at checkout now. Make it required: a courier needs it for a cash order. Edit the Checkout page, click the address part of the form, and in the panel on the right set Address Fields > Phone to Required.
@@ -105,8 +107,9 @@ The theme holds the same words (`inc/journeys/settings-card.php`) and, while the
 1. **The label on Buy 2.** "Most Popular" is printed on every product, sold or not. **Recommended: "Recommended"**, which is our own advice and always true. "Best Value" on Buy 3 stays: it has the lowest price per piece.
 2. **The promises under Buy Now.** Show cash on delivery, 7-day returns and WhatsApp help right under the button, and leave them out of the footer on product pages, so they still show once per page. **Recommended: yes.** Free delivery goes in the delivery box above the button.
 3. **The note "Exact date via PIN code at checkout."** WooCommerce's own checkout shows no delivery date; only a courier plugin could add one. **Recommended: remove the note** if step 15 shows no date.
-4. **Is there a warranty, and for how long?** If so, it joins the promises. The returns page must say it either way.
+4. ~~Is there a warranty, and for how long?~~ **Answered on 26 Dec 2026: none** beyond the 7-day returns. The returns page says so.
 5. **Does ₹1,995 include GST?** Step 11 depends on it.
+6. **The date in the delivery box.** It names the day after tomorrow to everyone, while the shipping page says 2 to 5 days, and up to 8 in remote areas. A parcel that comes later than promised may be sent back for a full refund (rule 7). **Recommended: show the range instead**, "Get it in 2 to 5 days".
 
 ## Developer's part
 
@@ -179,7 +182,8 @@ Move the new rules to `shop-page.md` (where the promises show), `bulk-discounts.
 | Why shoppers leave at checkout, leaving out those who were only browsing: extra costs 40%, slow delivery 20%, no trust in the site with a card 19%, returns policy 13%, total not shown early 12% | [Baymard](https://baymard.com/blog/cart-abandonment-rate) |
 | A product with five reviews is 270% more likely to be bought than one with none. The gain is larger for dearer products, and buying peaks at 4.0 to 4.7 stars, not 5 | [Spiegel Research Center](https://spiegel.medill.northwestern.edu/How-Online-Reviews-Influence-Sales/) |
 | India's 2023 guidelines on dark patterns name "showing false popularity of a product", costs not shown up front, and adverts posing as articles or user content | [PIB](https://pib.gov.in/PressReleasePage.aspx?PRID=1983994), wording in [Mondaq](https://www.mondaq.com/india/consumer-trading-unfair-trading/1398262/ccpa-issues-guidelines-for-prevention-and-regulation-of-dark-patterns-2023-effective-30-november-2023) |
-| India's E-Commerce Rules, 2020: what a shop must show about itself (rule 4) and about returns, delivery and warranty (rule 7). A shop that sells its own stock may not pose as a customer and post reviews (rule 7). Later amendments were not checked | [IBC Laws](https://ibclaw.in/consumer-protection-e-commerce-rules-2020/) |
+| India's E-Commerce Rules, 2020: what a shop must show about itself (rule 4) and about returns, delivery and warranty (rule 7). A shop that sells its own stock may not pose as a customer and post reviews (rule 7). | [IBC Laws](https://ibclaw.in/consumer-protection-e-commerce-rules-2020/) |
+| The 2026 amendment of those rules, in force from 1 January 2027 (rule 4). A crossed-out price must be the lowest price of the 30 days before the offer. A shop must check itself for dark patterns every year and show a certificate of it. It must join the National Consumer Helpline's programme, name the country of origin of imported goods, and give a complainant a copy of the complaint. Read in a law site's copy, not in the Gazette | [TaxGuru](https://taxguru.in/corporate-law/consumer-protection-commerce-amendment-rules-2026.html) |
 | India's standard for online reviews, IS 19000:2022, covers every site that publishes them. It was voluntary at launch | [PIB](https://pib.gov.in/PressReleasePage.aspx?PRID=1877733) |
 | Of 13,789 insects killed by outdoor UV traps in one US study, 31 were biting flies, a group that includes mosquitoes | [Iowa State University](https://yardandgarden.extension.iastate.edu/article/1996/6-14-1996/bugzapper.html) |
 
