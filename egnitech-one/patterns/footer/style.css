@@ -132,7 +132,7 @@ p:has(+ .egnitech-footer__main),
 .egnitech-footer__logo img {
 	display: block;
 	width: auto;
-	height: 32px;
+	height: 40px;
 	max-width: 100%;
 	object-fit: contain;
 	object-position: left;
@@ -147,12 +147,12 @@ p:has(+ .egnitech-footer__main),
 }
 
 .egnitech-footer__line {
-	max-width: 20ch;
-	margin: 20px 0 0;
-	font-size: clamp(1.5rem, 1.15rem + 1.5vw, 2.125rem);
-	font-weight: 600;
-	line-height: 1.2;
-	letter-spacing: -0.025em;
+	max-width: 28ch;
+	margin: 16px 0 0;
+	font-size: 1.25rem;
+	font-weight: 500;
+	line-height: 1.4;
+	letter-spacing: -0.01em;
 	text-wrap: balance;
 }
 
