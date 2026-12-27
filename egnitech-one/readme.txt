@@ -46,5 +46,6 @@ EgniTech One is a modern, performance-first WordPress block theme designed for s
 
 * Inter font by Rasmus Andersson (https://rsms.me/inter/), licensed under SIL Open Font License 1.1
 * UPI, RuPay, Visa and Mastercard pictures from payment_icons (https://github.com/activemerchant/payment_icons), licensed under the MIT License. Notice in assets/images/payments/LICENSE.txt
+* WhatsApp logo from Simple Icons (https://simpleicons.org), CC0 1.0. The logo is a trademark of WhatsApp LLC
 * Trust badge icons by Lucide (https://lucide.dev), licensed under the ISC License, and Feather (https://feathericons.com), licensed under the MIT License. Notices in inc/woocommerce-trust-badges.php
 * Built with WordPress (https://wordpress.org)

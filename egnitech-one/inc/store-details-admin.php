@@ -20,20 +20,21 @@ function egnitech_one_render_store_details_cards(): void {
 	$fields  = array(
 		'whatsapp' => array(
 			'title'       => __( 'WhatsApp number', 'egnitech-one' ),
-			'help'        => __( 'Shown as a "Chat on WhatsApp" button. A 10-digit number gets your store\'s country code.', 'egnitech-one' ),
+			'help'        => __( 'Shown as the WhatsApp icon, which opens a chat. A 10-digit number gets your store\'s country code.', 'egnitech-one' ),
 			'words'       => __( 'chat contact mobile number message', 'egnitech-one' ),
 			'type'        => 'tel',
 			'placeholder' => '98765 43210',
 		),
 		'phone'    => array(
 			'title'       => __( 'Phone number', 'egnitech-one' ),
-			'help'        => __( 'Shown as you type it here. Tapping it on a phone starts a call.', 'egnitech-one' ),
+			'help'        => __( 'Shown as a phone icon. A tap on a phone starts a call. On a computer the number shows when the mouse is over the icon.', 'egnitech-one' ),
 			'words'       => __( 'call contact telephone mobile', 'egnitech-one' ),
 			'type'        => 'tel',
 			'placeholder' => '+91 98765 43210',
 		),
 		'email'    => array(
 			'title'       => __( 'Email address', 'egnitech-one' ),
+			'help'        => __( 'Shown as an envelope icon, which starts an email to this address.', 'egnitech-one' ),
 			'words'       => __( 'contact mail support', 'egnitech-one' ),
 			'type'        => 'email',
 			'placeholder' => 'help@example.com',
@@ -74,7 +75,7 @@ function egnitech_one_render_store_details_cards(): void {
 			array(
 				'id'    => "setting-store-{$key}",
 				'title' => $field['title'],
-				'help'  => $field['help'] ?? '',
+				'help'  => $field['help'],
 				'words' => $field['words'],
 			),
 			array(

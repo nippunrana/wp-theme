@@ -275,26 +275,43 @@ function egnitech_one_footer_logo(): string {
 }
 
 /**
+ * One round contact button in the footer. Its label is read aloud, and shows when a mouse is over it.
+ *
+ * Icons: phone and mail from Lucide 1.96.0 (licence text in inc/woocommerce-trust-badges.php), the
+ * WhatsApp logo from Simple Icons 16.41.0 (CC0). The logo is a trademark of WhatsApp LLC.
+ */
+function egnitech_one_footer_contact_button( string $way, string $url, string $label ): string {
+	$line   = 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
+	$shapes = array(
+		'whatsapp' => '<path fill="currentColor" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>',
+		'phone'    => '<path ' . $line . ' d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"/>',
+		'email'    => '<g ' . $line . '><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/></g>',
+	);
+	return '<li><a class="egnitech-footer__contact egnitech-footer__contact--' . $way . '" href="' . esc_url( $url ) . '" title="' . esc_attr( $label ) . '" aria-label="' . esc_attr( $label ) . '"'
+		. ( 'whatsapp' === $way ? ' target="_blank" rel="noopener"' : '' ) . '>'
+		. '<svg aria-hidden="true" focusable="false" width="26" height="26" viewBox="0 0 24 24">' . $shapes[ $way ] . '</svg></a></li>';
+}
+
+/**
  * The footer's contact column, or '' when no contact detail is saved.
  */
 function egnitech_one_footer_contact_column( array $details ): string {
-	$rows = '';
+	$buttons = '';
 	if ( '' !== $details['whatsapp'] ) {
-		$rows .= '<li><a class="egnitech-footer__whatsapp" href="' . esc_url( 'https://wa.me/' . egnitech_one_whatsapp_digits( $details['whatsapp'] ) ) . '" target="_blank" rel="noopener">'
-			. '<svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>'
-			. esc_html__( 'Chat on WhatsApp', 'egnitech-one' ) . '</a></li>';
+		$buttons .= egnitech_one_footer_contact_button( 'whatsapp', 'https://wa.me/' . egnitech_one_whatsapp_digits( $details['whatsapp'] ), __( 'Chat on WhatsApp', 'egnitech-one' ) );
 	}
 	if ( '' !== $details['phone'] ) {
-		$rows .= '<li><a href="' . esc_url( 'tel:' . preg_replace( '/[^0-9+]/', '', $details['phone'] ) ) . '">' . esc_html( $details['phone'] ) . '</a></li>';
+		/* translators: %s: phone number. */
+		$buttons .= egnitech_one_footer_contact_button( 'phone', 'tel:' . preg_replace( '/[^0-9+]/', '', $details['phone'] ), sprintf( __( 'Call %s', 'egnitech-one' ), $details['phone'] ) );
 	}
 	if ( '' !== $details['email'] ) {
-		$rows .= '<li><a href="' . esc_url( 'mailto:' . $details['email'] ) . '">' . esc_html( $details['email'] ) . '</a></li>';
-	}
-	if ( '' !== $details['address'] ) {
-		$rows .= '<li><address>' . nl2br( esc_html( $details['address'] ) ) . '</address></li>';
+		$buttons .= egnitech_one_footer_contact_button( 'email', 'mailto:' . $details['email'], __( 'Send us an email', 'egnitech-one' ) );
 	}
 
-	return '' === $rows ? '' : '<div class="egnitech-footer__column"><h2>' . esc_html__( 'Talk to us', 'egnitech-one' ) . '</h2><ul role="list">' . $rows . '</ul></div>';
+	$column  = '' === $buttons ? '' : '<ul class="egnitech-footer__contacts" role="list">' . $buttons . '</ul>';
+	$column .= '' === $details['address'] ? '' : '<address>' . nl2br( esc_html( $details['address'] ) ) . '</address>';
+
+	return '' === $column ? '' : '<div class="egnitech-footer__column"><h2>' . esc_html__( 'Talk to us', 'egnitech-one' ) . '</h2>' . $column . '</div>';
 }
 
 /**

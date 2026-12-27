@@ -31,7 +31,7 @@
 }
 
 .egnitech-footer :focus-visible {
-	outline-color: currentColor;
+	outline-color: var(--egnitech-footer-text);
 	outline-offset: 3px;
 }
 
@@ -210,29 +210,41 @@ p:has(+ .egnitech-footer__main),
 }
 
 .egnitech-footer__column address {
-	padding-top: 8px;
+	padding-top: 16px;
 	font-style: normal;
 	color: var(--egnitech-footer-muted);
 }
 
-.egnitech-footer__column li > .egnitech-footer__whatsapp {
-	margin: 4px 0 6px;
-	padding-inline: 16px;
-	border-radius: 999px;
-	background-color: var(--egnitech-footer-text);
-	color: light-dark(var(--wp--preset--color--contrast), var(--wp--preset--color--surface));
-	font-weight: 600;
-	white-space: nowrap;
+/* WhatsApp, phone and email: one row of round buttons */
+.egnitech-footer__contacts {
+	display: flex;
+	gap: 12px;
 }
 
-.egnitech-footer__column li > .egnitech-footer__whatsapp:hover {
-	background-color: color-mix(in srgb, var(--egnitech-footer-text) 86%, transparent);
-	text-decoration: none;
+.egnitech-footer__column li > .egnitech-footer__contact {
+	justify-content: center;
+	width: 52px;
+	height: 52px;
+	margin-top: 4px;
+	border-radius: 50%;
+	background-color: var(--egnitech-footer-text);
+	color: light-dark(var(--wp--preset--color--contrast), var(--wp--preset--color--surface));
+	transition: transform 0.2s ease;
+}
+
+/* WhatsApp's own colours, which people know it by. */
+.egnitech-footer__column li > .egnitech-footer__contact--whatsapp {
+	background-color: #25d366;
+	color: #fff;
+}
+
+.egnitech-footer__contact:hover {
+	transform: scale(1.08);
 }
 
 @media (max-width: 899px) {
 	.egnitech-footer__column:last-child:nth-child(even),
-	/* The contact column always: the WhatsApp button is wider than half a small phone. */
+	/* The contact column always: its row of buttons is wider than half a small phone. */
 	div.egnitech-footer__column {
 		grid-column: 1 / -1;
 	}
@@ -242,7 +254,7 @@ p:has(+ .egnitech-footer__main),
 	.egnitech-footer__columns {
 		grid-template-columns: minmax(0, 2.2fr);
 		grid-auto-flow: column;
-		/* Never narrower than the WhatsApp button. */
+		/* Never narrower than the row of contact buttons. */
 		grid-auto-columns: minmax(min-content, 1fr);
 		gap: clamp(28px, 3.4vw, 48px);
 	}
@@ -251,7 +263,7 @@ p:has(+ .egnitech-footer__main),
 		grid-column: auto;
 	}
 
-	.egnitech-footer__column li > a:not(.egnitech-footer__whatsapp) {
+	.egnitech-footer__column li > a {
 		min-height: 34px;
 	}
 }
