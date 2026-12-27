@@ -101,7 +101,7 @@ function egnitech_one_options_sections(): array {
 			'group'  => 'tools',
 			'icon'   => 'email',
 			'title'  => __( 'Email delivery', 'egnitech-one' ),
-			'lead'   => __( 'Helps order emails and password resets arrive.', 'egnitech-one' ),
+			'lead'   => __( 'Helps order emails, password resets and contact messages arrive.', 'egnitech-one' ),
 			'words'  => __( 'smtp mail', 'egnitech-one' ),
 			'render' => 'egnitech_one_render_email_section',
 		),

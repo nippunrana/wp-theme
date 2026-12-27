@@ -141,7 +141,7 @@ function egnitech_one_secret_attributes( string $option ): array {
 function egnitech_one_render_bots_section(): void {
 	$is_on = array( 'egnitech_one_turnstile_enabled' => array( 'yes' ) );
 
-	egnitech_one_card_start( __( 'Cloudflare Turnstile', 'egnitech-one' ), __( 'Stops bots on the login, registration, lost-password and comment forms, and on the WooCommerce My Account forms. Create a widget under Turnstile in your Cloudflare dashboard to get the two keys.', 'egnitech-one' ) );
+	egnitech_one_card_start( __( 'Cloudflare Turnstile', 'egnitech-one' ), __( 'Stops bots on the login, registration, lost-password, comment and contact forms, and on the WooCommerce My Account forms. While it is off, the contact form asks for a small sum instead, which stops fewer bots. Create a widget under Turnstile in your Cloudflare dashboard to get the two keys.', 'egnitech-one' ) );
 	egnitech_one_switch_setting(
 		'egnitech_one_turnstile_enabled',
 		array(

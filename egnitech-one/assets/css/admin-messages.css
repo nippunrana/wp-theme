@@ -1,0 +1,231 @@
+/**
+ * EgniTech One — contact messages in wp-admin: the list and one message. The page's head, filters and
+ * pills are in admin-journeys.css, everything else it is made of in the admin-options*.css files.
+ */
+
+/* ----- Search ----- */
+
+.egnitech-messages__search {
+	display: flex;
+	gap: 8px;
+	margin-inline-start: auto;
+}
+
+.egnitech-options .egnitech-messages__search .egnitech-input {
+	width: 260px;
+	min-width: 0;
+}
+
+/* ----- The list ----- */
+
+.egnitech-messages,
+.egnitech-messages :is(thead, tbody, th, td) {
+	display: block;
+}
+
+.egnitech-messages tr {
+	display: grid;
+	position: relative; /* A name's link covers its row. */
+	grid-template-columns: 20px minmax(0, 1fr) minmax(0, 2fr) 140px;
+	gap: 2px 16px;
+	padding: 14px 24px;
+	border-block-end: 1px solid var(--egnitech-hairline);
+}
+
+.egnitech-messages :is(th, td) {
+	min-width: 0;
+	padding: 0;
+	font-weight: 400;
+	line-height: 1.5;
+	text-align: start;
+	overflow-wrap: anywhere;
+}
+
+.egnitech-messages thead tr {
+	align-items: center;
+}
+
+.egnitech-messages thead th {
+	color: var(--egnitech-text-muted);
+	font-size: 12px;
+	font-weight: 500;
+}
+
+.egnitech-options .egnitech-messages .check-column {
+	z-index: 1; /* Above the name's link, so that a tick does not open the message. */
+	width: auto;
+}
+
+.egnitech-options .egnitech-messages .check-column input {
+	margin: 2px 0 0;
+	border-color: var(--egnitech-field-border);
+	border-radius: 4px;
+}
+
+.egnitech-options .egnitech-messages th a {
+	color: var(--egnitech-text-main);
+	font-weight: 500;
+	text-decoration: none;
+}
+
+.egnitech-messages th a::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+}
+
+.egnitech-messages th a:focus-visible {
+	outline: 0;
+}
+
+.egnitech-messages th a:focus-visible::after {
+	outline: 2px solid var(--egnitech-accent);
+	outline-offset: -3px;
+	border-radius: var(--egnitech-radius-sm);
+}
+
+.egnitech-messages tbody tr:last-child {
+	border-block-end: 0;
+}
+
+.egnitech-messages tbody tr:hover {
+	background: #f7f9fb;
+}
+
+.egnitech-options .egnitech-messages .is-new th a {
+	font-weight: 700;
+}
+
+.egnitech-messages__address {
+	display: block;
+}
+
+.egnitech-messages :is(.egnitech-messages__address, .egnitech-messages__words, .egnitech-messages__when) {
+	color: var(--egnitech-text-muted);
+	font-size: 13px;
+}
+
+.egnitech-messages .is-new .egnitech-messages__words {
+	color: var(--egnitech-text-main);
+}
+
+.egnitech-messages .egnitech-messages__words {
+	display: -webkit-box;
+	align-self: start;
+	overflow: hidden;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+}
+
+.egnitech-messages time {
+	white-space: nowrap;
+}
+
+/* The buttons, and the pages of the list: in sight however long the list is. */
+.egnitech-messages__bar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	padding: 14px 24px;
+}
+
+.egnitech-messages + .egnitech-messages__bar {
+	position: sticky;
+	z-index: 2; /* Above the tick boxes. */
+	bottom: 0;
+	border-block-start: 1px solid var(--egnitech-hairline);
+	border-radius: 0 0 var(--egnitech-radius-lg) var(--egnitech-radius-lg);
+	background: var(--egnitech-card);
+}
+
+.egnitech-messages__bar .egnitech-pills {
+	margin-inline-start: auto;
+}
+
+/* ----- One message ----- */
+
+.egnitech-message__back {
+	margin-block-end: 12px;
+}
+
+.egnitech-message h2 {
+	padding: 24px 24px 0;
+	font-size: 20px;
+	font-weight: 600;
+	line-height: 1.35;
+	overflow-wrap: anywhere;
+}
+
+.egnitech-message__facts {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 20px;
+	padding: 4px 24px 20px;
+	color: var(--egnitech-text-muted);
+	overflow-wrap: anywhere;
+}
+
+.egnitech-message__text {
+	max-width: 80ch;
+	padding: 4px 24px 24px;
+	font-size: 16px;
+	line-height: 1.6;
+	white-space: pre-line;
+	overflow-wrap: anywhere;
+}
+
+.egnitech-message__warning {
+	margin: 0 24px 20px;
+	padding: 10px 14px;
+	border-radius: var(--egnitech-radius-sm);
+	background: var(--egnitech-warning-soft);
+	color: var(--egnitech-warning);
+}
+
+.egnitech-message .egnitech-messages__bar {
+	border-block-start: 1px solid var(--egnitech-hairline);
+}
+
+/* ----- Smaller screens ----- */
+
+@media (max-width: 782px) {
+	.egnitech-messages__search {
+		flex: 1 1 100%;
+	}
+
+	.egnitech-options .egnitech-messages__search .egnitech-input {
+		flex: 1;
+		max-width: none;
+	}
+
+	.egnitech-messages tr {
+		grid-template-columns: 25px minmax(0, 1fr) auto;
+		padding-inline: 16px;
+	}
+
+	.egnitech-messages thead th:nth-child(n + 3) {
+		display: none;
+	}
+
+	.egnitech-messages .check-column {
+		grid-row: span 2;
+	}
+
+	.egnitech-messages .egnitech-messages__when {
+		grid-row: 1;
+		grid-column: 3;
+	}
+
+	.egnitech-messages .egnitech-messages__words {
+		grid-column: 2 / -1;
+	}
+
+	.egnitech-messages__bar {
+		padding-inline: 16px;
+	}
+
+	.egnitech-message :is(h2, .egnitech-message__facts, .egnitech-message__text) {
+		padding-inline: 16px;
+	}
+}

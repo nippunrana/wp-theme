@@ -37,6 +37,7 @@ function egnitech_one_features(): array {
 		array( 'name' => __( 'Blog layouts', 'egnitech-one' ), 'text' => __( 'A list, two columns or three, with or without a sidebar.', 'egnitech-one' ), 'state' => $built_in, 'to' => 'setting-blog-layout' ),
 		array( 'name' => __( 'Promises', 'egnitech-one' ), 'text' => __( 'A strip that tells shoppers about delivery, payment, returns and help.', 'egnitech-one' ), 'state' => $promises > 0 ?: $not_yet, 'to' => 'setting-promises' ),
 		array( 'name' => __( 'Links to your policies', 'egnitech-one' ), 'text' => __( 'Publish a page called About, Contact, Shipping Policy, Returns, Privacy Policy or Terms, and the footer links to it. Or choose a footer menu of your own.', 'egnitech-one' ), 'state' => $built_in, 'to' => 'setting-footer-menu' ),
+		array( 'name' => __( 'Contact Us page', 'egnitech-one' ), 'text' => __( 'Your contact details with a message form. Messages are kept on your site and emailed to you.', 'egnitech-one' ), 'state' => '' !== egnitech_one_contact_page_url() ?: $not_yet, 'to' => egnitech_one_setting_id( EGNITECH_ONE_MESSAGE_ROLES_OPTION ) ),
 	);
 
 	$shop = array(
@@ -53,7 +54,7 @@ function egnitech_one_features(): array {
 	$tools = array(
 		array( 'name' => __( 'WebP pictures', 'egnitech-one' ), 'text' => __( 'New uploads become smaller files, so pages open faster.', 'egnitech-one' ), 'state' => $is_on( 'egnitech_one_webp_uploads' ), 'to' => 'setting-webp-uploads' ),
 		array( 'name' => __( 'Email through your mail service', 'egnitech-one' ), 'text' => __( 'Helps order emails arrive instead of landing in spam.', 'egnitech-one' ), 'state' => $is_on( 'egnitech_one_smtp_enabled' ), 'to' => 'setting-smtp-enabled' ),
-		array( 'name' => __( 'Bot protection', 'egnitech-one' ), 'text' => __( 'Cloudflare Turnstile on the login, sign-up and comment forms.', 'egnitech-one' ), 'state' => egnitech_one_get_turnstile_settings()['enabled'], 'to' => 'setting-turnstile-enabled' ),
+		array( 'name' => __( 'Bot protection', 'egnitech-one' ), 'text' => __( 'Cloudflare Turnstile on the login, sign-up, comment and contact forms.', 'egnitech-one' ), 'state' => egnitech_one_get_turnstile_settings()['enabled'], 'to' => 'setting-turnstile-enabled' ),
 		array( 'name' => __( 'Google Analytics and Tag Manager', 'egnitech-one' ), 'text' => __( 'Visitors are counted, with no plugin.', 'egnitech-one' ), 'state' => 'none' !== egnitech_one_google_tags_choice(), 'to' => 'setting-google-tags' ),
 		array( 'name' => __( 'Code snippets', 'egnitech-one' ), 'text' => __( 'A place for the code that chat, ads and search tools ask you to add.', 'egnitech-one' ), 'state' => $snippets > 0 ?: $not_yet, 'to' => 'setting-snippets' ),
 	);

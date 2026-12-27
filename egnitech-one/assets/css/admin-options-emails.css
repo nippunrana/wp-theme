@@ -1,0 +1,170 @@
+/**
+ * EgniTech One — Theme Options: who gets the contact messages by email. A field to add an address, and
+ * the list of people under it. Colours and sizes: admin-options.css.
+ */
+
+.egnitech-emails {
+	max-width: 560px;
+}
+
+/* ----- The field, with its button inside ----- */
+
+.egnitech-emails__add {
+	display: flex;
+	align-items: center;
+	margin-block-start: 4px;
+	border: 1px solid var(--egnitech-field-border);
+	border-radius: var(--egnitech-radius-md);
+	background: var(--egnitech-card);
+}
+
+.egnitech-emails__add:hover {
+	border-color: var(--egnitech-text-muted);
+}
+
+.egnitech-emails__add:has(input:focus) {
+	border-color: var(--egnitech-accent);
+	box-shadow: 0 0 0 1px var(--egnitech-accent);
+}
+
+.egnitech-emails__add:has(input[aria-invalid="true"]) {
+	border-color: var(--egnitech-danger);
+	box-shadow: 0 0 0 1px var(--egnitech-danger);
+}
+
+.egnitech-emails__add label {
+	display: grid;
+	place-items: center;
+	align-self: stretch;
+	padding-inline: 14px 10px;
+	color: var(--egnitech-text-muted);
+}
+
+.egnitech-options .egnitech-emails__add input {
+	flex: 1;
+	min-width: 0;
+	min-height: 46px;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	outline: none;
+	background: none;
+	box-shadow: none;
+	color: var(--egnitech-text-main);
+	font-size: 14px;
+}
+
+.egnitech-options .egnitech-emails__add input::placeholder {
+	color: #6c7681;
+	opacity: 1;
+}
+
+.egnitech-options .egnitech-emails__add .egnitech-btn {
+	min-height: 36px;
+	margin: 5px;
+	border-color: transparent;
+	border-radius: 6px;
+	background: var(--egnitech-accent-soft);
+	color: var(--egnitech-accent-strong);
+	font-weight: 600;
+}
+
+/* Something is typed: now it is the thing to press. */
+.egnitech-options .egnitech-emails__add input:not(:placeholder-shown) + .egnitech-btn {
+	background: var(--egnitech-accent);
+	color: #fff;
+}
+
+.egnitech-options .egnitech-emails__add input + .egnitech-btn:is(:hover, :active) {
+	background: var(--egnitech-accent-strong);
+	color: #fff;
+}
+
+/* While the list is full, a line in a box of the same size takes the field's place. */
+.egnitech-emails__add[hidden] + .egnitech-note {
+	display: grid;
+	place-items: center;
+	min-height: 48px;
+	margin-block-start: 4px;
+	padding: 8px 14px;
+	border: 1px dashed #c3cbd4;
+	border-radius: var(--egnitech-radius-md);
+	color: var(--egnitech-text-muted);
+	text-align: center;
+	text-wrap: balance;
+}
+
+/* ----- The people ----- */
+
+.egnitech-emails ul {
+	margin-block-start: 4px;
+}
+
+.egnitech-email {
+	display: grid;
+	grid-template-columns: 36px minmax(0, 1fr) auto;
+	align-items: center;
+	gap: 12px;
+	min-height: 60px;
+	padding-block: 8px;
+}
+
+.egnitech-email + .egnitech-email {
+	border-block-start: 1px solid var(--egnitech-hairline);
+}
+
+.egnitech-email__letter {
+	display: grid;
+	place-items: center;
+	height: 36px;
+	border-radius: 50%;
+	background: var(--egnitech-accent-soft);
+	color: var(--egnitech-accent-strong);
+	font-weight: 600;
+	text-transform: uppercase;
+}
+
+.egnitech-email__who {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 2px 10px;
+}
+
+.egnitech-email__address {
+	font-weight: 500;
+	overflow-wrap: anywhere;
+}
+
+.egnitech-email__help {
+	flex-basis: 100%;
+	color: var(--egnitech-text-muted);
+	font-size: 13px;
+}
+
+.egnitech-email__help a {
+	white-space: nowrap;
+}
+
+/* A new one slides in from the field. */
+.egnitech-email:has(.egnitech-tag--warn) {
+	transition: opacity 0.25s, translate 0.25s var(--egnitech-ease);
+}
+
+@starting-style {
+	.egnitech-email:has(.egnitech-tag--warn) {
+		opacity: 0;
+		translate: 0 -10px;
+	}
+}
+
+@media (max-width: 782px) {
+	.egnitech-options .egnitech-emails__add input {
+		font-size: 16px; /* A smaller size makes iPhones zoom in on the field. */
+	}
+
+	.egnitech-options .egnitech-emails__add .egnitech-btn {
+		min-height: 44px;
+		margin: 4px;
+	}
+}

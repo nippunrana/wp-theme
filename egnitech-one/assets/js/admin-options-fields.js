@@ -1,7 +1,8 @@
 /**
  * EgniTech One — the Theme Options fields that need a script: the logo pickers, the sliders, the
- * suggested promises, the code snippets, the ad platforms and the page cache buttons. The favicon and
- * the palettes have scripts of their own (admin-favicon.js, admin-palettes.js).
+ * addresses that get contact messages, the suggested promises, the code snippets, the ad platforms and
+ * the page cache buttons. The favicon and the palettes have scripts of their own (admin-favicon.js,
+ * admin-palettes.js).
  */
 ( () => {
 	'use strict';
@@ -50,6 +51,90 @@
 		slider.addEventListener( 'input', () => {
 			shown.value = shown.value.replace( /\d+/, slider.value );
 		} );
+	} );
+
+	/* ----- Who gets the contact messages by email: a field, and a list under it ----- */
+
+	const emails = document.querySelector( '.egnitech-emails' );
+	const emailField = byId( 'egnitech-emails-new' );
+	const emailNote = byId( 'egnitech-emails-note' );
+	const emailList = emails.querySelector( 'ul' );
+	const isListFull = () => emailList.children.length > Number( emails.dataset.limit ); // The administrator's line does not count.
+
+	/* The line under the field says what is wrong. While the list is full, it takes the field's place. */
+	const noteEmail = ( text = '', isWrong = false ) => {
+		emailField.parentElement.hidden = isListFull();
+		emailField.setAttribute( 'aria-invalid', String( isWrong ) );
+		emailNote.textContent = isListFull() ? emails.dataset.full : text;
+	};
+
+	/* Moves the addresses in a text to the top of the list. What is not an address goes back into the field. */
+	const addEmails = ( text ) => {
+		const wrong = [];
+		const next = emailList.children[ 1 ] || null;
+		let note = '';
+		text.toLowerCase().split( /[\s,;]+/ ).filter( Boolean ).forEach( ( address ) => {
+			const isKnown = [ ...emailList.querySelectorAll( '.egnitech-email__address' ) ].some( ( known ) => known.textContent.toLowerCase() === address );
+			emailField.value = address; // The browser knows what an email address looks like.
+			if ( ! emailField.validity.valid ) {
+				wrong.push( address );
+				note = i18n.wrongEmail.replace( '%s', () => address );
+			} else if ( isKnown ) {
+				note ||= i18n.knownEmail.replace( '%s', () => address );
+			} else if ( ! isListFull() ) {
+				const row = emails.querySelector( 'template' ).content.firstElementChild.cloneNode( true );
+				row.querySelector( '.egnitech-email__letter' ).textContent = address[ 0 ];
+				row.querySelector( '.egnitech-email__address' ).textContent = address;
+				row.querySelector( 'button' ).setAttribute( 'aria-label', i18n.removeEmail.replace( '%s', () => address ) );
+				row.querySelector( 'input' ).value = address;
+				emailList.insertBefore( row, next );
+			}
+		} );
+		// Empty when it is about to be hidden: with a wrong address in a hidden field the page cannot be saved.
+		emailField.value = isListFull() ? '' : wrong.join( ' ' );
+		noteEmail( note, wrong.length > 0 );
+	};
+
+	/* Adds them, and keeps the cursor where the next one is typed. */
+	const addAndStay = ( text ) => {
+		addEmails( text );
+		( isListFull() ? emails.closest( '.egnitech-setting' ) : emailField ).focus();
+	};
+
+	emailField.addEventListener( 'keydown', ( event ) => {
+		if ( 'Enter' === event.key ) {
+			event.preventDefault(); // It would save the whole page.
+			addAndStay( emailField.value );
+		}
+	} );
+	emailField.addEventListener( 'input', ( event ) => {
+		if ( /^[\s,;]$/.test( event.data ) ) {
+			addAndStay( emailField.value );
+		} else {
+			noteEmail();
+		}
+	} );
+	/* Also finds the addresses in "Ravi <ravi@example.com>", and in a column of a spreadsheet. */
+	emailField.addEventListener( 'paste', ( event ) => {
+		const found = event.clipboardData.getData( 'text' ).match( /[^\s,;:<>()"]+@[^\s,;:<>()"]+/g );
+		if ( found && ! emailField.value ) {
+			event.preventDefault();
+			addAndStay( found.join( ' ' ) );
+		}
+	} );
+	/* Typed and left without adding, for example on the way to the Save button. */
+	emailField.addEventListener( 'change', () => emailField.value && addEmails( emailField.value ) );
+	emailField.nextElementSibling.addEventListener( 'click', () => addAndStay( emailField.value ) );
+
+	emailList.addEventListener( 'click', ( event ) => {
+		const buttons = [ ...emailList.querySelectorAll( 'button' ) ];
+		const at = buttons.indexOf( event.target.closest( 'button' ) );
+		if ( at >= 0 ) {
+			buttons[ at ].closest( 'li' ).remove();
+			noteEmail();
+			// Not the field: on a phone that would open the keyboard.
+			( buttons[ at + 1 ] || buttons[ at - 1 ] || emailField.nextElementSibling ).focus();
+		}
 	} );
 
 	/* ----- Promises ----- */

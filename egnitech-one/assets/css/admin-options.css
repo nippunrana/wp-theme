@@ -143,6 +143,7 @@ body.toplevel_page_egnitech-one-options { /* Its item in the admin menu has the 
 
 .egnitech-save__status:not(:empty)::before {
 	content: "";
+	flex: none;
 	width: 8px;
 	height: 8px;
 	border-radius: 50%;
@@ -473,6 +474,15 @@ body.toplevel_page_egnitech-one-options { /* Its item in the admin menu has the 
 		font-size: 0;
 	}
 
+	/* "Unsaved changes" needs the room, and the site does not show those changes yet. */
+	.has-changes .egnitech-save__view {
+		display: none;
+	}
+
+	.egnitech-save__status {
+		white-space: normal;
+	}
+
 	.egnitech-setting:not(.egnitech-setting--wide) {
 		grid-template-columns: minmax(0, 1fr) minmax(0, 260px);
 	}
@@ -504,13 +514,14 @@ body.toplevel_page_egnitech-one-options { /* Its item in the admin menu has the 
 		inset-block-end: 0;
 		inset-inline: 36px 0; /* WordPress's narrow menu */
 		z-index: 100;
+		flex-wrap: wrap; /* Only happens with larger text, or in a longer language. */
 		padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
 		border-block-start: 1px solid var(--egnitech-border);
 		background: var(--egnitech-card);
 	}
 
 	.egnitech-save__status {
-		margin-inline-end: auto;
+		flex: 1;
 	}
 
 	.egnitech-section__back {
@@ -545,6 +556,10 @@ body.toplevel_page_egnitech-one-options { /* Its item in the admin menu has the 
 	.egnitech-options .egnitech-btn--icon,
 	.egnitech-options .egnitech-save__view {
 		width: 44px;
+	}
+
+	.egnitech-options .egnitech-save__discard {
+		padding-inline: 8px;
 	}
 }
 

@@ -68,17 +68,31 @@ if ( ! function_exists( 'egnitech_one_enqueue_styles' ) ) {
 
 		wp_add_inline_style( 'egnitech-one-style', $custom_css );
 
-		// The footer on every page, the shop on its own pages, the questions on any page that holds them.
+		// The footer on every page, the shop on its own pages, the questions and the contact form on any page that holds them.
 		$is_shop        = function_exists( 'is_shop' ) && ( is_shop() || is_product_taxonomy() );
 		$page           = $is_shop ? get_post( wc_get_page_id( 'shop' ) ) : ( is_singular() ? get_post() : null );
 		$pattern_styles = array(
 			'footer'         => true,
 			'shop'           => $is_shop,
 			'shop-questions' => $page && str_contains( $page->post_content, 'egnitech-questions' ),
+			'contact'        => $page && ( is_page_template( 'contact-us' ) || str_contains( $page->post_content, '[egnitech_contact_' ) ),
 		);
 		foreach ( array_keys( array_filter( $pattern_styles ) ) as $slug ) {
 			$file = "patterns/$slug/style.css";
 			wp_enqueue_style( "egnitech-one-$slug", get_theme_file_uri( $file ), array(), egnitech_one_asset_version( get_theme_file_path( $file ) ) );
+		}
+		if ( $pattern_styles['contact'] ) {
+			$contact_js = 'patterns/contact/index.js';
+			wp_enqueue_script(
+				'egnitech-one-contact',
+				get_theme_file_uri( $contact_js ),
+				array(),
+				egnitech_one_asset_version( get_theme_file_path( $contact_js ) ),
+				array(
+					'strategy'  => 'defer',
+					'in_footer' => true,
+				)
+			);
 		}
 
 		// Enqueue WooCommerce product page custom style if on single product page.
@@ -426,6 +440,7 @@ if ( ! function_exists( 'egnitech_one_admin_scripts' ) ) {
 			'egnitech-one-admin-overview' => 'assets/css/admin-options-overview.css',
 			'egnitech-one-admin-features' => 'assets/css/admin-options-features.css',
 			'egnitech-one-admin-platform' => 'assets/css/admin-options-platforms.css',
+			'egnitech-one-admin-emails'   => 'assets/css/admin-options-emails.css',
 		) as $handle => $file ) {
 			wp_enqueue_style( $handle, get_theme_file_uri( $file ), array(), egnitech_one_asset_version( get_theme_file_path( $file ) ) );
 		}
@@ -454,6 +469,12 @@ if ( ! function_exists( 'egnitech_one_admin_scripts' ) ) {
 				'useLogo'        => __( 'Use this logo', 'egnitech-one' ),
 				'newSnippet'     => __( 'New snippet', 'egnitech-one' ),
 				'deleteSnippet'  => __( 'Delete this snippet? It stays on the site until you save.', 'egnitech-one' ),
+				/* translators: %s: what was typed. */
+				'wrongEmail'     => __( '"%s" is not a complete email address. Write it like name@example.com.', 'egnitech-one' ),
+				/* translators: %s: email address. */
+				'knownEmail'     => __( '%s is already on the list.', 'egnitech-one' ),
+				/* translators: %s: email address. */
+				'removeEmail'    => __( 'Remove %s', 'egnitech-one' ),
 				'working'        => __( 'Working…', 'egnitech-one' ),
 				'failed'         => __( 'That did not work. Check your connection and try again.', 'egnitech-one' ),
 				'unsaved'        => __( 'Unsaved changes', 'egnitech-one' ),

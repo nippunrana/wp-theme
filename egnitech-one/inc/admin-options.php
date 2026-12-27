@@ -124,6 +124,19 @@ register_setting( 'egnitech_one_options', EGNITECH_ONE_STORE_DETAILS_OPTION, [
 'sanitize_callback' => 'egnitech_one_sanitize_store_details',
 ] );
 
+// Who may read contact messages: sanitizer in inc/contact/messages.php, the card in inc/contact/settings-card.php.
+register_setting( 'egnitech_one_options', EGNITECH_ONE_MESSAGE_ROLES_OPTION, [
+'type'              => 'array',
+'default'           => [],
+'sanitize_callback' => 'egnitech_one_sanitize_message_roles',
+] );
+// Who gets them by email: in the same two files.
+register_setting( 'egnitech_one_options', EGNITECH_ONE_MESSAGE_EMAILS_OPTION, [
+'type'              => 'array',
+'default'           => [],
+'sanitize_callback' => 'egnitech_one_sanitize_message_emails',
+] );
+
 
 /* ----- Blog ----- */
 register_setting( 'egnitech_one_options', 'egnitech_one_blog_layout', [

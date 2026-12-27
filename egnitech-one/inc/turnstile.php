@@ -4,7 +4,8 @@ declare(strict_types=1);
 /**
  * Cloudflare Turnstile: shows the challenge on the login, registration, lost-password and
  * comment forms (and on WooCommerce's My Account forms), and checks the answer with Cloudflare
- * when the form is sent. Keys are set in Theme Options > Bot protection.
+ * when the form is sent. The contact form calls the same two functions (inc/contact/). Keys are set
+ * in Theme Options > Bot protection.
  *
  * Each check runs only for a request from its own form. The same hooks also run for XML-RPC
  * logins and for the "Send password reset" action in wp-admin, which carry no token.

@@ -491,5 +491,13 @@
             "title": "Sidebar"
         }
     ],
-    "customTemplates": []
+    "customTemplates": [
+        {
+            "name": "contact-us",
+            "title": "Contact us",
+            "postTypes": [
+                "page"
+            ]
+        }
+    ]
 }

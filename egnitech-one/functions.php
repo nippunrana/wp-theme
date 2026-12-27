@@ -48,7 +48,7 @@ require_once get_theme_file_path( 'inc/woocommerce-cart-drawer.php' );
 // 9. FastCGI Cache Purging System
 require_once get_theme_file_path( 'inc/fastcgi-cache-purger.php' );
 
-// 10. Cloudflare Turnstile (login, registration, lost-password and comment forms)
+// 10. Cloudflare Turnstile (login, registration, lost-password, comment and contact forms)
 require_once get_theme_file_path( 'inc/turnstile.php' );
 
 // 11. Stored secrets (encryption for the SMTP password and the Turnstile secret key)
@@ -123,4 +123,16 @@ if ( is_admin() ) {
 	require_once get_theme_file_path( 'inc/journeys/journey-view.php' );
 	require_once get_theme_file_path( 'inc/journeys/report.php' );
 	require_once get_theme_file_path( 'inc/journeys/report-people.php' );
+}
+
+// 24. The Contact Us page and its messages: the table and who may read it, the form's receiver, the page's
+// shortcodes; the Theme Options card and the messages page in wp-admin. After 10 and 19: it uses their
+// check and their details.
+require_once get_theme_file_path( 'inc/contact/messages.php' );
+require_once get_theme_file_path( 'inc/contact/receiver.php' );
+require_once get_theme_file_path( 'inc/contact/page.php' );
+if ( is_admin() ) {
+	require_once get_theme_file_path( 'inc/contact/settings-card.php' );
+	require_once get_theme_file_path( 'inc/contact/messages-page.php' );
+	require_once get_theme_file_path( 'inc/contact/privacy.php' );
 }

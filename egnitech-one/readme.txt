@@ -4,7 +4,7 @@ Contributors: Nippun Rana
 Requires at least: 7.0
 Tested up to: 7.0
 Requires PHP: 8.4
-Stable tag: 1.2.0
+Stable tag: 1.3.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -24,9 +24,13 @@ EgniTech One is a modern, performance-first WordPress block theme designed for s
 * Clean, responsive design for all devices
 * Accessible with proper ARIA labels and focus styles
 * Fluid typography and spacing with CSS clamp()
-* Cloudflare Turnstile on the login, registration, comment and My Account forms — set the keys in Theme Options
+* Cloudflare Turnstile on the login, registration, comment, contact and My Account forms — set the keys in Theme Options
 
 == Changelog ==
+
+= 1.3.0 =
+* New Contact Us page template: the contact details from Theme Options beside a message form, protected by Cloudflare Turnstile, or by a small sum while Turnstile is off
+* Contact messages: every message is kept on your own site and emailed to the administrator, and to up to five more addresses. Choose those, and who else can read the messages, in Theme Options > Footer & contact
 
 = 1.2.0 =
 * New shop, product category and product search pages, made for a small store

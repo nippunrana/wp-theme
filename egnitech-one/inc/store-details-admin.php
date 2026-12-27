@@ -2,7 +2,8 @@
 declare(strict_types=1);
 
 /**
- * Theme Options > Footer & contact: the footer, contact details and promises cards (inc/store-details.php).
+ * Theme Options > Footer & contact: the footer, contact details and promises cards (inc/store-details.php),
+ * with the Contact Us page card between them (inc/contact/settings-card.php).
  *
  * @package EgniTech_One
  */
@@ -12,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Print the Footer, Contact details and Promises cards.
+ * Print the Footer, Contact details, Contact Us page and Promises cards.
  */
 function egnitech_one_render_store_details_cards(): void {
 	$details = egnitech_one_get_store_details();
@@ -91,7 +92,7 @@ function egnitech_one_render_store_details_cards(): void {
 	);
 	egnitech_one_card_end();
 
-	egnitech_one_card_start( __( 'Contact details', 'egnitech-one' ), __( 'Shown in the footer of every page. An empty field prints nothing. Visitors see a change as soon as you save it.', 'egnitech-one' ) );
+	egnitech_one_card_start( __( 'Contact details', 'egnitech-one' ), __( 'Shown in the footer of every page and on your Contact Us page. An empty field prints nothing. Visitors see a change as soon as you save it.', 'egnitech-one' ) );
 	foreach ( $fields as $key => $field ) {
 		egnitech_one_text_setting(
 			"egnitech-store-{$key}",
@@ -139,6 +140,8 @@ function egnitech_one_render_store_details_cards(): void {
 		}
 	);
 	egnitech_one_card_end();
+
+	egnitech_one_render_contact_page_card();
 
 	egnitech_one_card_start( __( 'Promises', 'egnitech-one' ), __( 'Up to four promises in a strip: under the first product on the shop page, and at the top of the footer on every other page. Customers will hold you to them, so nothing shows until you fill it in.', 'egnitech-one' ) );
 	egnitech_one_setting(
