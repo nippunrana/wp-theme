@@ -40,15 +40,10 @@
 	scale: -1 1;
 }
 
-/* ─── The headline's bar and the page's own text (templates/contact-us.html) ─── */
+/* ─── The headline and the page's own text (templates/contact-us.html) ─── */
 
-.egnitech-contact-bar {
-	background: linear-gradient(100deg, var(--egnitech-contact-tint) 40%, var(--egnitech-contact-line));
-	padding-block: clamp(36px, 4.2vw, 60px);
-}
-
-.egnitech-contact-bar h1 {
-	margin: 0;
+.egnitech-contact-title {
+	padding-top: clamp(36px, 4.2vw, 60px);
 	font-size: clamp(2.75rem, 1.5rem + 4.6vw, 5.25rem);
 	font-weight: 700;
 	line-height: 1;
