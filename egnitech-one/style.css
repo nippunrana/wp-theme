@@ -354,6 +354,29 @@ body:not(.has-sidebar) .egnitech-main-content {
 	}
 }
 
+/* ─── Pages: the gap under the header, the headline and the text (templates/page.html, templates/contact-us.html) ─── */
+.egnitech-page {
+	padding-top: clamp(36px, 4.2vw, 60px);
+}
+
+.egnitech-page-title {
+	font-size: clamp(2.75rem, 1.5rem + 4.6vw, 5.25rem);
+	font-weight: 700;
+	line-height: 1;
+	letter-spacing: -0.045em;
+	text-wrap: balance;
+}
+
+.egnitech-page-text {
+	margin-top: clamp(28px, 3vw, 44px);
+	overflow-wrap: break-word; /* A long email address or link would make the page too wide for a phone. */
+}
+
+/* WordPress puts the text on the left, in languages written from the right too. */
+[dir="rtl"] :is(.egnitech-page-column, .egnitech-page-text) > :where(:not(.alignleft, .alignright, .alignfull)) {
+	margin-inline: 0 auto !important;
+}
+
 /* Hide all breadcrumbs on mobile viewports */
 @media (max-width: 767px) {
 	.egnitech-breadcrumbs,

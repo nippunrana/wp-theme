@@ -6,6 +6,7 @@ Code: `templates/`, `parts/`, `patterns/` (header, footer, sidebar, query loop),
 
 - **Each template part is one line that calls a pattern** (`parts/header.html` calls `patterns/header.php`). The pattern is PHP so it can read Theme Options when the page is rendered: the dark logo, the footer copyright and the credits.
 - **Blog layout, sidebar position and sticky header are body classes** (`egnitech_one_body_classes`) that `style.css` reacts to. The template files are the same for every setting.
+- **Every page opens like Contact Us** (owner's request, 27 Dec 2026): the same gap under the header, the same large headline, and headline and text starting at the logo's left edge. `templates/page.html` and `templates/contact-us.html` share the `.egnitech-page` rules in `style.css`. **Never** give one of them a headline size or a top gap of its own, and **never** centre the text column again: it would no longer line up with the headline. Cart and Checkout use WooCommerce's own templates and are not part of this.
 
 ## Traps
 

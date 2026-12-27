@@ -40,32 +40,12 @@
 	scale: -1 1;
 }
 
-/* ─── The headline and the page's own text (templates/contact-us.html) ─── */
+/* ─── The panel ─── */
 
-.egnitech-contact-title {
-	padding-top: clamp(36px, 4.2vw, 60px);
-	font-size: clamp(2.75rem, 1.5rem + 4.6vw, 5.25rem);
-	font-weight: 700;
-	line-height: 1;
-	letter-spacing: -0.045em;
-	text-wrap: balance;
-}
-
-.egnitech-contact-text,
+/* The same gap as under the headline (.egnitech-page-text in style.css). */
 .egnitech-contact {
 	margin-top: clamp(28px, 3vw, 44px);
 }
-
-.egnitech-contact-text {
-	overflow-wrap: break-word; /* A long email address or link would make the page too wide for a phone. */
-}
-
-/* WordPress puts the text on the left, in languages written from the right too. */
-[dir="rtl"] .egnitech-contact-text > :where(:not(.alignleft, .alignright, .alignfull)) {
-	margin-inline: 0 auto !important;
-}
-
-/* ─── The panel ─── */
 
 /* On a phone it holds the intro only: inside it, the form would be narrower than Cloudflare's check (300px). */
 .egnitech-contact__panel {
