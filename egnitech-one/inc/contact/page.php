@@ -122,24 +122,25 @@ function egnitech_one_contact_form_shortcode(): string {
 add_shortcode( 'egnitech_contact_form', 'egnitech_one_contact_form_shortcode' );
 
 /**
- * One field of the form: its label, a hint, the box to type in, and the place for what is wrong.
+ * One field of the form: its label, the box to type in, and the place for what is wrong. The label stands
+ * inside the box, and moves to its top edge once the box is in use (patterns/contact/style.css).
  *
  * @param string                $name       The field's name.
  * @param string                $label      Its label.
  * @param array<string, string> $attributes The box's own attributes. One with "rows" is a textarea.
  *                                          "data-empty" and "data-wrong" are what the script says about it.
- * @param string                $hint       A line under the label.
+ * @param string                $hint       A line under the label, gone once something is typed.
  */
 function egnitech_one_contact_field( string $name, string $label, array $attributes, string $hint = '' ): string {
-	$id         = "egnitech-contact-$name";
-	$attributes = array( 'id' => $id, 'name' => $name ) + $attributes + array( 'aria-describedby' => ( '' === $hint ? '' : "$id-hint " ) . "$id-error" );
+	$id = "egnitech-contact-$name";
+	// Never without a placeholder: the stylesheet tells an empty box by it.
+	$attributes = array( 'id' => $id, 'name' => $name ) + $attributes + array( 'placeholder' => '' === $hint ? ' ' : $hint, 'aria-describedby' => "$id-error" );
 	$html       = '';
 	foreach ( $attributes as $attribute => $value ) {
 		$html .= " $attribute=\"" . esc_attr( $value ) . '"';
 	}
 
 	return "<div class=\"egnitech-contact-field\"><label for=\"$id\">" . esc_html( $label ) . '</label>'
-		. ( '' === $hint ? '' : "<p class=\"egnitech-contact-hint\" id=\"$id-hint\">" . esc_html( $hint ) . '</p>' )
 		. ( isset( $attributes['rows'] ) ? "<textarea$html></textarea>" : "<input$html>" )
 		. "<p class=\"egnitech-contact-error\" id=\"$id-error\" hidden></p></div>";
 }

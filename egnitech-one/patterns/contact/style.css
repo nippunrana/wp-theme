@@ -141,15 +141,37 @@
 
 .egnitech-contact-form {
 	display: grid;
-	gap: 20px;
+	gap: 16px;
 	margin-top: 24px;
 }
 
+.egnitech-contact-field {
+	position: relative;
+}
+
+/* In an empty box the label stands where the text will go. Once the box is in use, it is small at the top edge. */
 .egnitech-contact-field label {
-	display: block;
-	font-size: var(--wp--preset--font-size--medium);
-	font-weight: 600;
-	line-height: 1.4;
+	position: absolute;
+	inset: 1px 17px auto; /* The box's border and padding. */
+	overflow: hidden;
+	padding-top: 0.9375rem;
+	color: var(--wp--preset--color--secondary);
+	font-size: max(1rem, 16px);
+	line-height: 1.5;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	pointer-events: none;
+	transition: padding-top 0.15s ease, font-size 0.15s ease;
+}
+
+.egnitech-contact-field:has(:is(input, textarea):is(:focus, :autofill, :not(:placeholder-shown))) label {
+	padding-top: 0.375rem;
+	font-size: 0.75rem;
+}
+
+/* A long message scrolls away under it. */
+.egnitech-contact-field:has(textarea) label {
+	background-color: var(--wp--preset--color--base);
 }
 
 .egnitech-contact-hint {
@@ -166,9 +188,8 @@
 	display: block;
 	box-sizing: border-box;
 	width: 100%;
-	min-height: 52px;
-	margin-top: 8px;
-	padding: 12px 16px;
+	min-height: 3.5rem;
+	padding: 1.4375rem 16px 0.4375rem;
 	border: 1px solid var(--egnitech-contact-field);
 	border-radius: 12px;
 	background-color: var(--wp--preset--color--base);
@@ -182,11 +203,27 @@
 	min-height: 148px;
 	resize: vertical;
 	field-sizing: content;
+	transition: padding-top 0.15s ease;
+}
+
+.egnitech-contact-field ::placeholder {
+	color: var(--wp--preset--color--secondary);
+	font-size: var(--wp--preset--font-size--small);
+	opacity: 1;
+}
+
+/* While the label is large, the hint waits in a one-line box, and stands under the label in the message box. */
+.egnitech-contact-field input:not(:focus)::placeholder {
+	opacity: 0;
+}
+
+.egnitech-contact-field textarea:placeholder-shown:not(:focus) {
+	padding-top: 2.625rem;
 }
 
 .egnitech-contact-field [aria-invalid="true"] {
 	border-color: var(--egnitech-contact-error);
-	box-shadow: inset 0 0 0 1px var(--egnitech-contact-error);
+	box-shadow: 0 0 0 1px var(--egnitech-contact-error); /* Outside, because inside a label would cover it. */
 }
 
 .egnitech-contact-error {
@@ -198,10 +235,6 @@
 
 .egnitech-contact-field .egnitech-contact-error {
 	margin-top: 6px;
-}
-
-.egnitech-contact-field #egnitech-contact-answer {
-	width: 120px;
 }
 
 .egnitech-contact-button {
@@ -335,7 +368,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.egnitech-contact-arrow {
+	.egnitech-contact-arrow,
+	.egnitech-contact-field :is(label, textarea) {
 		transition: none;
 	}
 }
