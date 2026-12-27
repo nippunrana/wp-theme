@@ -6,7 +6,8 @@ The owner asked for it on 27 Dec 2026: a page template with the contact details 
 
 ## The page and its form
 
-- **What one shop has to add, such as its legal name and a grievance officer, goes into the page's own text**, which shows below the form. **Never** write it into the template or the pattern: other sites run this theme too.
+- **The order is the headline, the page's own text, then the form** (owner's request, 27 Dec 2026). The text first stood at the very end, where the owner did not want it. **Never** move it below the form, or put the headline back into the panel.
+- **What one shop has to add, such as its legal name and a grievance officer, goes into the page's own text. Never** write it into the template or the pattern: other sites run this theme too.
 - **In a template saved in the Site Editor, WordPress changes the HTML that a shortcode returns.** It wraps parts of it in `<p>` and leaves white space inside empty paragraphs. In the stylesheet and the script **never** rely on `:empty` or on what stands next to a paragraph. An `:empty` rule stopped working there and made the form 80px taller, and `p:has(+ …)` hid the text under the headline (tested 27 Dec 2026). After a change, compare the page with and without a saved copy of the template.
 - **The sum only stands in while Turnstile is off** (owner's request). It stops simple robots, not one written for this site. **Never** make it harder when spam gets through: switch Turnstile on, or set a limit in Cloudflare or nginx. **Never** add a limit per IP address in PHP, for the reason in `visitor-journeys.md`.
 

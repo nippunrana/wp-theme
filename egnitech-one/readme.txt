@@ -29,7 +29,7 @@ EgniTech One is a modern, performance-first WordPress block theme designed for s
 == Changelog ==
 
 = 1.3.0 =
-* New Contact Us page template: the contact details from Theme Options beside a message form, protected by Cloudflare Turnstile, or by a small sum while Turnstile is off
+* New Contact Us page template: a headline and your own text, then the contact details from Theme Options beside a message form, protected by Cloudflare Turnstile, or by a small sum while Turnstile is off
 * Contact messages: every message is kept on your own site and emailed to the administrator, and to up to five more addresses. Choose those, and who else can read the messages, in Theme Options > Footer & contact
 
 = 1.2.0 =

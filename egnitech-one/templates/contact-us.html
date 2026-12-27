@@ -1,10 +1,16 @@
 <!-- wp:template-part {"slug":"header"} /-->
 
-<!-- wp:group {"tagName":"main","layout":{"type":"constrained"}} -->
-<main class="wp-block-group">
-	<!-- wp:pattern {"slug":"egnitech-one/contact"} /-->
+<!-- wp:group {"tagName":"main","style":{"spacing":{"margin":{"top":"0"}}},"layout":{"type":"constrained"}} -->
+<main class="wp-block-group" style="margin-top:0">
+	<!-- wp:group {"align":"full","className":"egnitech-contact-bar","layout":{"type":"constrained"}} -->
+	<div class="wp-block-group alignfull egnitech-contact-bar">
+		<!-- wp:post-title {"level":1,"align":"wide"} /-->
+	</div>
+	<!-- /wp:group -->
 
-	<!-- wp:post-content {"align":"wide","layout":{"type":"constrained","justifyContent":"left"},"style":{"spacing":{"margin":{"top":"var:preset|spacing|60"}}}} /-->
+	<!-- wp:post-content {"align":"wide","className":"egnitech-contact-text","fontSize":"large","layout":{"type":"constrained","contentSize":"720px","wideSize":"var(--wp--style--global--wide-size)","justifyContent":"left"}} /-->
+
+	<!-- wp:pattern {"slug":"egnitech-one/contact"} /-->
 </main>
 <!-- /wp:group -->
 
