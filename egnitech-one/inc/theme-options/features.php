@@ -36,7 +36,7 @@ function egnitech_one_features(): array {
 		array( 'name' => __( 'Scroll to top button', 'egnitech-one' ), 'text' => __( 'Takes visitors back up a long page.', 'egnitech-one' ), 'state' => $is_on( 'egnitech_one_scroll_to_top' ), 'to' => 'setting-scroll-to-top' ),
 		array( 'name' => __( 'Blog layouts', 'egnitech-one' ), 'text' => __( 'A list, two columns or three, with or without a sidebar.', 'egnitech-one' ), 'state' => $built_in, 'to' => 'setting-blog-layout' ),
 		array( 'name' => __( 'Promises', 'egnitech-one' ), 'text' => __( 'A strip that tells shoppers about delivery, payment, returns and help.', 'egnitech-one' ), 'state' => $promises > 0 ?: $not_yet, 'to' => 'setting-promises' ),
-		array( 'name' => __( 'Links to your policies', 'egnitech-one' ), 'text' => __( 'Publish a page called About, Contact, Shipping Policy, Returns, Privacy Policy or Terms, and the footer links to it.', 'egnitech-one' ), 'state' => $built_in, 'id' => 'feature-policy-links', 'words' => __( 'help links footer menu about contact shipping returns privacy terms pages', 'egnitech-one' ) ),
+		array( 'name' => __( 'Links to your policies', 'egnitech-one' ), 'text' => __( 'Publish a page called About, Contact, Shipping Policy, Returns, Privacy Policy or Terms, and the footer links to it. Or choose a footer menu of your own.', 'egnitech-one' ), 'state' => $built_in, 'to' => 'setting-footer-menu' ),
 	);
 
 	$shop = array(

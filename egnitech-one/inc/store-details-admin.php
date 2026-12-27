@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /**
- * Theme Options > Footer & contact: the contact details and promises cards (inc/store-details.php).
+ * Theme Options > Footer & contact: the footer, contact details and promises cards (inc/store-details.php).
  *
  * @package EgniTech_One
  */
@@ -12,19 +12,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Print the Contact details and Promises cards.
+ * Print the Footer, Contact details and Promises cards.
  */
 function egnitech_one_render_store_details_cards(): void {
 	$details = egnitech_one_get_store_details();
 	$option  = EGNITECH_ONE_STORE_DETAILS_OPTION;
 	$fields  = array(
-		'line'     => array(
-			'title'       => __( 'Footer line', 'egnitech-one' ),
-			'help'        => __( 'One short sentence under the logo, in large type. Leave empty to use the site\'s tagline from Settings > General.', 'egnitech-one' ),
-			'words'       => __( 'tagline slogan footer sentence', 'egnitech-one' ),
-			'type'        => 'text',
-			'placeholder' => __( 'Small things that make home easier.', 'egnitech-one' ),
-		),
 		'whatsapp' => array(
 			'title'       => __( 'WhatsApp number', 'egnitech-one' ),
 			'help'        => __( 'Shown as a "Chat on WhatsApp" button. A 10-digit number gets your store\'s country code.', 'egnitech-one' ),
@@ -47,6 +40,33 @@ function egnitech_one_render_store_details_cards(): void {
 		),
 	);
 
+	egnitech_one_card_start( __( 'Footer', 'egnitech-one' ), __( 'The logo comes from Logo & favicon: the one for dark backgrounds, or else the ordinary one.', 'egnitech-one' ) );
+	egnitech_one_text_setting(
+		'egnitech-store-line',
+		array(
+			'id'    => 'setting-store-line',
+			'title' => __( 'Tagline', 'egnitech-one' ),
+			'help'  => __( 'One short sentence under the logo. Leave empty to use the site\'s tagline from Settings > General.', 'egnitech-one' ),
+			'words' => __( 'footer line slogan motto sentence under the logo', 'egnitech-one' ),
+		),
+		array(
+			'name'        => "{$option}[line]",
+			'value'       => $details['line'],
+			'placeholder' => __( 'Small things that make home easier.', 'egnitech-one' ),
+			'maxlength'   => EGNITECH_ONE_FOOTER_LINE_LIMIT,
+		)
+	);
+	egnitech_one_menu_setting(
+		EGNITECH_ONE_FOOTER_MENU_OPTION,
+		__( 'Automatic: shop and policy pages', 'egnitech-one' ),
+		array(
+			'title' => __( 'Footer menu', 'egnitech-one' ),
+			'help'  => __( 'The links beside the logo. A menu item with a submenu becomes a column, with its name as the heading.', 'egnitech-one' ),
+			'words' => __( 'footer links secondary menu help about contact shipping returns privacy terms policy policies pages columns menu location', 'egnitech-one' ),
+		)
+	);
+	egnitech_one_card_end();
+
 	egnitech_one_card_start( __( 'Contact details', 'egnitech-one' ), __( 'Shown in the footer of every page. An empty field prints nothing. Visitors see a change as soon as you save it.', 'egnitech-one' ) );
 	foreach ( $fields as $key => $field ) {
 		egnitech_one_text_setting(
@@ -62,7 +82,6 @@ function egnitech_one_render_store_details_cards(): void {
 				'name'        => "{$option}[{$key}]",
 				'value'       => $details[ $key ],
 				'placeholder' => $field['placeholder'],
-				'maxlength'   => 'line' === $key ? EGNITECH_ONE_FOOTER_LINE_LIMIT : null,
 			)
 		);
 	}

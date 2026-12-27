@@ -94,6 +94,9 @@ if ( is_admin() ) {
 	require_once get_theme_file_path( 'inc/store-details-admin.php' );
 }
 
+// The footer's and the header's menu. After the page cache purger (its hooks) and store details (its columns).
+require_once get_theme_file_path( 'inc/menus.php' );
+
 // 20. Shop and product category pages, and the check that keeps moving pictures out of them
 require_once get_theme_file_path( 'inc/still-image.php' );
 require_once get_theme_file_path( 'inc/woocommerce-shop.php' );

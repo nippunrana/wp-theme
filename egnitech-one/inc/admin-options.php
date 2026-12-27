@@ -108,6 +108,15 @@ register_setting( 'egnitech_one_options', 'egnitech_one_footer_credits', [
 'sanitize_callback' => 'wp_kses_post',
 ] );
 
+// The menus of the header and the footer: readers in inc/menus.php.
+foreach ( [ EGNITECH_ONE_HEADER_MENU_OPTION, EGNITECH_ONE_FOOTER_MENU_OPTION ] as $menu_option ) {
+register_setting( 'egnitech_one_options', $menu_option, [
+'type'              => 'integer',
+'default'           => 0,
+'sanitize_callback' => 'absint',
+] );
+}
+
 // Store details: sanitizer in inc/store-details.php, the cards in inc/store-details-admin.php.
 register_setting( 'egnitech_one_options', EGNITECH_ONE_STORE_DETAILS_OPTION, [
 'type'              => 'array',

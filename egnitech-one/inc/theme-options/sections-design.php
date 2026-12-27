@@ -248,12 +248,46 @@ function egnitech_one_fonts_in_use(): array {
 }
 
 /**
+ * Print the setting that picks a menu for the header or the footer (inc/menus.php).
+ *
+ * @param string               $option    The option it saves.
+ * @param string               $automatic What happens when no menu is picked.
+ * @param array<string, mixed> $setting   As for egnitech_one_setting(). Its help gets the way to the menus added.
+ */
+function egnitech_one_menu_setting( string $option, string $automatic, array $setting ): void {
+	$choices = array( '0' => $automatic );
+	foreach ( get_posts( array( 'post_type' => 'wp_navigation', 'numberposts' => -1, 'orderby' => 'title', 'order' => 'ASC' ) ) as $menu ) {
+		$choices[ $menu->ID ] = '' !== $menu->post_title ? $menu->post_title : __( '(no title)', 'egnitech-one' );
+	}
+
+	$setting['help'] .= ' ' . sprintf(
+		/* translators: %s: address of the menus in the Site Editor. */
+		__( 'Menus are made and edited under <a href="%s">Appearance > Editor > Navigation</a>.', 'egnitech-one' ),
+		esc_url( admin_url( 'site-editor.php?p=/navigation' ) )
+	);
+	egnitech_one_select_setting( $option, $choices, $setting );
+}
+
+/**
  * Header & layout.
  */
 function egnitech_one_render_header_section(): void {
 	$widths = egnitech_one_get_layout_settings();
+	// A header saved in the Site Editor is a copy that names its own menu (docs/built-systems/templates-and-patterns.md).
+	$is_copy = 'custom' === ( get_block_template( get_stylesheet() . '//header', 'wp_template_part' )->source ?? '' );
 
 	egnitech_one_card_start( __( 'Header', 'egnitech-one' ) );
+	egnitech_one_menu_setting(
+		EGNITECH_ONE_HEADER_MENU_OPTION,
+		__( 'Automatic: the newest menu', 'egnitech-one' ),
+		array(
+			'title' => __( 'Header menu', 'egnitech-one' ),
+			'help'  => $is_copy
+				? __( 'Changes nothing at the moment: the header was saved in the Site Editor and keeps the menu chosen there.', 'egnitech-one' )
+				: __( 'The menu at the top of every page. Automatic never takes the one you chose for the footer.', 'egnitech-one' ),
+			'words' => __( 'main menu primary menu top menu navigation links menu location', 'egnitech-one' ),
+		)
+	);
 	egnitech_one_switch_setting(
 		'egnitech_one_sticky_header',
 		array(

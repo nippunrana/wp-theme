@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /**
- * Store details from Theme Options > Footer & contact: the footer line, contact details, promises and
+ * Store details from Theme Options > Footer & contact: the tagline, contact details, promises and
  * payment names, and the two shortcodes that print them.
  *
  * All of it is one setting, EGNITECH_ONE_STORE_DETAILS_OPTION. Nothing here has a default text: a
@@ -172,19 +172,18 @@ function egnitech_one_render_store_promises(): string {
  * never linked. WordPress and WooCommerce record which page is the privacy, terms and returns
  * policy. The others are found by the addresses people normally give them.
  *
- * @return array<string, string> Link text by address.
+ * @return array<string, string> Page title by address.
  */
 function egnitech_one_footer_help_pages(): array {
-	$returns = (int) get_option( 'woocommerce_refund_returns_page_id' );
-	$ids     = array_filter(
+	$ids   = array_filter(
 		array(
-			$returns,
+			(int) get_option( 'woocommerce_refund_returns_page_id' ),
 			(int) get_option( 'wp_page_for_privacy_policy' ),
 			(int) get_option( 'woocommerce_terms_page_id' ),
 		)
 	);
-	$slugs   = array( 'shipping', 'shipping-policy', 'delivery', 'returns', 'refund-policy', 'refund_returns', 'privacy-policy', 'terms', 'terms-and-conditions', 'terms-of-service', 'about', 'about-us', 'contact', 'contact-us', 'faq', 'faqs' );
-	$query   = array(
+	$slugs = array( 'shipping', 'shipping-policy', 'delivery', 'returns', 'refund-policy', 'refund_returns', 'privacy-policy', 'terms', 'terms-and-conditions', 'terms-of-service', 'about', 'about-us', 'contact', 'contact-us', 'faq', 'faqs' );
+	$query = array(
 		'post_type'              => 'page',
 		'post_status'            => 'publish',
 		'posts_per_page'         => 12,
@@ -200,19 +199,7 @@ function egnitech_one_footer_help_pages(): array {
 
 	$links = array();
 	foreach ( $pages as $page ) {
-		$links[ (string) get_permalink( $page ) ] = 'terms-and-conditions' === $page->post_name ? __( 'Terms & Conditions', 'egnitech-one' ) : get_the_title( $page );
-	}
-
-	// The returns page can hold all three: link to each part when its headings have these anchors.
-	$url     = $returns ? (string) get_permalink( $returns ) : '';
-	$content = isset( $links[ $url ] ) ? (string) get_post_field( 'post_content', $returns ) : '';
-	if ( str_contains( $content, 'id="cancel"' ) && str_contains( $content, 'id="return"' ) && str_contains( $content, 'id="refund"' ) ) {
-		unset( $links[ $url ] );
-		$links = array(
-			$url . '#cancel' => __( 'Cancellation', 'egnitech-one' ),
-			$url . '#return' => __( 'Return', 'egnitech-one' ),
-			$url . '#refund' => __( 'Refund', 'egnitech-one' ),
-		) + $links;
+		$links[ (string) get_permalink( $page ) ] = get_the_title( $page );
 	}
 	return $links;
 }
@@ -251,14 +238,18 @@ function egnitech_one_footer_shop_links(): array {
  * @param array<string, string> $links Link text by address.
  */
 function egnitech_one_footer_link_column( string $heading, array $links ): string {
-	if ( ! $links ) {
-		return '';
-	}
 	$items = '';
 	foreach ( $links as $url => $text ) {
 		$items .= '<li><a href="' . esc_url( $url ) . '">' . esc_html( $text ) . '</a></li>';
 	}
-	return '<nav class="egnitech-footer__column" aria-label="' . esc_attr( $heading ) . '"><h2>' . esc_html( $heading ) . '</h2><ul role="list">' . $items . '</ul></nav>';
+	return egnitech_one_footer_column( $heading, $items );
+}
+
+/**
+ * One footer column around ready-made list items, or '' when there are none.
+ */
+function egnitech_one_footer_column( string $heading, string $items ): string {
+	return '' === $items ? '' : '<nav class="egnitech-footer__column" aria-label="' . esc_attr( $heading ) . '"><h2>' . esc_html( $heading ) . '</h2><ul role="list">' . $items . '</ul></nav>';
 }
 
 /**
@@ -319,13 +310,18 @@ function egnitech_one_footer_shortcode(): string {
 
 	$payments = implode( '', array_map( 'egnitech_one_render_payment', $details['payments'] ) );
 
+	// The menu chosen in Theme Options, else the shop's and the policy pages' links (inc/menus.php).
+	$menu  = egnitech_one_chosen_menu( EGNITECH_ONE_FOOTER_MENU_OPTION );
+	$links = $menu ? egnitech_one_footer_menu_columns( $menu )
+		: egnitech_one_footer_link_column( __( 'Shop', 'egnitech-one' ), egnitech_one_footer_shop_links() )
+		. egnitech_one_footer_link_column( __( 'Help & policies', 'egnitech-one' ), egnitech_one_footer_help_pages() );
+
 	return '<div class="egnitech-footer__main">' . $promises
 		. '<div class="egnitech-footer__columns"><div class="egnitech-footer__brand">' . egnitech_one_footer_logo()
 		. ( '' === $line ? '' : '<p class="egnitech-footer__line">' . esc_html( $line ) . '</p>' )
 		. ( '' === $payments ? '' : '<ul class="egnitech-footer__payments" role="list" aria-label="' . esc_attr__( 'Ways to pay', 'egnitech-one' ) . '">' . $payments . '</ul>' )
 		. '</div>'
-		. egnitech_one_footer_link_column( __( 'Shop', 'egnitech-one' ), egnitech_one_footer_shop_links() )
-		. egnitech_one_footer_link_column( __( 'Help & policies', 'egnitech-one' ), egnitech_one_footer_help_pages() )
+		. $links
 		. egnitech_one_footer_contact_column( $details )
 		. '</div></div>';
 }

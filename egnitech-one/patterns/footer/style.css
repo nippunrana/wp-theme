@@ -231,7 +231,9 @@ p:has(+ .egnitech-footer__main),
 }
 
 @media (max-width: 899px) {
-	.egnitech-footer__column:last-child:nth-child(even) {
+	.egnitech-footer__column:last-child:nth-child(even),
+	/* The contact column always: the WhatsApp button is wider than half a small phone. */
+	div.egnitech-footer__column {
 		grid-column: 1 / -1;
 	}
 }

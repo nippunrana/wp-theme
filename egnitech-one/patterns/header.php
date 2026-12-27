@@ -7,6 +7,8 @@
  * Description: Site header with logo, navigation, and dark mode toggle.
  * Inserter: false
  */
+
+$header_menu = egnitech_one_header_menu_id();
 ?>
 <!-- wp:group {"className":"egnitech-site-header","layout":{"type":"constrained"},"lock":{"move":true,"remove":true}} -->
 <div class="wp-block-group egnitech-site-header">
@@ -34,7 +36,7 @@
 
 		<!-- wp:group {"className":"egnitech-header-actions-container","layout":{"type":"flex","flexWrap":"nowrap","verticalAlignment":"center"}} -->
 		<div class="wp-block-group egnitech-header-actions-container">
-			<!-- wp:navigation {"layout":{"type":"flex","justifyContent":"right"},"style":{"spacing":{"blockGap":"24px"}}} /-->
+			<!-- wp:navigation {<?php echo $header_menu ? '"ref":' . (int) $header_menu . ',' : ''; ?>"layout":{"type":"flex","justifyContent":"right"},"style":{"spacing":{"blockGap":"24px"}}} /-->
 
 			<!-- wp:shortcode -->
 			[egnitech_dark_mode_toggle]
