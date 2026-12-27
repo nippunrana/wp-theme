@@ -450,6 +450,7 @@ if ( ! function_exists( 'egnitech_one_admin_scripts' ) ) {
 			'i18n'    => array(
 				'selectLogo'     => __( 'Choose a logo', 'egnitech-one' ),
 				'selectDarkLogo' => __( 'Choose a logo for dark backgrounds', 'egnitech-one' ),
+				'footerLogo'     => __( 'Choose a footer logo', 'egnitech-one' ),
 				'useLogo'        => __( 'Use this logo', 'egnitech-one' ),
 				'newSnippet'     => __( 'New snippet', 'egnitech-one' ),
 				'deleteSnippet'  => __( 'Delete this snippet? It stays on the site until you save.', 'egnitech-one' ),

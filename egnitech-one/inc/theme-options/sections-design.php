@@ -70,7 +70,7 @@ function egnitech_one_render_logo_section(): void {
 		array(
 			'id'    => 'setting-dark-logo',
 			'title' => __( 'Logo for dark backgrounds', 'egnitech-one' ),
-			'help'  => __( 'Shown in the footer, which is always dark, and at the top while a visitor has dark mode on. Without it, the footer shows the main logo on a white plate.', 'egnitech-one' ),
+			'help'  => __( 'Shown at the top while a visitor has dark mode on, and in the footer, which is always dark, unless you choose a footer logo of its own. Without either, the footer shows the main logo on a white plate.', 'egnitech-one' ),
 			'words' => __( 'dark mode logo white logo night footer logo', 'egnitech-one' ),
 		),
 		static fn() => egnitech_one_picture_field( $pictures['dark'] )

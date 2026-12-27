@@ -11,7 +11,7 @@
 
 	/* ----- Logos ----- */
 
-	/* The main logo is saved as a Media Library ID, the dark one as an address. */
+	/* The main and footer logos are saved as a Media Library ID, the dark one as an address. */
 	const logoPicker = ( { select, remove, field, preview, title, saves } ) => {
 		const input = byId( field );
 		const image = byId( preview );
@@ -41,6 +41,7 @@
 
 	logoPicker( { select: 'egnitech_select_light_logo', remove: 'egnitech_remove_light_logo', field: 'egnitech_one_light_logo_id', preview: 'egnitech-light-logo-preview', title: i18n.selectLogo, saves: 'id' } );
 	logoPicker( { select: 'egnitech_select_logo', remove: 'egnitech_remove_logo', field: 'egnitech_one_dark_logo_url', preview: 'egnitech-dark-logo-preview', title: i18n.selectDarkLogo, saves: 'url' } );
+	logoPicker( { select: 'egnitech_select_footer_logo', remove: 'egnitech_remove_footer_logo', field: 'egnitech-store-logo', preview: 'egnitech-footer-logo-preview', title: i18n.footerLogo, saves: 'id' } );
 
 	/* ----- Sliders: the value beside them ----- */
 

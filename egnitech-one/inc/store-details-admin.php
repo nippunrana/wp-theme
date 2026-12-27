@@ -41,7 +41,30 @@ function egnitech_one_render_store_details_cards(): void {
 		),
 	);
 
-	egnitech_one_card_start( __( 'Footer', 'egnitech-one' ), __( 'The logo comes from Logo & favicon: the one for dark backgrounds, or else the ordinary one.', 'egnitech-one' ) );
+	$logo_url = $details['logo'] ? (string) wp_get_attachment_image_url( $details['logo'], 'full' ) : '';
+
+	egnitech_one_card_start( __( 'Footer', 'egnitech-one' ) );
+	egnitech_one_setting(
+		array(
+			'id'    => 'setting-footer-logo',
+			'title' => __( 'Footer logo', 'egnitech-one' ),
+			'help'  => __( 'Shown in the footer only, straight on its dark background, so choose one with light or bright colours. Leave empty to use your logo from Logo & favicon.', 'egnitech-one' ),
+			'words' => __( 'different logo bottom of the page second logo image picture', 'egnitech-one' ),
+		),
+		static fn() => egnitech_one_picture_field(
+			array(
+				'name'    => "{$option}[logo]",
+				'field'   => 'egnitech-store-logo',
+				'value'   => $details['logo'],
+				'url'     => set_url_scheme( $logo_url ),
+				'preview' => 'egnitech-footer-logo-preview',
+				'select'  => 'egnitech_select_footer_logo',
+				'remove'  => 'egnitech_remove_footer_logo',
+				'label'   => __( 'Choose logo', 'egnitech-one' ),
+				'dark'    => true,
+			)
+		)
+	);
 	egnitech_one_text_setting(
 		'egnitech-store-line',
 		array(

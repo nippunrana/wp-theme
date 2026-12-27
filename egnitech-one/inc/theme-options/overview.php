@@ -290,12 +290,15 @@ function egnitech_one_draw_blog(): void {
  * the ways to pay that are ticked.
  */
 function egnitech_one_draw_footer(): void {
+	$details   = egnitech_one_get_store_details();
+	$own_logo  = $details['logo'] ? (string) wp_get_attachment_image_url( $details['logo'], 'medium' ) : '';
 	$dark_logo = (string) get_option( 'egnitech_one_dark_logo_url' );
 	$logo      = match ( true ) {
+		'' !== $own_logo  => '<img class="egnitech-map__logo" src="' . esc_url( set_url_scheme( $own_logo ) ) . '" alt="" />',
 		'' !== $dark_logo => '<img class="egnitech-map__logo" src="' . esc_url( set_url_scheme( $dark_logo ) ) . '" alt="" />',
 		has_custom_logo() => '<img class="egnitech-map__logo egnitech-map__logo--plate" src="' . esc_url( egnitech_one_drawn_logo_url() ) . '" alt="" />',
 		default           => '<span class="egnitech-map__sitename">' . esc_html( get_bloginfo( 'name' ) ) . '</span>',
 	};
-	$payments  = str_repeat( '<i></i>', min( 3, count( egnitech_one_get_store_details()['payments'] ) ) );
+	$payments  = str_repeat( '<i></i>', min( 3, count( $details['payments'] ) ) );
 	egnitech_one_draw_part( 'footer', '<span class="egnitech-map__brand">' . $logo . egnitech_one_draw_lines( 80, 60 ) . '</span>' . egnitech_one_draw_lines( 60, 72, 50 ) . '<span class="egnitech-map__pay">' . $payments . '</span>' );
 }

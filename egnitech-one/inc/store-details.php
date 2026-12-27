@@ -96,7 +96,7 @@ function egnitech_one_render_payment( string $payment ): string {
  * Clean the store details. Runs on save and again on every read, because Theme Options'
  * sanitizers exist only in wp-admin.
  *
- * @return array{line: string, phone: string, whatsapp: string, email: string, address: string, payments: list<string>, promises: array<string, array{title: string, note: string}>}
+ * @return array{logo: int, line: string, phone: string, whatsapp: string, email: string, address: string, payments: list<string>, promises: array<string, array{title: string, note: string}>}
  */
 function egnitech_one_sanitize_store_details( mixed $details ): array {
 	$details  = is_array( $details ) ? $details : array();
@@ -114,6 +114,7 @@ function egnitech_one_sanitize_store_details( mixed $details ): array {
 	}
 
 	return array(
+		'logo'     => is_numeric( $details['logo'] ?? null ) ? absint( $details['logo'] ) : 0,
 		'line'     => egnitech_one_featured_review_line( $text( 'line' ), EGNITECH_ONE_FOOTER_LINE_LIMIT ),
 		'phone'    => $number( 'phone' ),
 		'whatsapp' => $number( 'whatsapp' ),
@@ -258,10 +259,13 @@ function egnitech_one_footer_column( string $heading, string $items ): string {
  */
 function egnitech_one_footer_logo(): string {
 	$name = get_bloginfo( 'name', 'display' );
+	$own  = egnitech_one_get_store_details()['logo'];
 	$dark = (string) egnitech_one_get_option( 'egnitech_one_dark_logo_url', '' );
 	$logo = (int) get_theme_mod( 'custom_logo' );
 
-	if ( '' !== $dark ) {
+	if ( $own && wp_attachment_is_image( $own ) ) {
+		$image = wp_get_attachment_image( $own, 'full', false, array( 'alt' => $name, 'loading' => 'lazy' ) );
+	} elseif ( '' !== $dark ) {
 		// Its real size, so the page does not move when it arrives.
 		$id    = attachment_url_to_postid( $dark );
 		$size  = $id ? wp_get_attachment_image_src( $id, 'full' ) : false;
