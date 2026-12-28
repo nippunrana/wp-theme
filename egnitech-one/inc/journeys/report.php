@@ -28,16 +28,19 @@ function egnitech_one_journeys_url( array $filters = array() ): string {
 }
 
 /**
- * Add the page to the admin menu, right under Theme Options (61), while journeys are recorded.
+ * Add the page to the admin menu, inside Theme Options, while journeys are recorded.
  */
 function egnitech_one_add_journeys_page(): void {
 	if ( ! egnitech_one_journeys_are_ready() ) {
 		return;
 	}
 	$title = __( 'Visitor journeys', 'egnitech-one' );
-	add_menu_page( $title, $title, 'manage_options', EGNITECH_ONE_JOURNEYS_PAGE, 'egnitech_one_journeys_page_html', 'dashicons-location-alt', 62 );
+	$hook  = add_submenu_page( EGNITECH_ONE_OPTIONS_SLUG, $title, $title, 'manage_options', EGNITECH_ONE_JOURNEYS_PAGE, 'egnitech_one_journeys_page_html' );
+	if ( $hook ) { // Not for somebody who may not open it.
+		add_action( "admin_print_styles-$hook", 'egnitech_one_print_journeys_page_styles' );
+	}
 }
-add_action( 'admin_menu', 'egnitech_one_add_journeys_page' );
+add_action( 'admin_menu', 'egnitech_one_add_journeys_page', 12 ); // After Order emails.
 
 /**
  * Load the page's styles: those of Theme Options and its own.
@@ -48,7 +51,6 @@ function egnitech_one_print_journeys_page_styles(): void {
 		wp_enqueue_style( "egnitech-one-{$name}", get_theme_file_uri( $file ), array(), egnitech_one_asset_version( get_theme_file_path( $file ) ) );
 	}
 }
-add_action( 'admin_print_styles-toplevel_page_' . EGNITECH_ONE_JOURNEYS_PAGE, 'egnitech_one_print_journeys_page_styles' );
 
 /**
  * A share as a percentage, or a dash when there is nothing to take it of.

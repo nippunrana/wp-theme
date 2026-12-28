@@ -81,10 +81,10 @@ function egnitech_one_email_domain(): string {
  * because mail services refuse a sender they do not know.
  */
 function egnitech_one_sender_notice(): void {
-	$screen  = get_current_screen();
+	global $plugin_page;
 	$is_smtp = 'yes' === get_option( 'egnitech_one_smtp_enabled' ) && '' !== (string) get_option( 'egnitech_one_smtp_host' );
-	$screens = array( EGNITECH_ONE_OPTIONS_HOOK, 'toplevel_page_' . EGNITECH_ONE_EMAIL_LOG_PAGE, $is_smtp ? 'dashboard' : '' );
-	if ( ! current_user_can( 'manage_options' ) || ! $screen || ! in_array( $screen->id, $screens, true ) ) {
+	$is_here = in_array( $plugin_page, array( EGNITECH_ONE_OPTIONS_SLUG, EGNITECH_ONE_EMAIL_LOG_PAGE ), true ) || ( $is_smtp && 'dashboard' === get_current_screen()?->id );
+	if ( ! current_user_can( 'manage_options' ) || ! $is_here ) {
 		return;
 	}
 	$made_up = egnitech_one_made_up_sender();

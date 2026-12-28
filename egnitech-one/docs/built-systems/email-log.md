@@ -1,6 +1,6 @@
 # Email log
 
-Code: `inc/email-log/` (start with `log.php`), `assets/css/admin-email-log.css`, and its own item in the admin menu. The warning about a missing From address is in `inc/smtp-config.php`.
+Code: `inc/email-log/` (start with `log.php`), `assets/css/admin-email-log.css`, and its page inside Theme Options in the admin menu. The warning about a missing From address is in `inc/smtp-config.php`.
 
 The owner asked for it on 28 Dec 2026: a list of the last 1,000 emails with where each went, what it was and whether it failed, and counts for 24 hours, 7 days, 30 days and longer. They left the rest to the developer, so the decisions below are the developer's unless they name the owner.
 

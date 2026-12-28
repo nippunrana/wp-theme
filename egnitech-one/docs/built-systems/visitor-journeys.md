@@ -1,8 +1,8 @@
 # Visitor journeys
 
-Code: `inc/journeys/` (start with `setup.php`), `inc/woocommerce-rto-status.php`, `assets/js/journey.js`, the Visitor journeys card of Theme Options > Analytics & code, and the report, which has its own item in the admin menu.
+Code: `inc/journeys/` (start with `setup.php`), `inc/woocommerce-rto-status.php`, `assets/js/journey.js`, the Visitor journeys card of Theme Options > Analytics & code, and the report, which stands inside Theme Options in the admin menu.
 
-The owner asked for it on 26 Dec 2026: every visit a buyer made, from the first ad to the sale, with the landing page of each, kept by the theme itself. They name the ad platforms and their address parameters, and visitors have nothing to do. The same day they asked for the menu item, for everyone's journeys and not only the buyers', for the milestones, and for returned parcels. They left the other choices to the developer, so the decisions below are the developer's unless they name the owner.
+The owner asked for it on 26 Dec 2026: every visit a buyer made, from the first ad to the sale, with the landing page of each, kept by the theme itself. They name the ad platforms and their address parameters, and visitors have nothing to do. The same day they asked for a place in the admin menu, for everyone's journeys and not only the buyers', for the milestones, and for returned parcels. They left the other choices to the developer, so the decisions below are the developer's unless they name the owner.
 
 ## Recording
 

@@ -33,13 +33,14 @@ function egnitech_one_email_log_request(): array {
 }
 
 /**
- * Add the page to the admin menu, right under Order emails (64), with the number of failed emails nobody
- * has seen. Opening the page counts as seeing them, which happens here so that the number is right.
+ * Add the page to the admin menu, inside Theme Options, with the number of failed emails nobody has seen.
+ * Theme Options carries the number too, because its menu is mostly closed. Opening the page counts as
+ * seeing them, which happens here so that the number is right.
  */
 function egnitech_one_add_email_log_page(): void {
-	global $wpdb;
+	global $wpdb, $menu;
 	$title = __( 'Email log', 'egnitech-one' );
-	$label = $title;
+	$badge = '';
 
 	if ( current_user_can( 'manage_options' ) ) {
 		if ( EGNITECH_ONE_EMAIL_LOG_PAGE === ( $_GET['page'] ?? '' ) && egnitech_one_has_email_tables() ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only compared.
@@ -48,13 +49,22 @@ function egnitech_one_add_email_log_page(): void {
 		$new = egnitech_one_count_new_failures();
 		if ( $new > 0 ) {
 			/* translators: %s: number of emails. */
-			$words  = sprintf( _n( '%s failed email', '%s failed emails', $new, 'egnitech-one' ), number_format_i18n( $new ) );
-			$label .= ' <span class="awaiting-mod"><span aria-hidden="true">' . esc_html( number_format_i18n( $new ) ) . '</span><span class="screen-reader-text">' . esc_html( $words ) . '</span></span>';
+			$words = sprintf( _n( '%s failed email', '%s failed emails', $new, 'egnitech-one' ), number_format_i18n( $new ) );
+			$badge = ' <span class="awaiting-mod"><span aria-hidden="true">' . esc_html( number_format_i18n( $new ) ) . '</span><span class="screen-reader-text">' . esc_html( $words ) . '</span></span>';
 		}
 	}
-	add_menu_page( $title, $label, 'manage_options', EGNITECH_ONE_EMAIL_LOG_PAGE, 'egnitech_one_email_log_page_html', 'dashicons-list-view', 64.5 );
+	$hook = add_submenu_page( EGNITECH_ONE_OPTIONS_SLUG, $title, $title . $badge, 'manage_options', EGNITECH_ONE_EMAIL_LOG_PAGE, 'egnitech_one_email_log_page_html' );
+	if ( $hook ) { // Not for somebody who may not open it.
+		add_action( "admin_print_styles-$hook", 'egnitech_one_print_email_log_styles' );
+	}
+
+	foreach ( $menu as $position => $item ) {
+		if ( EGNITECH_ONE_OPTIONS_SLUG === $item[2] ) {
+			$menu[ $position ][0] .= $badge; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- the only way to it once the item is there.
+		}
+	}
 }
-add_action( 'admin_menu', 'egnitech_one_add_email_log_page' );
+add_action( 'admin_menu', 'egnitech_one_add_email_log_page', 13 ); // After Visitor journeys.
 
 /**
  * Load the page's styles: those of Theme Options, of the visitor journeys report, of the contact messages,
@@ -66,7 +76,6 @@ function egnitech_one_print_email_log_styles(): void {
 		wp_enqueue_style( "egnitech-one-{$name}", get_theme_file_uri( $file ), array(), egnitech_one_asset_version( get_theme_file_path( $file ) ) );
 	}
 }
-add_action( 'admin_print_styles-toplevel_page_' . EGNITECH_ONE_EMAIL_LOG_PAGE, 'egnitech_one_print_email_log_styles' );
 
 /**
  * Print the page.

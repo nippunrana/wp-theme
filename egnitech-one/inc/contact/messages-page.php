@@ -35,13 +35,13 @@ function egnitech_one_messages_request(): array {
 }
 
 /**
- * Add the page to the admin menu, right under Visitor journeys (62), with the number of new messages.
+ * Add the page to the admin menu, right under Theme Options (61), with the number of new messages.
  * Opening a message marks it as read, which happens here so that the number is right.
  */
 function egnitech_one_add_messages_page(): void {
 	global $wpdb;
 	$title = __( 'Contact messages', 'egnitech-one' );
-	$label = $title;
+	$label = '<span style="hyphens: none">' . $title . '</span>'; // Else WordPress breaks it as "mes-sages".
 
 	if ( current_user_can( EGNITECH_ONE_READ_MESSAGES ) ) {
 		$opened = EGNITECH_ONE_MESSAGES_PAGE === ( $_GET['page'] ?? '' ) ? egnitech_one_messages_request()['id'] : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only compared.
@@ -51,9 +51,8 @@ function egnitech_one_add_messages_page(): void {
 		$new = egnitech_one_count_new_messages();
 		if ( $new > 0 ) {
 			/* translators: %s: number of messages. */
-			$words = sprintf( _n( '%s new message', '%s new messages', $new, 'egnitech-one' ), number_format_i18n( $new ) );
-			// Without the style, WordPress breaks the longer label as "mes-sages".
-			$label = '<span style="hyphens: none">' . $title . '</span> <span class="awaiting-mod"><span aria-hidden="true">' . esc_html( number_format_i18n( $new ) ) . '</span><span class="screen-reader-text">' . esc_html( $words ) . '</span></span>';
+			$words  = sprintf( _n( '%s new message', '%s new messages', $new, 'egnitech-one' ), number_format_i18n( $new ) );
+			$label .= ' <span class="awaiting-mod"><span aria-hidden="true">' . esc_html( number_format_i18n( $new ) ) . '</span><span class="screen-reader-text">' . esc_html( $words ) . '</span></span>';
 		}
 	}
 	add_menu_page( $title, $label, EGNITECH_ONE_READ_MESSAGES, EGNITECH_ONE_MESSAGES_PAGE, 'egnitech_one_messages_page_html', 'dashicons-email-alt', 63 );

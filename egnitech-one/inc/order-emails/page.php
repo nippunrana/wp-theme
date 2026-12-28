@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /**
- * Order emails: their page in wp-admin, right below Contact messages. This file has the menu item, the
+ * Order emails: their page in wp-admin, inside Theme Options. This file has the menu item, the
  * frame of the page and the Journey tab. The page of one email is in editor.php, the Design tab in
  * design.php, and what the buttons do in save.php.
  *
@@ -32,19 +32,25 @@ function egnitech_one_emails_request(): array {
 }
 
 /**
- * Add the page to the admin menu, right under Contact messages (63).
+ * Add the page to the admin menu, inside Theme Options. Shop managers cannot open those, so for them it is
+ * an item of its own, under Contact messages (63).
  */
 function egnitech_one_add_emails_page(): void {
 	$title = __( 'Order emails', 'egnitech-one' );
-	add_menu_page( $title, $title, EGNITECH_ONE_EMAILS_CAPABILITY, EGNITECH_ONE_EMAILS_PAGE, 'egnitech_one_emails_page_html', 'dashicons-email-alt2', 64 );
+	if ( current_user_can( 'manage_options' ) ) {
+		add_submenu_page( EGNITECH_ONE_OPTIONS_SLUG, $title, $title, EGNITECH_ONE_EMAILS_CAPABILITY, EGNITECH_ONE_EMAILS_PAGE, 'egnitech_one_emails_page_html' );
+	} else {
+		add_menu_page( $title, $title, EGNITECH_ONE_EMAILS_CAPABILITY, EGNITECH_ONE_EMAILS_PAGE, 'egnitech_one_emails_page_html', 'dashicons-email-alt2', 64 );
+	}
 }
-add_action( 'admin_menu', 'egnitech_one_add_emails_page' );
+add_action( 'admin_menu', 'egnitech_one_add_emails_page', 11 ); // First after Theme Options.
 
 /**
  * Load the page's styles (those of Theme Options, of the visitor journeys report, and its own) and script.
  */
-function egnitech_one_load_emails_page_assets( string $hook ): void {
-	if ( 'toplevel_page_' . EGNITECH_ONE_EMAILS_PAGE !== $hook ) {
+function egnitech_one_load_emails_page_assets(): void {
+	global $plugin_page;
+	if ( EGNITECH_ONE_EMAILS_PAGE !== $plugin_page ) {
 		return;
 	}
 	foreach ( array( 'admin-options', 'admin-options-fields', 'admin-options-features', 'admin-journeys', 'admin-order-emails', 'admin-order-email-editor' ) as $name ) {

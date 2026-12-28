@@ -2,7 +2,7 @@
 
 Code: `inc/order-emails/` (start with `setup.php` and `catalog.php`), `assets/css/order-email.css` and `order-email-order.css`, the Order emails card of Theme Options > Email delivery, and the page of the same name in the admin menu.
 
-The owner asked for it on 27 Dec 2026: emails that make a small shop look like a big one, a page of its own with every design to look at, a journey they can change and add to, and nothing sent twice. The switch is off by default and the page stands right under Contact messages, both at their request. They left the rest to the developer, so the decisions below are the developer's unless they name the owner.
+The owner asked for it on 27 Dec 2026: emails that make a small shop look like a big one, a page of its own with every design to look at, a journey they can change and add to, and nothing sent twice. The switch is off by default at their request. The page stands inside Theme Options since 28 Dec 2026 (`theme-options.md`). They left the rest to the developer, so the decisions below are the developer's unless they name the owner.
 
 ## Who sends what
 

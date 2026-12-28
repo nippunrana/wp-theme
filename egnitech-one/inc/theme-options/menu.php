@@ -3,7 +3,8 @@ declare(strict_types=1);
 
 /**
  * Where Theme Options sits in wp-admin: its own menu item right under Appearance, a link to it
- * inside Appearance, and the address it had before, which still opens it.
+ * inside Appearance, and the address it had before, which still opens it. Order emails, Visitor
+ * journeys and Email log add themselves inside the item, in that order.
  *
  * @package EgniTech_One
  */
@@ -47,6 +48,7 @@ function egnitech_one_add_theme_page(): void {
 	$title = __( 'Theme Options', 'egnitech-one' );
 
 	add_menu_page( $title, $title, 'manage_options', EGNITECH_ONE_OPTIONS_SLUG, 'egnitech_one_options_page_html', egnitech_one_options_menu_icon(), 61 );
+	add_submenu_page( EGNITECH_ONE_OPTIONS_SLUG, $title, __( 'All options', 'egnitech-one' ), 'manage_options', EGNITECH_ONE_OPTIONS_SLUG, 'egnitech_one_options_page_html' );
 	add_theme_page( $title, $title, 'manage_options', 'admin.php?page=' . EGNITECH_ONE_OPTIONS_SLUG );
 }
 add_action( 'admin_menu', 'egnitech_one_add_theme_page' );

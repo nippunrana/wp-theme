@@ -15,6 +15,9 @@ Code: `inc/admin-options.php` (settings and sanitizers), `inc/theme-options/` (t
 ## The page
 
 - **It has its own menu item right under Appearance, and a link inside Appearance** (owner's request, 25 Dec 2026, because many users never look inside Appearance). **Never** move it back to Appearance alone.
+- **The theme's other pages stand inside that item; only Contact messages has one of its own** (owner's decision, 28 Dec 2026: with everything switched on there were five items, which was too many). **Never** give a new page its own item in the admin menu. Shop managers cannot open Theme Options, so for them alone Order emails is an item by itself.
+- **A number on a page inside, such as Email log's failed emails, must stand on Theme Options too.** The list inside is closed most of the time, and nobody would see it.
+- **Never write down the hook or screen id of a page inside.** WordPress makes it from the translated words "Theme Options", so it differs on a site in another language, and the page would lose its styles there. Use what `add_submenu_page()` returns, or `$plugin_page`.
 - **One Save button for the whole page, no autosave** (developer's choice, 25 Dec 2026). Every save rewrites every setting, and some changes clear the whole page cache.
 - **Print every setting through `egnitech_one_setting()` or a helper built on it** (`inc/theme-options/fields.php`). The search has no list of its own: it reads each setting's title, help and `words` from the page, so a setting printed any other way cannot be found. Put the everyday words an owner would type in `words`.
 - **Never let the search show what is typed in a password field.** It prints each setting's value beside its name, and `valueOf()` in `assets/js/admin-options-search.js` leaves those fields out.
