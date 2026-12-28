@@ -331,6 +331,8 @@ function egnitech_one_purge_shop_on_product_change( string $new_status, string $
 	}
 }
 add_action( 'transition_post_status', 'egnitech_one_purge_shop_on_product_change', 10, 3 );
+// Deleted for good at once, a product changes no status.
+add_action( 'deleted_post', static fn( int $post_id, WP_Post $post ) => egnitech_one_purge_shop_on_product_change( 'trash', $post->post_status, $post ), 10, 2 );
 
 // Cached shop pages carry the heading, so clear them when it changes.
 add_action( 'update_option_' . EGNITECH_ONE_SHOP_HEADING_OPTION, 'egnitech_one_purge_all_site_cache', 10, 0 );

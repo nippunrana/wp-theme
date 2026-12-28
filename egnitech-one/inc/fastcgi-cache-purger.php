@@ -253,7 +253,7 @@ function egnitech_one_purge_post_on_transition( string $new_status, string $old_
 	}
 
 	// 1. Purge the specific post/page URL
-	$post_url = get_permalink( $post->ID );
+	$post_url = get_permalink( $post );
 	if ( $post_url ) {
 		egnitech_one_purge_url( $post_url );
 	}
@@ -270,6 +270,35 @@ function egnitech_one_purge_post_on_transition( string $new_status, string $old_
 	}
 }
 add_action( 'transition_post_status', 'egnitech_one_purge_post_on_transition', 10, 3 );
+
+/**
+ * Purge the address a public post had before it was renamed, unpublished or moved to the bin. By then
+ * WordPress knows only the new address, and the old copy would stay public until nginx lets it expire.
+ *
+ * @param int     $post_id Post ID.
+ * @param WP_Post $after   The post now.
+ * @param WP_Post $before  The post before the change.
+ */
+function egnitech_one_purge_former_address( int $post_id, WP_Post $after, WP_Post $before ): void {
+	$former = 'publish' === $before->post_status ? (string) get_permalink( $before ) : '';
+	if ( '' !== $former && get_permalink( $after ) !== $former ) {
+		egnitech_one_purge_url( $former );
+	}
+}
+add_action( 'post_updated', 'egnitech_one_purge_former_address', 10, 3 );
+
+/**
+ * Purge for a public post that is deleted for good at once: without the bin, its status never changes.
+ *
+ * @param int     $post_id Post ID.
+ * @param WP_Post $post    The post as it was.
+ */
+function egnitech_one_purge_deleted_post( int $post_id, WP_Post $post ): void {
+	if ( 'publish' === $post->post_status ) {
+		egnitech_one_purge_post_on_transition( 'trash', 'publish', $post );
+	}
+}
+add_action( 'deleted_post', 'egnitech_one_purge_deleted_post', 10, 2 );
 
 /**
  * Clear the whole site's cache when the Dark Mode switch is saved with a new value,
