@@ -87,7 +87,7 @@ function egnitech_one_email_close( bool $is_shop, ?WC_Order $order ): void {
 function egnitech_one_email_hero( string $icon, string $headline, string $text ): void {
 	?>
 	<table role="presentation" class="disc disc--hero" cellpadding="0" cellspacing="0" border="0"><tr><td class="disc__cell disc__cell--hero" width="52" height="52" align="center" valign="middle"><?php echo egnitech_one_email_icon_on_accent( $icon, 26 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></td></tr></table>
-	<h1 class="headline"><?php echo esc_html( $headline ); ?></h1>
+	<h1 class="headline headline--hero"><?php echo esc_html( $headline ); ?></h1>
 	<div class="text"><?php echo egnitech_one_email_paragraphs( $text ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></div>
 	<?php
 }

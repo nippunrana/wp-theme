@@ -31,6 +31,7 @@ The owner asked for it on 27 Dec 2026: emails that make a small shop look like a
 ## The design
 
 - **What looks right in a browser can be wrong in Gmail or Outlook.** The head of `order-email.css` says what they drop. After a change, use "Send me a test" on an email's page and open it in the Gmail app, in light and dark mode.
+- **Never move the icon, the headline or the opening words back to the left** (owner's decision, 28 Dec 2026): the icon stood alone there and the rest of its row looked empty. A button right under them is centred too, the details of the order stay on the left.
 - **Never use a CSS class named `amount`**: WooCommerce puts it on every price.
 - **Never delete the pictures in `uploads/order-emails/`.** Emails in customers' inboxes load them from there. The same goes for `assets/images/email/`: **never** rename an icon.
 - **Gmail cuts an email at about 100 KB and hides the rest behind a link.** An order with many long product names came to 36 KB (28 Dec 2026). **Never** put pictures into the HTML itself.
