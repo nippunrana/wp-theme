@@ -53,22 +53,29 @@ function egnitech_one_email_open( string $title, string $preview, ?WC_Order $ord
 }
 
 /**
+ * Whether something stands at the end of the email being built: not when it is switched off for every
+ * email under Design, or for this one on its own page.
+ *
+ * @param string $what One of egnitech_one_email_end().
+ */
+function egnitech_one_email_ends_with( string $what ): bool {
+	return egnitech_one_email_design()[ $what ] && ! in_array( "end-$what", egnitech_one_email_in_hand()['hide'] ?? array(), true );
+}
+
+/**
  * Close the card, and add what stands under every email: help and promises for a customer, and who
  * sent it.
  *
  * @param bool $is_shop Whether the email goes to the shop itself.
  */
 function egnitech_one_email_close( bool $is_shop, ?WC_Order $order ): void {
-	$design = egnitech_one_email_design();
 	?>
 		</td></tr>
 	</table>
 	<?php
 	if ( ! $is_shop ) {
-		if ( $design['help'] ) {
-			egnitech_one_email_help( $order );
-		}
-		if ( $design['promises'] ) {
+		egnitech_one_email_help( $order );
+		if ( egnitech_one_email_ends_with( 'promises' ) ) {
 			egnitech_one_email_promises();
 		}
 	}
@@ -250,7 +257,8 @@ function egnitech_one_email_stock( array $stock ): void {
 
 /**
  * How to reach the shop, with the number and the address written out: a buyer who cannot see whom to
- * call trusts an email less. Only what the shop filled in under Footer & contact.
+ * call trusts an email less. Only what the shop filled in under Footer & contact. The closing message
+ * stands here too, and stays when the ways to reach the shop are switched off.
  */
 function egnitech_one_email_help( ?WC_Order $order ): void {
 	$details = egnitech_one_get_store_details();
@@ -265,6 +273,9 @@ function egnitech_one_email_help( ?WC_Order $order ): void {
 	}
 	if ( '' !== $details['email'] ) {
 		$ways[] = array( 'mail', __( 'Email', 'egnitech-one' ), $details['email'], 'mailto:' . $details['email'] );
+	}
+	if ( ! egnitech_one_email_ends_with( 'help' ) ) {
+		$ways = array();
 	}
 	if ( ! $ways && '' === $closing ) {
 		return;
@@ -322,12 +333,11 @@ function egnitech_one_email_promises(): void {
  * Who sent the email and why.
  */
 function egnitech_one_email_footer( bool $is_shop, ?WC_Order $order ): void {
-	$design  = egnitech_one_email_design();
 	$shop    = get_bloginfo( 'name', 'display' );
 	$host    = (string) preg_replace( '/^www\./', '', (string) wp_parse_url( home_url(), PHP_URL_HOST ) );
-	$address = $design['address'] ? egnitech_one_get_store_details()['address'] : '';
+	$address = egnitech_one_email_ends_with( 'address' ) ? egnitech_one_get_store_details()['address'] : '';
 	$links   = array();
-	foreach ( $is_shop || ! $design['links'] ? array() : array_slice( egnitech_one_footer_help_pages(), 0, 4, true ) as $url => $title ) {
+	foreach ( $is_shop || ! egnitech_one_email_ends_with( 'links' ) ? array() : array_slice( egnitech_one_footer_help_pages(), 0, 4, true ) as $url => $title ) {
 		$links[] = '<a class="quiet" href="' . esc_url( $url ) . '">' . esc_html( $title ) . '</a>';
 	}
 

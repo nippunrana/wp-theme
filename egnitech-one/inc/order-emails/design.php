@@ -53,11 +53,8 @@ function egnitech_one_render_email_design( array $journey ): void {
  * @param array<string, mixed> $design
  */
 function egnitech_one_render_email_design_fields( array $design ): void {
-	$accent   = egnitech_one_site_accent();
-	$details  = egnitech_one_get_store_details();
-	$contacts = array_unique( array_filter( array( $details['whatsapp'], $details['phone'], $details['email'] ) ) );
-	$promises = array_filter( array_column( $details['promises'], 'title' ) );
-	$logo     = (string) wp_get_attachment_image_url( $design['logo'], 'medium' );
+	$accent = egnitech_one_site_accent();
+	$logo   = (string) wp_get_attachment_image_url( $design['logo'], 'medium' );
 
 	egnitech_one_setting(
 		array( 'id' => 'look-logo', 'title' => __( 'Logo', 'egnitech-one' ), 'help' => esc_html__( 'Empty uses the logo of your site. Choose a PNG or JPG: email apps cannot show an SVG.', 'egnitech-one' ) ),
@@ -78,10 +75,9 @@ function egnitech_one_render_email_design_fields( array $design ): void {
 	);
 	egnitech_one_design_switch( 'photos', $design['photos'], __( 'Product photos', 'egnitech-one' ), esc_html__( 'Next to each product in the order.', 'egnitech-one' ) );
 	egnitech_one_design_switch( 'progress', $design['progress'], __( 'Order progress', 'egnitech-one' ), esc_html__( 'Confirmed, Packing, On its way, Delivered.', 'egnitech-one' ) );
-	egnitech_one_design_switch( 'help', $design['help'], __( 'Ways to reach you', 'egnitech-one' ), egnitech_one_store_details_note( $contacts ? implode( ', ', $contacts ) : '' ) );
-	egnitech_one_design_switch( 'promises', $design['promises'], __( 'Your promises', 'egnitech-one' ), egnitech_one_store_details_note( implode( ', ', $promises ) ) );
-	egnitech_one_design_switch( 'address', $design['address'], __( 'Your shop\'s address', 'egnitech-one' ), egnitech_one_store_details_note( (string) preg_replace( '/,?\s*\n\s*/', ', ', $details['address'] ) ) );
-	egnitech_one_design_switch( 'links', $design['links'], __( 'Links to your pages', 'egnitech-one' ), esc_html__( 'At the end of an email to a customer: up to four of your pages, such as shipping, returns and contact.', 'egnitech-one' ) );
+	foreach ( egnitech_one_email_end_names() as $name => [ $title, $help ] ) {
+		egnitech_one_design_switch( $name, $design[ $name ], $title, $help );
+	}
 	egnitech_one_setting(
 		array( 'id' => 'look-closing', 'title' => __( 'Closing message', 'egnitech-one' ), 'for' => 'look-closing-text', 'help' => esc_html__( 'At the end of every email to a customer, e.g. "We never ask for your card PIN, UPI PIN or bank password." Empty shows nothing.', 'egnitech-one' ) ),
 		static function () use ( $design ): void {
@@ -89,6 +85,24 @@ function egnitech_one_render_email_design_fields( array $design ): void {
 			<textarea class="egnitech-input" id="look-closing-text" name="look[closing]" rows="3"><?php echo esc_textarea( $design['closing'] ); ?></textarea>
 			<?php
 		}
+	);
+}
+
+/**
+ * What stands at the end of the emails, as the shop reads it.
+ *
+ * @return array<string, array{string, string}> Name from egnitech_one_email_end() => title, what it shows
+ *         now. The second is escaped.
+ */
+function egnitech_one_email_end_names(): array {
+	$details  = egnitech_one_get_store_details();
+	$contacts = array_unique( array_filter( array( $details['whatsapp'], $details['phone'], $details['email'] ) ) );
+	$promises = array_filter( array_column( $details['promises'], 'title' ) );
+	return array(
+		'help'     => array( __( 'Ways to reach you', 'egnitech-one' ), egnitech_one_store_details_note( implode( ', ', $contacts ) ) ),
+		'promises' => array( __( 'Your promises', 'egnitech-one' ), egnitech_one_store_details_note( implode( ', ', $promises ) ) ),
+		'address'  => array( __( 'Your shop\'s address', 'egnitech-one' ), egnitech_one_store_details_note( (string) preg_replace( '/,?\s*\n\s*/', ', ', $details['address'] ) ) ),
+		'links'    => array( __( 'Links to your pages', 'egnitech-one' ), esc_html__( 'At the end of an email to a customer: up to four of your pages, such as shipping, returns and contact.', 'egnitech-one' ) ),
 	);
 }
 

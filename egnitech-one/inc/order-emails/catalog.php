@@ -76,7 +76,8 @@ function egnitech_one_email_stages(): array {
  * - "wait":  how long after that moment. "only": which orders, by payment.
  * - "link":  where the button leads (words.php). "step": how far the progress line is.
  * - "parts": what is printed under the words, in this order (parts.php and parts-order.php).
- * - "needs": the parts the shop cannot hide, because the email is of no use without them.
+ * - "needs": the parts the shop cannot hide, because the email is of no use without them. "hide": the parts
+ *            it hides, with "end-" before the name of one that stands at the end (journey.php).
  * - "instead": other words where they fit better: "no-parcel" for an order with nothing to send, such as a
  *            download, "not-paid" for one that was never paid, and "no-password" for a new customer who
  *            still has to choose one.
@@ -403,6 +404,7 @@ function egnitech_one_standard_emails(): array {
 			'fixed'    => true,
 			'icon'     => 'boxes',
 			'parts'    => array( 'stock', 'button' ),
+			'needs'    => array( 'stock' ),
 			'link'     => 'edit-product',
 			'subject'  => '{stock_headline}',
 			'preview'  => '{stock_text}',

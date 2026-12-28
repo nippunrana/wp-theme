@@ -102,12 +102,8 @@ function egnitech_one_render_email_editor( string $id, array $email ): void {
 		<div class="egnitech-editor__fields">
 			<?php
 			egnitech_one_render_email_timing( $email );
-			if ( $email['fixed'] ) {
-				egnitech_one_render_fixed_words();
-			} else {
-				egnitech_one_render_email_words( $id, $email );
-				egnitech_one_render_email_parts( $email );
-			}
+			$email['fixed'] ? egnitech_one_render_fixed_words() : egnitech_one_render_email_words( $id, $email );
+			egnitech_one_render_email_parts( $email );
 			egnitech_one_render_email_buttons( $id, $email );
 			?>
 		</div>
@@ -239,43 +235,53 @@ function egnitech_one_render_email_words( string $id, array $email ): void {
 /**
  * The parts an email can have under its words, as the shop reads them.
  *
- * @return array<string, array{string, string}> Part => name, what it shows.
+ * @return array<string, array{string, string}> Part => name, what it shows. The second is escaped.
  */
 function egnitech_one_email_part_names(): array {
 	return array(
-		'progress' => array( __( 'Order progress', 'egnitech-one' ), egnitech_one_email_design()['progress'] ? __( 'Confirmed, Packing, On its way, Delivered.', 'egnitech-one' ) : __( 'Switched off for every email under Design.', 'egnitech-one' ) ),
+		'progress' => array( __( 'Order progress', 'egnitech-one' ), esc_html__( 'Confirmed, Packing, On its way, Delivered.', 'egnitech-one' ) ),
 		'button'   => array( __( 'Button', 'egnitech-one' ), '' ),
-		'payment'  => array( __( 'Payment', 'egnitech-one' ), __( 'What is paid or still to pay, and how.', 'egnitech-one' ) ),
-		'tracking' => array( __( 'Parcel and tracking number', 'egnitech-one' ), __( 'With the customer\'s address and the button to follow the parcel.', 'egnitech-one' ) ),
-		'items'    => array( __( 'Products', 'egnitech-one' ), __( 'What was ordered, without the total.', 'egnitech-one' ) ),
-		'order'    => array( __( 'Products and total', 'egnitech-one' ), __( 'What was ordered, delivery and the total.', 'egnitech-one' ) ),
-		'address'  => array( __( 'Customer\'s address', 'egnitech-one' ), __( 'Where the order goes, with the phone number.', 'egnitech-one' ) ),
-		'review'   => array( __( 'Product and stars', 'egnitech-one' ), __( 'Each star opens the review form.', 'egnitech-one' ) ),
+		'payment'  => array( __( 'Payment', 'egnitech-one' ), esc_html__( 'What is paid or still to pay, and how.', 'egnitech-one' ) ),
+		'tracking' => array( __( 'Parcel and tracking number', 'egnitech-one' ), esc_html__( 'With the customer\'s address and the button to follow the parcel.', 'egnitech-one' ) ),
+		'items'    => array( __( 'Products', 'egnitech-one' ), esc_html__( 'What was ordered, without the total.', 'egnitech-one' ) ),
+		'order'    => array( __( 'Products and total', 'egnitech-one' ), esc_html__( 'What was ordered, delivery and the total.', 'egnitech-one' ) ),
+		'address'  => array( __( 'Customer\'s address', 'egnitech-one' ), esc_html__( 'Where the order goes, with the phone number.', 'egnitech-one' ) ),
+		'review'   => array( __( 'Product and stars', 'egnitech-one' ), esc_html__( 'Each star opens the review form.', 'egnitech-one' ) ),
 		'refund'   => array( __( 'Refunded amount', 'egnitech-one' ), '' ),
-		'note'     => array( __( 'Your note', 'egnitech-one' ), __( 'What you wrote on the order.', 'egnitech-one' ) ),
+		'note'     => array( __( 'Your note', 'egnitech-one' ), esc_html__( 'What you wrote on the order.', 'egnitech-one' ) ),
+		'stock'    => array( __( 'Product', 'egnitech-one' ), esc_html__( 'With how many are left.', 'egnitech-one' ) ),
 	);
 }
 
 /**
- * Print the card with a switch for each part of an email.
+ * Print the card with a switch for each part of an email, in the order they stand in it.
  *
  * @param array<string, mixed> $email An email of the journey.
  */
 function egnitech_one_render_email_parts( array $email ): void {
-	$names = egnitech_one_email_part_names();
+	$design = egnitech_one_email_design();
+	$names  = egnitech_one_email_part_names();
+	$ends   = egnitech_one_email_end_names();
+	$is_on  = static fn( string $part ): bool => ! in_array( $part, $email['hide'], true );
+	$off    = esc_html__( 'Switched off for every email under Design.', 'egnitech-one' );
 	?>
 	<div class="egnitech-card">
 		<div class="egnitech-card__head">
 			<h3 class="egnitech-card__title"><?php esc_html_e( 'What it shows', 'egnitech-one' ); ?></h3>
-			<p class="egnitech-card__help"><?php esc_html_e( 'The end of the email, such as your shop\'s address, is the same in every email.', 'egnitech-one' ); ?> <a href="<?php echo esc_url( egnitech_one_emails_url( array( 'tab' => 'design' ) ) ); ?>"><?php esc_html_e( 'Change it under Design', 'egnitech-one' ); ?></a></p>
+			<p class="egnitech-card__help"><?php esc_html_e( 'For this email only.', 'egnitech-one' ); ?> <a href="<?php echo esc_url( egnitech_one_emails_url( array( 'tab' => 'design' ) ) ); ?>"><?php esc_html_e( 'Switch something off in every email', 'egnitech-one' ); ?></a></p>
 		</div>
 		<?php
 		if ( $email['own'] ) {
 			egnitech_one_email_part_switch( 'items', 'fields[items]', $names['items'], $email['items'] );
 		} else {
 			foreach ( $email['parts'] as $part ) {
-				egnitech_one_email_part_switch( $part, "fields[show][$part]", $names[ $part ], ! in_array( $part, $email['hide'], true ), in_array( $part, $email['needs'], true ) );
+				[ $title, $help ] = $names[ $part ];
+				egnitech_one_email_part_switch( $part, "fields[show][$part]", array( $title, 'progress' === $part && ! $design['progress'] ? $off : $help ), $is_on( $part ), in_array( $part, $email['needs'], true ) );
 			}
+		}
+		foreach ( egnitech_one_email_end( $email ) as $end ) {
+			[ $title, $help ] = $ends[ $end ];
+			egnitech_one_email_part_switch( "end-$end", "fields[show][end-$end]", array( $title, $design[ $end ] ? $help : $off ), $is_on( "end-$end" ) );
 		}
 		?>
 	</div>
@@ -283,19 +289,20 @@ function egnitech_one_render_email_parts( array $email ): void {
 }
 
 /**
- * Print the switch of one part, or that it is always there.
+ * Print the switch of one part, or that it is always there. A switch that is off is sent as '', so that a
+ * page that was opened before a part existed does not switch it off.
  *
- * @param array{string, string} $words Its name and what it shows.
+ * @param array{string, string} $words Its name and what it shows. The second is escaped.
  */
 function egnitech_one_email_part_switch( string $part, string $field, array $words, bool $is_on, bool $is_needed = false ): void {
 	egnitech_one_setting(
-		array( 'id' => "part-$part", 'title' => $words[0], 'help' => esc_html( $words[1] ) ) + ( $is_needed ? array() : array( 'for' => "part-$part-on" ) ),
+		array( 'id' => "part-$part", 'title' => $words[0], 'help' => $words[1] ) + ( $is_needed ? array() : array( 'for' => "part-$part-on" ) ),
 		static function () use ( $part, $field, $is_on, $is_needed ): void {
 			if ( $is_needed ) {
 				echo '<span class="egnitech-mail__always">' . esc_html__( 'Always shown', 'egnitech-one' ) . '</span>';
 				return;
 			}
-			printf( '<input type="checkbox" class="egnitech-switch" id="part-%1$s-on" name="%2$s" value="1" %3$s />', esc_attr( $part ), esc_attr( $field ), checked( $is_on, true, false ) );
+			printf( '<input type="hidden" name="%2$s" value="" /><input type="checkbox" class="egnitech-switch" id="part-%1$s-on" name="%2$s" value="1" %3$s />', esc_attr( $part ), esc_attr( $field ), checked( $is_on, true, false ) );
 		}
 	);
 }

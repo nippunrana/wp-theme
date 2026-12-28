@@ -71,8 +71,11 @@ function egnitech_one_read_email_form( array $email, array $posted ): array {
 		);
 	}
 
-	// Saved is what is hidden, so that a part the theme adds later shows up.
-	$form['hide'] = array_values( array_diff( $email['parts'], $email['needs'], array_keys( (array) ( $posted['show'] ?? array() ) ) ) );
+	// Saved is what is hidden, so that a part the theme adds later shows up. An own email has "items" for its products.
+	$parts        = $email['own'] ? array() : array_diff( $email['parts'], $email['needs'] );
+	$ends         = array_map( static fn( string $end ): string => "end-$end", egnitech_one_email_end( $email ) );
+	$show         = is_array( $posted['show'] ?? null ) ? $posted['show'] : array();
+	$form['hide'] = array_values( array_filter( array( ...$parts, ...$ends ), static fn( string $part ): bool => '' === ( $show[ $part ] ?? '1' ) ) );
 
 	// An email without a subject or a headline is no email: empty ones give the standard words back. So does
 	// a button that has to be there.
@@ -80,13 +83,12 @@ function egnitech_one_read_email_form( array $email, array $posted ): array {
 		$form[ $word ] = '' === $form[ $word ] ? $email[ $word ] : $form[ $word ];
 	}
 	if ( $email['fixed'] ) {
-		$form = array_intersect_key( $form, array( 'off' => 1 ) );
+		$form = array_intersect_key( $form, array( 'off' => 1, 'hide' => 1 ) );
 	}
 	if ( 'status' !== $email['sent'] ) {
 		unset( $form['wait'], $form['only'] );
 	}
 	if ( $email['own'] ) {
-		unset( $form['hide'] ); // It has "items" instead.
 		return $form;
 	}
 	return array_filter( $form, static fn( mixed $value, string $field ): bool => $value !== $email[ $field ], ARRAY_FILTER_USE_BOTH );

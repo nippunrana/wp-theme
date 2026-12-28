@@ -75,6 +75,17 @@ function egnitech_one_email_stage_at( string $status ): string {
 }
 
 /**
+ * What stands at the end of an email, under the names the design settings have for it. The shop's own
+ * emails can go to a customer or to the shop, so they have all of it.
+ *
+ * @param array<string, mixed> $email An email of the journey.
+ * @return list<string>
+ */
+function egnitech_one_email_end( array $email ): array {
+	return 'shop' === $email['to'] && ! $email['own'] ? array( 'address' ) : array( 'help', 'promises', 'address', 'links' );
+}
+
+/**
  * The moments the shop can add an email at: every order status there is, also those of other plugins.
  *
  * @return array<string, string> Status => name.

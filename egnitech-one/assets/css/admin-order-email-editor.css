@@ -92,6 +92,7 @@
 
 /* Only the fields that count for what is chosen. */
 .egnitech-editor:has(#email-to option[value="customer"]:checked) .is-for-shop,
+.egnitech-editor:has(#email-to option[value="shop"]:checked) :is(#part-end-help, #part-end-promises, #part-end-links),
 .egnitech-editor:has(#email-link option[value=""]:checked) .is-for-button,
 .egnitech-editor:not(:has(#email-link option[value="address"]:checked)) .is-for-address,
 .egnitech-editor:not(:has(#email-at option[value="pending"]:checked)) .is-for-pending {
