@@ -53,6 +53,11 @@ if ( ! function_exists( 'egnitech_one_smtp_init' ) ) {
 		$phpmailer->Username   = (string) $user;
 		$phpmailer->Password   = (string) $pass;
 		$phpmailer->SMTPSecure = ( 'none' === $encryption ) ? '' : (string) $encryption;
+
+		// PHPMailer waits five minutes, and the shopper at the checkout with it. The second limit is for a server
+		// that takes the connection and then says nothing.
+		$phpmailer->Timeout                      = 20;
+		$phpmailer->getSMTPInstance()->Timelimit = 20;
 	}
 }
 add_action( 'phpmailer_init', 'egnitech_one_smtp_init' );
