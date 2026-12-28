@@ -49,8 +49,7 @@ if ( ! function_exists( 'egnitech_one_dequeue_bloat' ) ) {
 		remove_action( 'admin_print_scripts', 'print_emoji_detection_script' );
 		remove_action( 'admin_print_styles', 'print_emoji_styles' );
 
-		// Remove wlwmanifest and rsd_link.
-		remove_action( 'wp_head', 'wlwmanifest_link' );
+		// Remove rsd_link.
 		remove_action( 'wp_head', 'rsd_link' );
 
 		// Remove WordPress version from head.
