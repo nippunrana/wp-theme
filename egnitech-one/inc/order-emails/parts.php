@@ -100,10 +100,11 @@ function egnitech_one_email_hero( string $icon, string $headline, string $text )
 }
 
 /**
- * Plain text as paragraphs, with web and email addresses made into links.
+ * Plain text as paragraphs, with web and email addresses made into links: those in the shop's own words,
+ * not those in a value (egnitech_one_mark_value()).
  */
 function egnitech_one_email_paragraphs( string $text ): string {
-	return make_clickable( wpautop( esc_html( $text ) ) );
+	return str_replace( EGNITECH_ONE_EMAIL_VALUE_MARK, '', make_clickable( wpautop( esc_html( $text ) ) ) );
 }
 
 /**

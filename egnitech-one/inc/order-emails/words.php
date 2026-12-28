@@ -11,6 +11,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/** Stands inside a value while links are made: a character that is kept for private use and never typed. */
+const EGNITECH_ONE_EMAIL_VALUE_MARK = "\u{E000}";
+
 /**
  * The placeholders the shop can use in its own words.
  *
@@ -100,7 +103,15 @@ function egnitech_one_fill_words( string $words, array $values ): string {
 }
 
 /**
- * An email's words, filled in.
+ * Mark a value so that a web or email address in it stays plain text. A customer can type one as their
+ * name, and the email goes to whoever they say. egnitech_one_email_paragraphs() takes the marks out.
+ */
+function egnitech_one_mark_value( string $value ): string {
+	return (string) preg_replace( '/(?=[:.@])/', EGNITECH_ONE_EMAIL_VALUE_MARK, $value );
+}
+
+/**
+ * An email's words, filled in. The text is for egnitech_one_email_paragraphs(), which makes links in it.
  *
  * @param array<string, mixed>  $email  An email of the journey.
  * @param array<string, mixed>  $about  What it is about.
@@ -119,7 +130,9 @@ function egnitech_one_email_words( array $email, array $about, array $values ): 
 		// The shop's own words are never replaced.
 		$words = array_merge( $words, array_diff_key( $email['instead'][ $case ] ?? array(), array_flip( $email['changed'] ) ) );
 	}
-	return array_map( static fn( string $line ): string => egnitech_one_fill_words( $line, $values ), $words );
+	$text  = egnitech_one_fill_words( $words['text'], array_map( 'egnitech_one_mark_value', $values ) );
+	$words = array_map( static fn( string $line ): string => egnitech_one_fill_words( $line, $values ), $words );
+	return array( 'text' => $text ) + $words;
 }
 
 /**
