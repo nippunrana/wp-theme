@@ -89,11 +89,12 @@ function egnitech_one_shop_name_parts( WC_Product $product ): array {
 }
 
 /**
- * The line under a product's name: the second half of its name, else its short description.
+ * The line under a product's name: the second half of its name, else its short description. Never the
+ * short description of a product behind a password, whoever asks: this page is cached for everyone.
  */
 function egnitech_one_shop_product_line( WC_Product $product ): string {
 	$line = egnitech_one_shop_name_parts( $product )[1];
-	return '' !== $line ? $line : wp_trim_words( wp_strip_all_tags( $product->get_short_description() ), 18 );
+	return '' !== $line || '' !== $product->get_post_password() ? $line : wp_trim_words( wp_strip_all_tags( $product->get_short_description() ), 18 );
 }
 
 /**

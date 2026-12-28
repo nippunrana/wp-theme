@@ -698,7 +698,7 @@ if ( ! function_exists( 'egnitech_one_render_product_short_description_block' ) 
 			$post_id = $block['context']['postId'] ?? get_the_ID();
 			if ( $post_id ) {
 				$post = get_post( $post_id );
-				if ( $post && 'product' === $post->post_type ) {
+				if ( $post && 'product' === $post->post_type && ! post_password_required( $post ) ) {
 					$excerpt = (string) $post->post_excerpt;
 					if ( '' === trim( $excerpt ) ) {
 						return '';
