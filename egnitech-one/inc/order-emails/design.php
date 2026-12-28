@@ -80,6 +80,8 @@ function egnitech_one_render_email_design_fields( array $design ): void {
 	egnitech_one_design_switch( 'progress', $design['progress'], __( 'Order progress', 'egnitech-one' ), esc_html__( 'Confirmed, Packing, On its way, Delivered.', 'egnitech-one' ) );
 	egnitech_one_design_switch( 'help', $design['help'], __( 'Ways to reach you', 'egnitech-one' ), egnitech_one_store_details_note( $contacts ? implode( ', ', $contacts ) : '' ) );
 	egnitech_one_design_switch( 'promises', $design['promises'], __( 'Your promises', 'egnitech-one' ), egnitech_one_store_details_note( implode( ', ', $promises ) ) );
+	egnitech_one_design_switch( 'address', $design['address'], __( 'Your shop\'s address', 'egnitech-one' ), egnitech_one_store_details_note( (string) preg_replace( '/,?\s*\n\s*/', ', ', $details['address'] ) ) );
+	egnitech_one_design_switch( 'links', $design['links'], __( 'Links to your pages', 'egnitech-one' ), esc_html__( 'At the end of an email to a customer: up to four of your pages, such as shipping, returns and contact.', 'egnitech-one' ) );
 	egnitech_one_setting(
 		array( 'id' => 'look-closing', 'title' => __( 'Closing message', 'egnitech-one' ), 'for' => 'look-closing-text', 'help' => esc_html__( 'At the end of every email to a customer, e.g. "We never ask for your card PIN, UPI PIN or bank password." Empty shows nothing.', 'egnitech-one' ) ),
 		static function () use ( $design ): void {

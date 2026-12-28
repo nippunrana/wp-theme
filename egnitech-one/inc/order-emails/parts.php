@@ -322,11 +322,12 @@ function egnitech_one_email_promises(): void {
  * Who sent the email and why.
  */
 function egnitech_one_email_footer( bool $is_shop, ?WC_Order $order ): void {
+	$design  = egnitech_one_email_design();
 	$shop    = get_bloginfo( 'name', 'display' );
 	$host    = (string) preg_replace( '/^www\./', '', (string) wp_parse_url( home_url(), PHP_URL_HOST ) );
-	$address = egnitech_one_get_store_details()['address'];
+	$address = $design['address'] ? egnitech_one_get_store_details()['address'] : '';
 	$links   = array();
-	foreach ( $is_shop ? array() : array_slice( egnitech_one_footer_help_pages(), 0, 4, true ) as $url => $title ) {
+	foreach ( $is_shop || ! $design['links'] ? array() : array_slice( egnitech_one_footer_help_pages(), 0, 4, true ) as $url => $title ) {
 		$links[] = '<a class="quiet" href="' . esc_url( $url ) . '">' . esc_html( $title ) . '</a>';
 	}
 

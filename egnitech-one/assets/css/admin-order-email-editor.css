@@ -98,6 +98,12 @@
 	display: none;
 }
 
+/* The switches for what an email shows. */
+.egnitech-editor__fields .egnitech-card .egnitech-setting {
+	grid-template-columns: minmax(0, 1fr) auto;
+	gap: 16px;
+}
+
 .egnitech-placeholders {
 	display: flex;
 	flex-wrap: wrap;

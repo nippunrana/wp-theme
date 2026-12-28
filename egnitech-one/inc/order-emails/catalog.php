@@ -76,6 +76,7 @@ function egnitech_one_email_stages(): array {
  * - "wait":  how long after that moment. "only": which orders, by payment.
  * - "link":  where the button leads (words.php). "step": how far the progress line is.
  * - "parts": what is printed under the words, in this order (parts.php and parts-order.php).
+ * - "needs": the parts the shop cannot hide, because the email is of no use without them.
  * - "instead": other words where they fit better: "no-parcel" for an order with nothing to send, such as a
  *            download, "not-paid" for one that was never paid, and "no-password" for a new customer who
  *            still has to choose one.
@@ -179,6 +180,7 @@ function egnitech_one_standard_emails(): array {
 			'wait'     => array( 7, 'days' ),
 			'icon'     => 'star',
 			'parts'    => array( 'review' ),
+			'needs'    => array( 'review', 'button' ),
 			'link'     => 'review',
 			'subject'  => __( 'How is your {first_item}?', 'egnitech-one' ),
 			'preview'  => __( 'Two honest lines from you help the next buyer.', 'egnitech-one' ),
@@ -195,6 +197,7 @@ function egnitech_one_standard_emails(): array {
 			'from'     => array( 'pending', 'failed', 'cancelled' ),
 			'icon'     => 'clock',
 			'parts'    => array( 'payment', 'button', 'order', 'address' ),
+			'needs'    => array( 'payment' ),
 			'link'     => 'order',
 			'subject'  => __( 'Order #{order_number}: waiting for your payment', 'egnitech-one' ),
 			'preview'  => __( 'Your items are set aside. Here is how to pay {total}.', 'egnitech-one' ),
@@ -210,6 +213,7 @@ function egnitech_one_standard_emails(): array {
 			'at'       => array( 'failed' ),
 			'icon'     => 'alert',
 			'parts'    => array( 'button', 'items' ),
+			'needs'    => array( 'button' ),
 			'link'     => 'pay',
 			'subject'  => __( 'Your payment did not go through', 'egnitech-one' ),
 			'preview'  => __( 'Order #{order_number} is saved. You can pay again now.', 'egnitech-one' ),
@@ -293,6 +297,7 @@ function egnitech_one_standard_emails(): array {
 			'at'       => array( EGNITECH_ONE_RTO_STATUS ),
 			'icon'     => 'package',
 			'parts'    => array( 'button', 'items', 'address' ),
+			'needs'    => array( 'address' ),
 			'link'     => 'send-again',
 			'subject'  => __( 'Your parcel came back to us', 'egnitech-one' ),
 			'preview'  => __( 'The courier could not deliver order #{order_number}. Do you still want it?', 'egnitech-one' ),
@@ -308,6 +313,7 @@ function egnitech_one_standard_emails(): array {
 			'wc'       => array( 'customer_note' ),
 			'icon'     => 'message',
 			'parts'    => array( 'note', 'button', 'items' ),
+			'needs'    => array( 'note' ),
 			'link'     => 'order',
 			'subject'  => __( 'A message about order #{order_number}', 'egnitech-one' ),
 			'preview'  => '{note}',
@@ -340,6 +346,7 @@ function egnitech_one_standard_emails(): array {
 			'wc'       => array( 'customer_invoice' ),
 			'icon'     => 'receipt',
 			'parts'    => array( 'payment', 'button', 'order', 'address' ),
+			'needs'    => array( 'button' ),
 			'link'     => 'pay',
 			'subject'  => __( 'Order #{order_number} is ready to pay', 'egnitech-one' ),
 			'preview'  => __( '{items}: {total}. Pay and we start packing.', 'egnitech-one' ),
@@ -355,6 +362,7 @@ function egnitech_one_standard_emails(): array {
 			'wc'       => array( 'customer_new_account' ),
 			'icon'     => 'user',
 			'parts'    => array( 'button' ),
+			'needs'    => array( 'button' ),
 			'link'     => 'account',
 			'subject'  => __( 'Welcome to {shop_name}', 'egnitech-one' ),
 			'preview'  => __( 'Your account is ready. See all your orders in one place.', 'egnitech-one' ),
@@ -378,6 +386,7 @@ function egnitech_one_standard_emails(): array {
 			'wc'       => array( 'customer_reset_password' ),
 			'icon'     => 'key',
 			'parts'    => array( 'button' ),
+			'needs'    => array( 'button' ),
 			'link'     => 'password',
 			'subject'  => __( 'Set a new password', 'egnitech-one' ),
 			'preview'  => __( 'The button inside works for one day. Not you? Ignore this email.', 'egnitech-one' ),
@@ -432,6 +441,8 @@ function egnitech_one_complete_email( array $email ): array {
 		'icon'      => 'mail',
 		'step'      => 0,
 		'parts'     => array(),
+		'needs'     => array(),
+		'hide'      => array(),
 		'link'      => '',
 		'address'   => '',
 		'subject'   => '',

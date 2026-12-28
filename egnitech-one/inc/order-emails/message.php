@@ -84,6 +84,8 @@ function egnitech_one_build_email( array $email, array $about, WC_Email $sender 
 	$values = egnitech_one_email_values( $email, $about );
 	$words  = egnitech_one_email_words( $email, $about, $values );
 	$level  = ob_get_level();
+
+	$email['parts'] = array_diff( $email['parts'], $email['hide'] );
 	egnitech_one_email_in_hand( $email );
 	try {
 		$html = egnitech_one_email_html( $email, $about, $words, $sender );

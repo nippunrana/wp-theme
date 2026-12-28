@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * The design settings with the theme's defaults filled in.
  *
- * @return array{logo: int, color: string, photos: bool, progress: bool, help: bool, promises: bool, closing: string}
+ * @return array{logo: int, color: string, photos: bool, progress: bool, help: bool, promises: bool, address: bool, links: bool, closing: string}
  */
 function egnitech_one_email_design(): array {
 	return (array) egnitech_one_get_option( EGNITECH_ONE_EMAIL_DESIGN_OPTION, array() ) + array(
@@ -28,6 +28,8 @@ function egnitech_one_email_design(): array {
 		'progress' => true,
 		'help'     => true,
 		'promises' => true,
+		'address'  => true,
+		'links'    => true,
 		'closing'  => '',
 	);
 }

@@ -33,6 +33,8 @@ The owner asked for it on 27 Dec 2026: emails that make a small shop look like a
 - **What looks right in a browser can be wrong in Gmail or Outlook.** The head of `order-email.css` says what they drop. After a change, use "Send me a test" on an email's page and open it in the Gmail app, in light and dark mode.
 - **Never move the icon or the headline back to the left** (owner's decision, 28 Dec 2026): the icon stood alone there and the rest of its row looked empty. A button right under them is centred too, the details of the order stay on the left.
 - **The opening words are centred on a computer and on the left on phones. Never make the two the same**: the owner saw them centred on a phone, did not like it, and chose this from three versions (28 Dec 2026).
+- **Everything an email can show is on until the shop switches it off. What only one email has is switched on that email's page, what stands under every email on the Design tab** (owner's request, 28 Dec 2026).
+- **Never take a part out of an email's `needs` in `catalog.php`**: the shop could then hide it, and nobody could set a new password without the button, or pay by bank transfer without the account number.
 - **Never use a CSS class named `amount`**: WooCommerce puts it on every price.
 - **Never delete the pictures in `uploads/order-emails/`.** Emails in customers' inboxes load them from there. The same goes for `assets/images/email/`: **never** rename an icon.
 - **Gmail cuts an email at about 100 KB and hides the rest behind a link.** An order with many long product names came to 36 KB (28 Dec 2026). **Never** put pictures into the HTML itself.

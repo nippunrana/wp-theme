@@ -71,8 +71,12 @@ function egnitech_one_read_email_form( array $email, array $posted ): array {
 		);
 	}
 
-	// An email without a subject or a headline is no email: empty ones give the standard words back.
-	foreach ( array( 'subject', 'headline' ) as $word ) {
+	// Saved is what is hidden, so that a part the theme adds later shows up.
+	$form['hide'] = array_values( array_diff( $email['parts'], $email['needs'], array_keys( (array) ( $posted['show'] ?? array() ) ) ) );
+
+	// An email without a subject or a headline is no email: empty ones give the standard words back. So does
+	// a button that has to be there.
+	foreach ( array( 'subject', 'headline', ...array_intersect( array( 'button' ), $email['needs'] ) ) as $word ) {
 		$form[ $word ] = '' === $form[ $word ] ? $email[ $word ] : $form[ $word ];
 	}
 	if ( $email['fixed'] ) {
@@ -82,6 +86,7 @@ function egnitech_one_read_email_form( array $email, array $posted ): array {
 		unset( $form['wait'], $form['only'] );
 	}
 	if ( $email['own'] ) {
+		unset( $form['hide'] ); // It has "items" instead.
 		return $form;
 	}
 	return array_filter( $form, static fn( mixed $value, string $field ): bool => $value !== $email[ $field ], ARRAY_FILTER_USE_BOTH );
@@ -102,6 +107,8 @@ function egnitech_one_read_design_form( array $posted ): array {
 		'progress' => ! empty( $posted['progress'] ),
 		'help'     => ! empty( $posted['help'] ),
 		'promises' => ! empty( $posted['promises'] ),
+		'address'  => ! empty( $posted['address'] ),
+		'links'    => ! empty( $posted['links'] ),
 		'closing'  => egnitech_one_posted_text( $posted, 'closing', true ),
 	);
 }

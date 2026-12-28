@@ -4,7 +4,7 @@ Contributors: Nippun Rana
 Requires at least: 7.0
 Tested up to: 7.0
 Requires PHP: 8.4
-Stable tag: 1.5.0
+Stable tag: 1.6.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -27,6 +27,9 @@ EgniTech One is a modern, performance-first WordPress block theme designed for s
 * Cloudflare Turnstile on the login, registration, comment, contact and My Account forms — set the keys in Theme Options
 
 == Changelog ==
+
+= 1.6.0 =
+* Order emails: show or hide each section of an email, such as the order progress, the payment or the customer's address, on that email's page. Your shop's address and the links to your pages, at the end of every email, have a switch under Design
 
 = 1.5.0 =
 * Email log: a page in the admin menu lists the last 1,000 emails your site sent, to whom, and which failed and why, with counts for the last 24 hours, 7, 30 and 90 days. The text of an email is never kept
