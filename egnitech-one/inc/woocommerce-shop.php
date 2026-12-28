@@ -74,9 +74,18 @@ function egnitech_one_shop_image( WC_Product $product, string $sizes, bool $is_l
  *
  * @return array{0: string, 1: string}
  */
-function egnitech_one_shop_name_parts( WC_Product $product ): array {
-	$parts = preg_split( '/\s+[–—-]\s+/u', $product->get_name(), 2 ) ?: array( $product->get_name() );
+function egnitech_one_split_name( string $name ): array {
+	$parts = preg_split( '/\s+[–—-]\s+/u', $name, 2 ) ?: array( $name );
 	return array( $parts[0], $parts[1] ?? '' );
+}
+
+/**
+ * A product's name in its two parts.
+ *
+ * @return array{0: string, 1: string}
+ */
+function egnitech_one_shop_name_parts( WC_Product $product ): array {
+	return egnitech_one_split_name( $product->get_name() );
 }
 
 /**

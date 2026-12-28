@@ -1,0 +1,171 @@
+/*
+ * Order emails: the progress line, the parcel label, and the products with their sums. Read together with
+ * order-email.css, which says what email apps cannot do and holds these parts' styles for phones.
+ */
+
+/* ----- Progress ----- */
+
+.steps {
+	margin: 24px 0 4px;
+}
+
+.step__dot {
+	width: 36px;
+	height: 36px;
+	border-radius: 18px;
+	font-size: 16px;
+	font-weight: 700;
+	line-height: 20px;
+	text-align: center;
+}
+
+.step__dot .icon {
+	margin: 0 auto;
+}
+
+.step__dot--done {
+	background-color: var(--tint-line);
+	color: var(--accent-text);
+}
+
+.step__dot--now {
+	background-color: var(--accent);
+}
+
+.step__dot--next {
+	background-color: var(--idle);
+}
+
+.bar {
+	height: 4px;
+	font-size: 1px;
+	line-height: 4px;
+}
+
+.bar--done {
+	background-color: var(--accent);
+}
+
+.bar--next {
+	background-color: var(--idle);
+}
+
+.step__name {
+	margin: 8px 0 0;
+	color: var(--muted);
+	font-size: 13px;
+	line-height: 18px;
+	text-align: center;
+}
+
+.step__name--now {
+	color: var(--accent-text);
+	font-weight: 700;
+}
+
+/* ----- Parcel label ----- */
+
+.label {
+	margin: 24px 0 0;
+	background-color: var(--tint);
+	border: 2px dashed var(--accent);
+	border-radius: 14px;
+}
+
+.label__cell {
+	padding: 18px 24px;
+}
+
+.label__cell--track {
+	padding: 20px 24px 24px;
+	border-top: 2px dashed var(--tint-line);
+}
+
+.label__who {
+	margin: 0;
+	font-weight: 700;
+}
+
+.label__number {
+	margin: 2px 0 4px;
+	font-family: ui-monospace, 'SF Mono', Menlo, Consolas, 'Roboto Mono', monospace;
+	font-size: 25px;
+	font-weight: 700;
+	letter-spacing: 0.5px;
+	line-height: 34px;
+}
+
+/* ----- Products and sums ----- */
+
+.item__photo,
+.item__words,
+.item__price {
+	padding: 16px 0;
+	border-top: 1px solid var(--line);
+	vertical-align: top;
+}
+
+.item__photo {
+	padding-var(--end): 16px;
+}
+
+.item__photo img,
+.panel__cell--photo img {
+	width: 72px;
+	max-width: 72px;
+	height: auto;
+	border: 1px solid var(--line);
+	border-radius: 12px;
+}
+
+.item__name {
+	margin: 0;
+	font-weight: 700;
+	line-height: 24px;
+}
+
+.item__price {
+	padding-var(--start): 12px;
+	font-weight: 700;
+	line-height: 24px;
+	text-align: var(--end);
+	white-space: nowrap;
+}
+
+.sums {
+	border-top: 1px solid var(--line);
+	padding-top: 8px;
+}
+
+.sum {
+	padding: 5px 0;
+	color: var(--muted);
+	font-size: 15px;
+	font-weight: 400;
+	line-height: 23px;
+	text-align: var(--start);
+	vertical-align: top;
+}
+
+td.sum {
+	color: var(--ink);
+	text-align: var(--end);
+}
+
+.sum--total {
+	padding: 10px 0;
+	color: var(--ink);
+	font-size: 20px;
+	font-weight: 700;
+	line-height: 28px;
+}
+
+.sum small {
+	color: var(--muted);
+	font-size: 13px;
+	font-weight: 400;
+}
+
+.address {
+	padding-var(--end): 16px;
+}

@@ -136,3 +136,33 @@ if ( is_admin() ) {
 	require_once get_theme_file_path( 'inc/contact/messages-page.php' );
 	require_once get_theme_file_path( 'inc/contact/privacy.php' );
 }
+
+// 25. Order emails: the switch in Theme Options, and the "Shipped" status that comes with it. With the switch
+// on, the theme sends the shop's emails in place of WooCommerce. After 18 to 22: it uses their contact
+// details, product pictures and the "Returned" status.
+require_once get_theme_file_path( 'inc/order-emails/setup.php' );
+require_once get_theme_file_path( 'inc/order-emails/shipped.php' );
+if ( is_admin() ) {
+	require_once get_theme_file_path( 'inc/order-emails/settings-card.php' );
+}
+if ( egnitech_one_order_emails_are_on() ) {
+	require_once get_theme_file_path( 'inc/order-emails/catalog.php' );
+	require_once get_theme_file_path( 'inc/order-emails/journey.php' );
+	require_once get_theme_file_path( 'inc/order-emails/words.php' );
+	require_once get_theme_file_path( 'inc/order-emails/look.php' );
+	require_once get_theme_file_path( 'inc/order-emails/pictures.php' );
+	require_once get_theme_file_path( 'inc/order-emails/parts.php' );
+	require_once get_theme_file_path( 'inc/order-emails/parts-order.php' );
+	require_once get_theme_file_path( 'inc/order-emails/message.php' );
+	require_once get_theme_file_path( 'inc/order-emails/engine.php' );
+	require_once get_theme_file_path( 'inc/order-emails/takeover.php' );
+	require_once get_theme_file_path( 'inc/order-emails/dress.php' );
+	if ( is_admin() ) {
+		require_once get_theme_file_path( 'inc/order-emails/order-box.php' );
+		require_once get_theme_file_path( 'inc/order-emails/sample.php' );
+		require_once get_theme_file_path( 'inc/order-emails/save.php' );
+		require_once get_theme_file_path( 'inc/order-emails/page.php' );
+		require_once get_theme_file_path( 'inc/order-emails/editor.php' );
+		require_once get_theme_file_path( 'inc/order-emails/design.php' );
+	}
+}

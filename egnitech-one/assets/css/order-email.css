@@ -1,0 +1,470 @@
+/*
+ * Order emails. Not loaded by any page: inc/order-emails/look.php fills in var(--…) and WooCommerce writes
+ * the styles into the elements. The parts about an order are in order-email-order.css.
+ *
+ * - No CSS variables, flex, grid or shadows: Gmail and Outlook drop them.
+ * - The part for phones at the end stays in the document's head and needs !important to win.
+ * - Never hide anything with display: none. WooCommerce takes such elements out of the email.
+ */
+
+.body {
+	margin: 0;
+	padding: 0;
+	width: 100%;
+	background-color: var(--page);
+	-webkit-text-size-adjust: 100%;
+}
+
+table {
+	border-collapse: separate;
+	border-spacing: 0;
+	color: var(--ink);
+	font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+	font-size: 16px;
+	line-height: 26px;
+	text-align: var(--start);
+}
+
+img {
+	border: 0;
+	display: block;
+	outline: none;
+	text-decoration: none;
+}
+
+p {
+	margin: 0 0 12px;
+}
+
+a {
+	color: var(--accent-text);
+}
+
+.preview {
+	max-height: 0;
+	overflow: hidden;
+	opacity: 0;
+	color: var(--page);
+	font-size: 1px;
+	line-height: 1px;
+	mso-hide: all;
+}
+
+/* A name or address without spaces wraps. Otherwise it makes the email wider than the phone. */
+.headline,
+.text,
+.panel__cell,
+.label__cell,
+.item__words,
+.address,
+.way {
+	word-break: break-word;
+}
+
+/* ----- The card ----- */
+
+.page {
+	background-color: var(--page);
+}
+
+.page__cell {
+	padding: 32px 16px 40px;
+}
+
+.card {
+	max-width: 600px;
+	background-color: var(--card);
+	border: 1px solid var(--line);
+	border-radius: 20px;
+}
+
+.head {
+	padding: 28px 40px 0;
+}
+
+.head__logo {
+	vertical-align: middle;
+}
+
+.plain {
+	color: var(--ink);
+	text-decoration: none;
+}
+
+.logo-name {
+	font-size: 22px;
+	font-weight: 700;
+	letter-spacing: -0.3px;
+	line-height: 30px;
+}
+
+.head__order {
+	color: var(--muted);
+	font-size: 13px;
+	line-height: 19px;
+	text-align: var(--end);
+	vertical-align: middle;
+}
+
+.head__order strong {
+	color: var(--ink);
+	font-size: 15px;
+}
+
+.main {
+	padding: 36px 40px 40px;
+}
+
+/* ----- Headline ----- */
+
+.disc--hero {
+	margin: 0 0 20px;
+}
+
+.disc__cell {
+	width: 40px;
+	height: 40px;
+	background-color: var(--accent);
+	border-radius: 20px;
+	line-height: 20px;
+	text-align: center;
+}
+
+.disc__cell--hero {
+	width: 52px;
+	height: 52px;
+	border-radius: 26px;
+}
+
+.disc__cell--calm {
+	background-color: var(--tint-line);
+}
+
+.disc__cell--whatsapp {
+	background-color: #1fa855;
+}
+
+.disc__cell .icon {
+	margin: 0 auto;
+}
+
+.headline {
+	margin: 0 0 12px;
+	color: var(--ink);
+	font-size: 30px;
+	font-weight: 700;
+	letter-spacing: -0.6px;
+	line-height: 37px;
+}
+
+.text p {
+	margin: 0 0 12px;
+	font-size: 17px;
+	line-height: 27px;
+}
+
+.title {
+	margin: 36px 0 12px;
+	color: var(--ink);
+	font-size: 19px;
+	font-weight: 700;
+	letter-spacing: -0.2px;
+	line-height: 26px;
+}
+
+.title--first {
+	margin-top: 0;
+}
+
+.title__aside {
+	padding: 0 0 12px;
+	color: var(--muted);
+	font-size: 14px;
+	text-align: var(--end);
+}
+
+.small {
+	margin: 0;
+	color: var(--muted);
+	font-size: 14px;
+	line-height: 21px;
+}
+
+.small--after {
+	margin-top: 12px;
+}
+
+.plain-text {
+	margin: 0 0 4px;
+}
+
+.link {
+	color: var(--accent-text);
+}
+
+/* ----- Panels ----- */
+
+.panel {
+	margin: 24px 0 0;
+	background-color: var(--tint);
+	border-radius: 14px;
+}
+
+.panel__cell {
+	padding: 20px 24px;
+}
+
+.panel__cell--photo {
+	padding: 20px 0;
+	padding-var(--start): 20px;
+}
+
+.panel--center p {
+	text-align: center;
+}
+
+.panel__title {
+	margin: 0;
+	font-size: 20px;
+	font-weight: 700;
+	letter-spacing: -0.2px;
+	line-height: 28px;
+}
+
+.panel__line,
+.panel__text p {
+	margin: 4px 0 0;
+	color: var(--muted);
+	font-size: 15px;
+	line-height: 23px;
+}
+
+.panel__text h2,
+.panel__text h3 {
+	margin: 16px 0 4px;
+	font-size: 16px;
+	line-height: 24px;
+}
+
+.panel__text ul {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.panel__text li {
+	margin: 0;
+	padding: 0;
+	font-size: 15px;
+	line-height: 25px;
+}
+
+.panel__cell--quote p {
+	margin: 0 0 12px;
+	font-size: 17px;
+	line-height: 27px;
+}
+
+.panel__cell--quote p:last-child {
+	margin-bottom: 0;
+}
+
+.refund-amount {
+	margin: 0;
+	font-size: 44px;
+	font-weight: 700;
+	letter-spacing: -1.2px;
+	line-height: 52px;
+}
+
+.panel--center .photo {
+	margin: 8px auto 16px;
+	border-radius: 16px;
+}
+
+.stars {
+	margin: 8px auto 0;
+}
+
+.star {
+	display: block;
+	padding: 4px 5px;
+	color: #d98a00;
+	font-size: 38px;
+	line-height: 44px;
+	text-decoration: none;
+}
+
+/* ----- Button ----- */
+
+.button {
+	margin: 24px 0 0;
+}
+
+.button__cell {
+	background-color: var(--accent);
+	border-radius: 12px;
+	mso-padding-alt: 15px 30px;
+}
+
+.button__link {
+	display: inline-block;
+	padding: 15px 30px;
+	color: var(--on-accent);
+	font-size: 17px;
+	font-weight: 700;
+	line-height: 24px;
+	text-align: center;
+	text-decoration: none;
+}
+
+.panel--center .button {
+	margin: 16px auto 4px;
+}
+
+#body_content_inner .button {
+	margin-bottom: 24px;
+}
+
+/* ----- Help ----- */
+
+.card--help {
+	margin: 16px 0 0;
+}
+
+.help {
+	padding: 28px 40px;
+}
+
+.way {
+	padding: 8px 0;
+	padding-var(--start): 14px;
+}
+
+.way__link {
+	display: block;
+	color: var(--muted);
+	font-size: 14px;
+	line-height: 20px;
+	text-decoration: none;
+}
+
+.way__address {
+	color: var(--ink);
+	font-size: 17px;
+	line-height: 24px;
+}
+
+.closing p {
+	margin: 16px 0 0;
+	color: var(--muted);
+	font-size: 15px;
+	line-height: 23px;
+}
+
+/* ----- Promises and footer ----- */
+
+.promises {
+	max-width: 600px;
+	margin: 20px 0 0;
+}
+
+.promise {
+	padding: 12px 16px 12px 40px;
+}
+
+.promise__title {
+	margin: 10px 0 0;
+	font-size: 15px;
+	font-weight: 700;
+	line-height: 21px;
+}
+
+.foot {
+	max-width: 600px;
+}
+
+.foot__cell {
+	padding: 28px 24px 0;
+}
+
+.foot__line {
+	margin: 0 0 10px;
+	color: var(--muted);
+	font-size: 13px;
+	line-height: 20px;
+	text-align: center;
+}
+
+.quiet {
+	color: var(--muted);
+}
+
+/* ----- Phones ----- */
+
+@media only screen and (max-width: 520px) {
+	.page__cell {
+		padding: 10px 8px 28px !important;
+	}
+
+	.head {
+		padding: 20px 20px 0 !important;
+	}
+
+	.main {
+		padding: 28px 20px 28px !important;
+	}
+
+	.help {
+		padding: 24px 20px !important;
+	}
+
+	.headline {
+		font-size: 26px !important;
+		line-height: 32px !important;
+	}
+
+	/* WooCommerce shrinks the words of its own emails to 10 or 12px here. */
+	#body_content_inner {
+		font-size: 16px !important;
+	}
+
+	.panel__cell,
+	.label__cell {
+		padding: 18px !important;
+	}
+
+	.panel__cell--photo {
+		padding-var(--end): 0 !important;
+	}
+
+	.label__number {
+		font-size: 21px !important;
+	}
+
+	.button {
+		width: 100% !important;
+	}
+
+	.button__link {
+		display: block !important;
+		padding: 15px 12px !important;
+	}
+
+	.step__name {
+		font-size: 12px !important;
+	}
+
+	.star {
+		padding: 4px 2px !important;
+	}
+
+	.promise {
+		padding: 10px 12px !important;
+	}
+
+	.address {
+		display: block !important;
+		width: auto !important;
+	}
+}

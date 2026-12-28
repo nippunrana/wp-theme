@@ -29,6 +29,10 @@ function egnitech_one_render_speed_section(): void {
 function egnitech_one_render_email_section(): void {
 	$is_on = array( 'egnitech_one_smtp_enabled' => array( 'yes' ) );
 
+	if ( class_exists( 'WooCommerce' ) ) {
+		egnitech_one_render_order_emails_card();
+	}
+
 	egnitech_one_card_start( __( 'Mail server (SMTP)', 'egnitech-one' ), __( 'Sends the site\'s emails through a mail service instead of your web server. Turn it on if emails from your site do not arrive.', 'egnitech-one' ) );
 	egnitech_one_switch_setting(
 		'egnitech_one_smtp_enabled',

@@ -16,17 +16,17 @@ if ( ! defined( 'ABSPATH' ) ) {
 const EGNITECH_ONE_RTO_STATUS = 'rto';
 
 /**
- * Put the status into one of WooCommerce's lists, right after Cancelled. A list without Cancelled,
- * such as the actions in the bin, stays as it is.
+ * Put a status into one of WooCommerce's lists, right after one of its own. A list without that one, such
+ * as the actions in the bin, stays as it is.
  *
- * @param array<string, mixed> $list      WooCommerce's list.
- * @param string               $cancelled Cancelled's key in it.
- * @param string               $key       The key to add.
- * @param mixed                $value     What to add.
+ * @param array<string, mixed> $list  WooCommerce's list.
+ * @param string               $after The key in it to follow.
+ * @param string               $key   The key to add.
+ * @param mixed                $value What to add.
  * @return array<string, mixed>
  */
-function egnitech_one_add_after_cancelled( array $list, string $cancelled, string $key, mixed $value ): array {
-	$place = array_search( $cancelled, array_keys( $list ), true );
+function egnitech_one_add_status_after( array $list, string $after, string $key, mixed $value ): array {
+	$place = array_search( $after, array_keys( $list ), true );
 	return false === $place ? $list : array_slice( $list, 0, $place + 1 ) + array( $key => $value ) + $list;
 }
 
@@ -37,7 +37,7 @@ function egnitech_one_add_after_cancelled( array $list, string $cancelled, strin
  * @return array<string, array<string, mixed>>
  */
 function egnitech_one_register_rto_status( array $statuses ): array {
-	return egnitech_one_add_after_cancelled(
+	return egnitech_one_add_status_after(
 		$statuses,
 		'wc-cancelled',
 		'wc-' . EGNITECH_ONE_RTO_STATUS,
@@ -61,7 +61,7 @@ add_filter( 'woocommerce_register_shop_order_post_statuses', 'egnitech_one_regis
  * @return array<string, string>
  */
 function egnitech_one_name_rto_status( array $statuses ): array {
-	return egnitech_one_add_after_cancelled( $statuses, 'wc-cancelled', 'wc-' . EGNITECH_ONE_RTO_STATUS, _x( 'Returned (RTO)', 'Order status', 'egnitech-one' ) );
+	return egnitech_one_add_status_after( $statuses, 'wc-cancelled', 'wc-' . EGNITECH_ONE_RTO_STATUS, _x( 'Returned (RTO)', 'Order status', 'egnitech-one' ) );
 }
 add_filter( 'wc_order_statuses', 'egnitech_one_name_rto_status' );
 
@@ -73,7 +73,7 @@ add_filter( 'wc_order_statuses', 'egnitech_one_name_rto_status' );
  * @return array<string, string>
  */
 function egnitech_one_add_rto_bulk_action( array $actions ): array {
-	return egnitech_one_add_after_cancelled( $actions, 'mark_cancelled', 'mark_' . EGNITECH_ONE_RTO_STATUS, __( 'Change status to returned (RTO)', 'egnitech-one' ) );
+	return egnitech_one_add_status_after( $actions, 'mark_cancelled', 'mark_' . EGNITECH_ONE_RTO_STATUS, __( 'Change status to returned (RTO)', 'egnitech-one' ) );
 }
 add_filter( 'bulk_actions-woocommerce_page_wc-orders', 'egnitech_one_add_rto_bulk_action' );
 add_filter( 'bulk_actions-edit-shop_order', 'egnitech_one_add_rto_bulk_action', 20 ); // Where orders are still posts; WooCommerce adds its own at 10.

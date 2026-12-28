@@ -21,11 +21,12 @@
 
 	/* ----- Opening and closing ----- */
 
-	button.addEventListener('click', function () {
+	function openDrawer() {
 		drawer.showModal();
 		root.classList.add('egnitech-review-drawer-open');
 		loadTurnstile();
-	});
+	}
+	button.addEventListener('click', openDrawer);
 
 	// Slide out first, then close. A closed dialog leaves the top layer at once in Safari and
 	// Firefox, so the slide-out must play while it is still open. With no transition running
@@ -121,11 +122,23 @@
 		document.head.append(script);
 	}
 
+	/* ----- Coming from the review email ----- */
+
+	// The review email leads here with "#write-review", or with "-1" to "-5" after it for the star tapped.
+	const wanted = location.hash.match(/^#write-review(?:-([1-5]))?$/);
+	if (wanted) {
+		button.scrollIntoView({ block: 'center' });
+		openDrawer();
+	}
+
 	/* ----- Star rating ----- */
 
 	const select = drawer.querySelector('select[name="rating"]');
 	if (!select) {
 		return; // Ratings are switched off in WooCommerce.
+	}
+	if (wanted && wanted[1]) {
+		select.value = wanted[1];
 	}
 
 	const options = Array.from(select.options).filter(function (option) {

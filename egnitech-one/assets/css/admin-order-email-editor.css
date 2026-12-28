@@ -1,0 +1,324 @@
+/**
+ * EgniTech One — wp-admin > Order emails: the page of one email. The rest of that page is in
+ * admin-order-emails.css.
+ */
+
+.egnitech-editor {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+	align-items: start;
+	gap: 0 32px;
+}
+
+.egnitech-editor__head {
+	grid-column: 1 / -1;
+	margin-block-end: 20px;
+}
+
+.egnitech-options .egnitech-editor__back {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	min-height: 32px;
+	font-size: 13px;
+	font-weight: 500;
+	text-decoration: none;
+}
+
+.egnitech-editor__back::before {
+	content: "";
+	width: 7px;
+	height: 7px;
+	border: solid currentColor;
+	border-width: 0 0 2px 2px;
+	rotate: 45deg;
+}
+
+[dir="rtl"] .egnitech-editor__back::before {
+	rotate: 225deg;
+}
+
+.egnitech-options .egnitech-editor__title {
+	font-size: 20px;
+	font-weight: 600;
+	line-height: 1.3;
+}
+
+.egnitech-editor__about {
+	max-width: 68ch;
+	color: var(--egnitech-text-muted) !important;
+}
+
+/* ----- Fields ----- */
+
+.egnitech-editor__switch {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	padding: 18px 24px;
+}
+
+.egnitech-options .egnitech-editor__switch .egnitech-switch {
+	display: flow-root;
+}
+
+.egnitech-editor__switch + .egnitech-editor__body {
+	padding-block-start: 0;
+}
+
+.egnitech-editor__body {
+	display: grid;
+	gap: 18px;
+	padding: 12px 24px 24px;
+}
+
+.egnitech-editor__field {
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.egnitech-editor__field legend {
+	padding: 0;
+}
+
+.egnitech-editor__wait {
+	display: grid;
+	grid-template-columns: 96px minmax(0, 1fr);
+	gap: 8px;
+}
+
+/* Only the fields that count for what is chosen. */
+.egnitech-editor:has(#email-to option[value="customer"]:checked) .is-for-shop,
+.egnitech-editor:has(#email-link option[value=""]:checked) .is-for-button,
+.egnitech-editor:not(:has(#email-link option[value="address"]:checked)) .is-for-address,
+.egnitech-editor:not(:has(#email-at option[value="pending"]:checked)) .is-for-pending {
+	display: none;
+}
+
+.egnitech-placeholders {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+
+.egnitech-options .egnitech-placeholders .egnitech-note {
+	width: 100%;
+	margin: 0;
+}
+
+.egnitech-placeholder {
+	min-height: 28px;
+	padding: 2px 10px;
+	border: 1px solid transparent;
+	border-radius: 99px;
+	background: var(--egnitech-accent-soft);
+	color: var(--egnitech-accent-strong);
+	font: inherit;
+	font-size: 12px;
+	font-weight: 500;
+	line-height: 20px;
+	cursor: pointer;
+}
+
+.egnitech-placeholder:hover {
+	border-color: var(--egnitech-accent);
+}
+
+.egnitech-editor__buttons {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+/* ----- Preview ----- */
+
+.egnitech-editor__preview {
+	position: sticky;
+	top: calc(var(--wp-admin--admin-bar--height, 32px) + 16px);
+	display: grid;
+	min-width: 0;
+	overflow: hidden;
+	border: 1px solid var(--egnitech-border);
+	border-radius: var(--egnitech-radius-lg);
+	background: var(--egnitech-card);
+}
+
+/* The email's line in an inbox. */
+.egnitech-inbox {
+	display: grid;
+	grid-template-columns: 40px minmax(0, 1fr);
+	gap: 0 14px;
+	padding: 16px 20px;
+	border-block-end: 1px solid var(--egnitech-hairline);
+	line-height: 1.45;
+}
+
+.egnitech-inbox__face {
+	display: grid;
+	place-items: center;
+	grid-row: span 3;
+	width: 40px;
+	height: 40px;
+	border-radius: 50%;
+	background: var(--egnitech-accent);
+	color: #fff;
+	font-size: 17px;
+	font-weight: 600;
+	text-transform: uppercase;
+}
+
+.egnitech-inbox p {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.egnitech-inbox__from {
+	font-weight: 600;
+}
+
+.egnitech-inbox__subject {
+	font-size: 13px !important;
+	font-weight: 600;
+}
+
+.egnitech-inbox__preview {
+	color: var(--egnitech-text-muted) !important;
+	font-size: 13px !important;
+}
+
+.egnitech-screens {
+	display: flex;
+	justify-content: center;
+	gap: 4px;
+	margin: 0;
+	padding: 12px 20px;
+	border: 0;
+	background: var(--egnitech-page);
+}
+
+.egnitech-screens label {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 34px;
+	padding: 4px 14px;
+	border-radius: var(--egnitech-radius-sm);
+	color: var(--egnitech-text-muted);
+	font-size: 13px;
+	font-weight: 500;
+	cursor: pointer;
+}
+
+.egnitech-screens label:hover {
+	color: var(--egnitech-text-main);
+}
+
+.egnitech-screens label:has(:checked) {
+	background: var(--egnitech-card);
+	box-shadow: 0 0 0 1px var(--egnitech-border);
+	color: var(--egnitech-text-main);
+	font-weight: 600;
+}
+
+.egnitech-screens label:has(:focus-visible) {
+	outline: 2px solid var(--egnitech-accent);
+	outline-offset: 2px;
+}
+
+.egnitech-options .egnitech-screens input {
+	position: absolute;
+	opacity: 0;
+	pointer-events: none;
+}
+
+.egnitech-screens .egnitech-icon {
+	width: 16px;
+	height: 16px;
+}
+
+.egnitech-editor__stage {
+	padding: 4px 20px 20px;
+	background: var(--egnitech-page);
+}
+
+.egnitech-editor__frame {
+	display: block;
+	width: 100%;
+	height: clamp(420px, calc(100vh - 380px), 860px);
+	margin-inline: auto;
+	border: 1px solid var(--egnitech-border);
+	border-radius: var(--egnitech-radius-md);
+	background: #fff;
+	transition: opacity 0.15s;
+}
+
+.egnitech-editor__preview:has([value="phone"]:checked) .egnitech-editor__frame {
+	max-width: 392px;
+	border-radius: 26px;
+}
+
+.egnitech-editor__frame.is-old {
+	opacity: 0.6;
+}
+
+.egnitech-editor__test {
+	padding: 16px 20px;
+	border-block-start: 1px solid var(--egnitech-hairline);
+}
+
+.egnitech-editor__send {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	gap: 8px;
+}
+
+.egnitech-editor__test .egnitech-note:empty {
+	display: none;
+}
+
+@media (max-width: 1100px) {
+	.egnitech-editor {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.egnitech-editor__preview {
+		position: static;
+		margin-block-start: 28px;
+	}
+
+	.egnitech-editor__frame {
+		height: 640px;
+	}
+}
+
+@media (max-width: 782px) {
+	.egnitech-placeholder,
+	.egnitech-screens label,
+	.egnitech-options .egnitech-editor__back {
+		min-height: 44px;
+		padding-inline: 14px;
+	}
+
+	.egnitech-options .egnitech-editor__back {
+		padding-inline: 0;
+	}
+
+	.egnitech-placeholder {
+		font-size: 13px;
+	}
+}
+
+@media (max-width: 600px) {
+	.egnitech-editor__switch,
+	.egnitech-editor__body {
+		padding-inline: 16px;
+	}
+
+	.egnitech-editor__stage {
+		padding-inline: 8px;
+	}
+}

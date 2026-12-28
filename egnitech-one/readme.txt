@@ -4,7 +4,7 @@ Contributors: Nippun Rana
 Requires at least: 7.0
 Tested up to: 7.0
 Requires PHP: 8.4
-Stable tag: 1.3.0
+Stable tag: 1.4.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -27,6 +27,11 @@ EgniTech One is a modern, performance-first WordPress block theme designed for s
 * Cloudflare Turnstile on the login, registration, comment, contact and My Account forms — set the keys in Theme Options
 
 == Changelog ==
+
+= 1.4.0 =
+* Order emails: the theme can send your shop's emails in place of WooCommerce, with your logo, your colour, product photos, order progress and parcel tracking. Off until switched on in Theme Options > Email delivery
+* Its own page in the admin menu shows every design and the whole journey: switch each email on or off, change its words, timing and conditions, add emails of your own, and send yourself a test
+* New order status, Shipped, with a box for the courier and the tracking number. It comes with the order emails
 
 = 1.3.0 =
 * New Contact Us page template: a headline and your own text, then the contact details from Theme Options beside a message form, protected by Cloudflare Turnstile, or by a small sum while Turnstile is off
@@ -51,5 +56,5 @@ EgniTech One is a modern, performance-first WordPress block theme designed for s
 * Inter font by Rasmus Andersson (https://rsms.me/inter/), licensed under SIL Open Font License 1.1
 * UPI, RuPay, Visa and Mastercard pictures from payment_icons (https://github.com/activemerchant/payment_icons), licensed under the MIT License. Notice in assets/images/payments/LICENSE.txt
 * WhatsApp logo from Simple Icons (https://simpleicons.org), CC0 1.0. The logo is a trademark of WhatsApp LLC
-* Trust badge icons by Lucide (https://lucide.dev), licensed under the ISC License, and Feather (https://feathericons.com), licensed under the MIT License. Notices in inc/woocommerce-trust-badges.php
+* Trust badge and order email icons by Lucide (https://lucide.dev), licensed under the ISC License, and Feather (https://feathericons.com), licensed under the MIT License. Notices in inc/woocommerce-trust-badges.php
 * Built with WordPress (https://wordpress.org)

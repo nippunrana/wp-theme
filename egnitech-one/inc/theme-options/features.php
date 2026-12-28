@@ -59,6 +59,7 @@ function egnitech_one_features(): array {
 		array( 'name' => __( 'Code snippets', 'egnitech-one' ), 'text' => __( 'A place for the code that chat, ads and search tools ask you to add.', 'egnitech-one' ), 'state' => $snippets > 0 ?: $not_yet, 'to' => 'setting-snippets' ),
 	);
 	if ( class_exists( 'WooCommerce' ) ) {
+		$tools[] = array( 'name' => __( 'Order emails', 'egnitech-one' ), 'text' => __( 'Branded emails with tracking take the place of WooCommerce\'s own, and you decide which go out.', 'egnitech-one' ), 'state' => egnitech_one_order_emails_are_on(), 'to' => egnitech_one_setting_id( EGNITECH_ONE_ORDER_EMAILS_OPTION ) );
 		$tools[] = array( 'name' => __( 'Visitor journeys', 'egnitech-one' ), 'text' => __( 'Shows the ads and pages behind each order, from the first click to the sale.', 'egnitech-one' ), 'state' => egnitech_one_journeys_are_on(), 'to' => 'setting-journeys' );
 	}
 	if ( egnitech_one_is_nginx() ) {
