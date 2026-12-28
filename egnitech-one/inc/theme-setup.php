@@ -139,8 +139,11 @@ if ( ! function_exists( 'egnitech_one_dark_mode_toggle_shortcode' ) ) {
 add_shortcode( 'egnitech_dark_mode_toggle', 'egnitech_one_dark_mode_toggle_shortcode' );
 
 /**
- * Ensure shortcodes are properly rendered inside block templates.
- * WordPress block themes sometimes block shortcode execution in patterns/templates.
+ * Run the shortcodes in patterns. WordPress runs those in a page's own text and in a template by itself,
+ * but not those in a pattern that a template uses.
+ *
+ * Never run a text that WordPress runs too: what a shortcode prints can hold a visitor's words, such as the
+ * username of a failed login, and a second time runs the shortcode that they typed there.
  *
  * @param string $block_content Outer HTML block content.
  * @param array $block Block parameters.
@@ -148,10 +151,18 @@ add_shortcode( 'egnitech_dark_mode_toggle', 'egnitech_one_dark_mode_toggle_short
  */
 if ( ! function_exists( 'egnitech_one_force_render_shortcodes' ) ) {
 	function egnitech_one_force_render_shortcodes( string $block_content, array $block ): string {
-		if ( isset( $block['blockName'] ) && 'core/shortcode' === $block['blockName'] ) {
-			return do_shortcode( $block_content );
+		if ( 'core/shortcode' !== ( $block['blockName'] ?? '' ) ) {
+			return $block_content;
 		}
-		return $block_content;
+		// WordPress and WooCommerce run these after the blocks.
+		if ( doing_filter( 'the_content' ) || doing_filter( 'woocommerce_short_description' ) ) {
+			return $block_content;
+		}
+		// It runs a template's before the blocks: then this holds what they printed, no shortcode.
+		if ( '' !== trim( strip_shortcodes( $block['innerHTML'] ?? '' ) ) ) {
+			return $block_content;
+		}
+		return do_shortcode( $block_content );
 	}
 }
 add_filter( 'render_block', 'egnitech_one_force_render_shortcodes', 10, 2 );
