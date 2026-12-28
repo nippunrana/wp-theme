@@ -434,6 +434,11 @@ a {
 		line-height: 32px !important;
 	}
 
+	/* In a narrow column, centred text of three lines or more is hard to read. */
+	.text p {
+		text-align: var(--start) !important;
+	}
+
 	/* WooCommerce shrinks the words of its own emails to 10 or 12px here. */
 	#body_content_inner {
 		font-size: 16px !important;
