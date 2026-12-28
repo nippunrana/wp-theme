@@ -388,7 +388,6 @@ document.addEventListener('DOMContentLoaded', function() {
 			if (firstSlideImg) {
 				firstSlideImg.src = img.large;
 				firstSlideImg.alt = img.alt;
-				firstSlideImg.setAttribute('data-full', img.full);
 				if (img.width && img.height) {
 					firstSlideImg.setAttribute('width', img.width);
 					firstSlideImg.setAttribute('height', img.height);

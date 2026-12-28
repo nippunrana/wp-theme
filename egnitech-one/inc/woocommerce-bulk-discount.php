@@ -263,8 +263,7 @@ function egnitech_one_render_bulk_discount_selector(): void {
 				?>
 				<div class="egnitech-bulk-discount-card<?php echo $is_last ? ' egnitech-last-tier' : ''; ?>" 
 					data-qty="<?php echo esc_attr( (string) $qty ); ?>" 
-					data-pct="<?php echo esc_attr( (string) $pct ); ?>"
-					<?php echo $is_last ? 'data-is-last="true"' : ''; ?>>
+					data-pct="<?php echo esc_attr( (string) $pct ); ?>">
 
 					<?php if ( $is_last ) : ?>
 						<span class="egnitech-card-top-badge is-best-value"><svg aria-hidden="true" focusable="false" width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.94 5.96 6.58.96-4.76 4.64 1.12 6.55L12 17.52l-5.88 3.09 1.12-6.55L2.48 9.42l6.58-.96L12 2.5z"/></svg><?php esc_html_e( 'Best Value', 'egnitech-one' ); ?></span>
