@@ -39,6 +39,13 @@ if ( is_admin() ) {
 // 6. SMTP Configuration (PHPMailer hook)
 require_once get_theme_file_path( 'inc/smtp-config.php' );
 
+// The email log: what was sent, to whom, and what failed; its page in wp-admin.
+require_once get_theme_file_path( 'inc/email-log/log.php' );
+if ( is_admin() ) {
+	require_once get_theme_file_path( 'inc/email-log/page.php' );
+	require_once get_theme_file_path( 'inc/email-log/privacy.php' );
+}
+
 // 7. WooCommerce Bulk Discount System
 require_once get_theme_file_path( 'inc/woocommerce-bulk-discount.php' );
 

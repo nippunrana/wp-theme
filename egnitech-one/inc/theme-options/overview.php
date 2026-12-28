@@ -75,8 +75,13 @@ function egnitech_one_section_states(): array {
 			'text' => $is_on( 'egnitech_one_webp_uploads' ) ? __( 'New pictures become WebP', 'egnitech-one' ) : __( 'Pictures keep their format', 'egnitech-one' ),
 		),
 		'email'     => array(
-			/* translators: %s: mail server, e.g. smtp.example.com. */
-			'text' => $is_on( 'egnitech_one_smtp_enabled' ) && '' !== get_option( 'egnitech_one_smtp_host' ) ? sprintf( __( 'Sent through %s', 'egnitech-one' ), get_option( 'egnitech_one_smtp_host' ) ) : __( 'Sent by your web server', 'egnitech-one' ),
+			'text'    => match ( true ) {
+				'' !== egnitech_one_made_up_sender() => __( 'No From address yet', 'egnitech-one' ),
+				/* translators: %s: mail server, e.g. smtp.example.com. */
+				$is_on( 'egnitech_one_smtp_enabled' ) && '' !== get_option( 'egnitech_one_smtp_host' ) => sprintf( __( 'Sent through %s', 'egnitech-one' ), get_option( 'egnitech_one_smtp_host' ) ),
+				default => __( 'Sent by your web server', 'egnitech-one' ),
+			},
+			'missing' => '' !== egnitech_one_made_up_sender(),
 		),
 		'bots'      => array(
 			'text'    => match ( true ) {

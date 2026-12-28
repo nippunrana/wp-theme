@@ -38,8 +38,8 @@ function egnitech_one_render_email_section(): void {
 		'egnitech_one_smtp_enabled',
 		array(
 			'title' => __( 'Send through SMTP', 'egnitech-one' ),
-			'help'  => __( 'Takes effect once a host is saved.', 'egnitech-one' ),
-			'words' => __( 'enable smtp mail server email not arriving spam order emails gmail sendgrid', 'egnitech-one' ),
+			'help'  => esc_html__( 'Takes effect once a host is saved.', 'egnitech-one' ) . sprintf( ' <a href="%s">%s</a>', esc_url( egnitech_one_email_log_url() ), esc_html__( 'See in the Email log what was sent and what failed', 'egnitech-one' ) ),
+			'words' => __( 'enable smtp mail server email not arriving spam order emails gmail sendgrid log sent failed history', 'egnitech-one' ),
 		)
 	);
 	egnitech_one_text_setting(
@@ -110,9 +110,10 @@ function egnitech_one_render_email_section(): void {
 		'egnitech_one_smtp_from_email',
 		array(
 			'title' => __( 'From address', 'egnitech-one' ),
+			'help'  => __( 'A mailbox that exists at your mail service, on your own domain.', 'egnitech-one' ),
 			'words' => __( 'from email sender address reply', 'egnitech-one' ),
 		),
-		array( 'type' => 'email', 'placeholder' => (string) get_option( 'admin_email' ) )
+		array( 'type' => 'email', 'placeholder' => 'name@' . egnitech_one_email_domain() )
 	);
 	egnitech_one_text_setting(
 		'egnitech_one_smtp_from_name',

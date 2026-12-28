@@ -1,0 +1,54 @@
+/**
+ * EgniTech One — the email log in wp-admin. The list and its search are in admin-messages.css, the page's
+ * head, figures and pills in admin-journeys.css, everything else in the admin-options*.css files.
+ */
+
+.egnitech-tiles--emails {
+	grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.egnitech-options .egnitech-tile__note.is-failed {
+	color: var(--egnitech-warning);
+	font-weight: 600;
+}
+
+.egnitech-log tr {
+	grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) 140px;
+}
+
+.egnitech-log tbody th {
+	font-weight: 500;
+}
+
+.egnitech-log__error {
+	display: block;
+	color: var(--egnitech-warning);
+	font-size: 13px;
+	font-weight: 400;
+}
+
+@media (max-width: 1100px) {
+	.egnitech-tiles--emails {
+		grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+	}
+}
+
+@media (max-width: 782px) {
+	.egnitech-log tr {
+		grid-template-columns: minmax(0, 1fr) auto;
+	}
+
+	.egnitech-messages.egnitech-log thead {
+		display: none;
+	}
+
+	.egnitech-log .egnitech-messages__address {
+		grid-row: 2;
+	}
+
+	.egnitech-messages.egnitech-log .egnitech-messages__when {
+		grid-row: 1;
+		grid-column: 2;
+		text-align: end;
+	}
+}
