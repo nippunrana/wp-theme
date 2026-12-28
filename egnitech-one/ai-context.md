@@ -95,7 +95,8 @@ Each file in `docs/built-systems/` holds only what the code cannot say: bans, de
 - **GitHub `main` is the only source of truth, and it is built from that clone** (owner's decision, 13 Nov 2026). Another site's copy of the theme is an export of a pushed commit. **Never** edit such a copy in place: make the change here, push, then export that commit over the copy again.
 - **Two caches sit outside WordPress.** nginx keeps whole pages for logged-out visitors, and tells browsers to keep CSS and JS indefinitely. A change that "does not show" is nearly always the first: see the page-cache and assets files above.
 - **WP-CLI on the server runs as the login user, not the web server's, and outside wp-admin**, which changes what a command does. Read the page-cache and theme-options files before changing content or settings from the command line.
-- **Markdown files and dot-folders here are kept off the web by a rule in the site's nginx config, not by anything in this repo**, and the repo itself is public. A site whose server lacks that rule serves these documents to anyone. **Never** write a password, key, token or server credential into any file here.
+- **Markdown files and dot-folders here are kept off the web by a rule in the site's nginx config, not by anything in this repo**, and the repo itself is public. A site whose server lacks that rule serves these documents to anyone. **Never** write a password, key, token or server credential into any file here, nor the server's login name or folders: those are in `.agent/rules/`.
+- **`temp/`, `docs/plans/` and `.agent/` stay out of git, because the repo is public** (owner's decision, 28 Dec 2026; they were taken out of its whole history that day). They exist only on the owner's Mac, so links to them are dead anywhere else. **Never** force-add a file from them.
 
 ## Coding Standards
 1. **Text Domain**: Always use `egnitech-one` for core localization.
