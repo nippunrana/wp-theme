@@ -92,7 +92,7 @@ function egnitech_one_render_store_details_cards(): void {
 	);
 	egnitech_one_card_end();
 
-	egnitech_one_card_start( __( 'Contact details', 'egnitech-one' ), __( 'Shown in the footer of every page and on your Contact Us page. An empty field prints nothing. Visitors see a change as soon as you save it.', 'egnitech-one' ) );
+	egnitech_one_card_start( __( 'Contact details', 'egnitech-one' ), __( 'Shown in the footer of every page and on your Contact Us page. An empty field prints nothing. Visitors see a change as soon as you save it. To show one inside a page\'s own text, type [egnitech_store phone] there, or the same with whatsapp, email or address.', 'egnitech-one' ) );
 	foreach ( $fields as $key => $field ) {
 		egnitech_one_text_setting(
 			"egnitech-store-{$key}",

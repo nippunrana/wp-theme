@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 /**
  * Store details from Theme Options > Footer & contact: the tagline, contact details, promises and
- * payment names, and the two shortcodes that print them.
+ * payment names, and the shortcodes that print them.
  *
  * All of it is one setting, EGNITECH_ONE_STORE_DETAILS_OPTION. Nothing here has a default text: a
  * promise is a claim to customers, so only what the owner saved is printed.
@@ -355,6 +355,29 @@ function egnitech_one_footer_shortcode(): string {
 		. '</div></div>';
 }
 add_shortcode( 'egnitech_footer', 'egnitech_one_footer_shortcode' );
+
+/**
+ * [egnitech_store phone], and the same with whatsapp, email or address: that one detail inside a
+ * page's own text, so that the policy pages follow Theme Options too. Nothing for an empty detail.
+ */
+function egnitech_one_store_shortcode( array|string $atts ): string {
+	$way    = is_array( $atts ) ? ( $atts[0] ?? '' ) : '';
+	$detail = in_array( $way, array( 'phone', 'whatsapp', 'email', 'address' ), true ) ? egnitech_one_get_store_details()[ $way ] : '';
+	if ( '' === $detail ) {
+		return '';
+	}
+	if ( 'address' === $way ) {
+		return esc_html( (string) preg_replace( '/,?\s*\n\s*/', ', ', $detail ) );
+	}
+
+	$url = match ( $way ) {
+		'phone'    => 'tel:' . preg_replace( '/[^0-9+]/', '', $detail ),
+		'whatsapp' => 'https://wa.me/' . egnitech_one_whatsapp_digits( $detail ),
+		'email'    => 'mailto:' . $detail,
+	};
+	return '<a href="' . esc_url( $url ) . '">' . esc_html( $detail ) . '</a>';
+}
+add_shortcode( 'egnitech_store', 'egnitech_one_store_shortcode' );
 
 /**
  * Every cached page carries the footer, so clear them all when a store detail changes.
