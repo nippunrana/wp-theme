@@ -334,8 +334,9 @@ function egnitech_one_footer_shortcode(): string {
 	$details = egnitech_one_get_store_details();
 	$line    = '' !== $details['line'] ? $details['line'] : get_bloginfo( 'description' );
 
-	// The shop's front page shows the promises under its first product (inc/woocommerce-shop.php).
-	$promises = egnitech_one_is_shop_front() ? '' : egnitech_one_render_store_promises();
+	// The shop's front page shows the promises under its first product (inc/woocommerce-shop.php), the
+	// homepage under its slides (inc/shop-home.php).
+	$promises = egnitech_one_is_shop_front() || egnitech_one_page_shows_promises() ? '' : egnitech_one_render_store_promises();
 
 	$payments = implode( '', array_map( 'egnitech_one_render_payment', $details['payments'] ) );
 

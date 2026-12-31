@@ -4,7 +4,7 @@ Contributors: Nippun Rana
 Requires at least: 7.0
 Tested up to: 7.0
 Requires PHP: 8.4
-Stable tag: 1.7.0
+Stable tag: 1.8.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -27,6 +27,10 @@ EgniTech One is a modern, performance-first WordPress block theme designed for s
 * Cloudflare Turnstile on the login, registration, comment, contact and My Account forms — set the keys in Theme Options
 
 == Changelog ==
+
+= 1.8.0 =
+* New page template "Shop homepage: small range (5–10 products)", with a slider that is edited in the page. Products, promises and good reviews fill themselves
+* The starred product leads the shop page on WordPress 7.0 again
 
 = 1.7.0 =
 * A shorter admin menu: Order emails, Visitor journeys and Email log are now inside Theme Options. Contact messages keeps its own item, and shop managers still find Order emails in their menu

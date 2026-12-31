@@ -1,0 +1,335 @@
+/* ─── Homepage for a shop with a small range (inc/shop-home.php). Prices, buttons and the large product come from patterns/shop/style.css. ─── */
+.egnitech-home {
+	padding-top: clamp(12px, 2vw, 28px);
+}
+
+.wp-block-egnitech-one-store-promises {
+	margin-top: clamp(32px, 4vw, 52px);
+}
+
+:is(.wp-block-egnitech-one-product-range, .wp-block-egnitech-one-product-reviews, .egnitech-home-story) {
+	margin-top: var(--wp--preset--spacing--80);
+}
+
+.wp-block-egnitech-one-product-range {
+	scroll-margin-top: 96px;
+}
+
+.egnitech-home-heading,
+.egnitech-home-story > h2 {
+	margin: 0;
+	font-size: clamp(2rem, 1.5rem + 2vw, 3.25rem);
+	font-weight: 700;
+	line-height: 1.05;
+	letter-spacing: -0.04em;
+	text-wrap: balance;
+}
+
+.egnitech-home-heading {
+	margin-bottom: clamp(20px, 2.6vw, 36px);
+}
+
+/* ─── The products: a grid without holes, whatever their number (egnitech_one_range_spans()) ─── */
+.egnitech-range {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 28px 12px;
+}
+
+.egnitech-range__lead {
+	grid-column: 1 / -1;
+}
+
+/* Two to a row on a phone, so an odd one out takes a whole row. */
+@media (max-width: 899px) {
+	.egnitech-range__item:nth-last-child(odd):is(:first-child, .egnitech-range__lead + *) {
+		grid-column: 1 / -1;
+	}
+}
+
+.egnitech-range__item {
+	container-type: inline-size;
+	min-width: 0;
+}
+
+.egnitech-range__card {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+}
+
+.egnitech-range__picture {
+	overflow: hidden;
+	aspect-ratio: 1;
+	border-radius: 18px;
+	background-color: var(--egnitech-shop-tint);
+}
+
+.egnitech-range__picture img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.egnitech-range__text {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 5px;
+	padding: 14px 2px 0;
+}
+
+.egnitech-range h3 {
+	font-size: var(--wp--preset--font-size--medium);
+	font-weight: 600;
+	line-height: 1.3;
+	letter-spacing: -0.015em;
+}
+
+/* The heading's link covers the whole card. */
+.egnitech-range h3 a::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: 18px;
+}
+
+.egnitech-range h3 a:focus-visible {
+	outline: none;
+}
+
+.egnitech-range h3 a:focus-visible::after {
+	outline: 2px solid var(--wp--preset--color--accent);
+	outline-offset: 4px;
+}
+
+.egnitech-range__line {
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	font-size: var(--wp--preset--font-size--small);
+	line-height: 1.4;
+	color: var(--wp--preset--color--secondary);
+}
+
+.egnitech-range__item .egnitech-shop-price {
+	font-size: 1.0625rem;
+}
+
+.egnitech-range__sold-out {
+	font-size: 0.8125rem;
+	font-weight: 500;
+	color: var(--wp--preset--color--secondary);
+}
+
+.egnitech-range__more {
+	display: flex;
+	justify-content: center;
+	margin-top: 40px !important;
+}
+
+/* A wide card has its picture beside the text. */
+@container (min-width: 460px) {
+	.egnitech-range__card {
+		flex-direction: row;
+		align-items: center;
+		box-sizing: border-box;
+		border-radius: 24px;
+		background-color: var(--wp--preset--color--surface);
+		padding: 14px;
+	}
+
+	.egnitech-range__picture {
+		flex: 0 0 46%;
+		max-width: 380px;
+		border-radius: 10px;
+	}
+
+	.egnitech-range__text {
+		flex: 1;
+		min-width: 0;
+		gap: 10px;
+		padding: 12px 16px 12px clamp(20px, 5cqi, 56px);
+	}
+
+	.egnitech-range h3 {
+		font-size: clamp(1.25rem, 0.9rem + 1.8cqi, 2.125rem);
+		line-height: 1.2;
+		letter-spacing: -0.025em;
+	}
+
+	.egnitech-range h3 a::after {
+		border-radius: 24px;
+	}
+
+	.egnitech-range__line {
+		max-width: 44ch;
+		-webkit-line-clamp: 3;
+		font-size: var(--wp--preset--font-size--medium);
+	}
+}
+
+@media (hover: hover) {
+	.egnitech-range__card:hover img {
+		transform: scale(1.03);
+	}
+}
+
+/* ─── Reviews: all in view, never behind a slider ─── */
+.egnitech-home-reviews {
+	display: grid;
+	gap: 32px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.egnitech-home-review {
+	min-width: 0;
+	overflow-wrap: anywhere;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 12px;
+	padding-top: 24px;
+	border-top: 1px solid var(--wp--preset--color--border);
+}
+
+.egnitech-home-review .egnitech-featured-review__stars {
+	display: flex;
+	gap: 2px;
+	color: light-dark(#b45309, #fbbf24);
+}
+
+.egnitech-home-review .is-off {
+	opacity: 0.25;
+}
+
+.egnitech-home-review blockquote {
+	margin: 0;
+	font-size: var(--wp--preset--font-size--large);
+	line-height: 1.5;
+	letter-spacing: -0.012em;
+}
+
+.egnitech-home-review__who {
+	margin: auto 0 0;
+	font-size: var(--wp--preset--font-size--small);
+}
+
+.egnitech-home-review__who span {
+	color: var(--wp--preset--color--secondary);
+}
+
+.egnitech-home-review a {
+	margin-top: -8px;
+	padding-block: 6px;
+	color: var(--wp--preset--color--secondary);
+	font-size: var(--wp--preset--font-size--small);
+}
+
+/* ─── The owner's words about the shop ─── */
+.egnitech-home-story {
+	display: grid;
+	gap: 20px;
+}
+
+.egnitech-home-story > * {
+	margin: 0;
+}
+
+.egnitech-home-story > p {
+	max-width: 34ch;
+	font-size: clamp(1.25rem, 1rem + 1.1vw, 1.875rem);
+	line-height: 1.4;
+	letter-spacing: -0.02em;
+	color: var(--wp--preset--color--secondary);
+}
+
+@media (min-width: 900px) {
+	.egnitech-range {
+		grid-template-columns: repeat(12, minmax(0, 1fr));
+		gap: 40px 24px;
+	}
+
+	.egnitech-range .egnitech-range__item {
+		grid-column: span 3;
+	}
+
+	.egnitech-range .egnitech-range__item--4 {
+		grid-column: span 4;
+	}
+
+	.egnitech-range .egnitech-range__item--6 {
+		grid-column: span 6;
+	}
+
+	.egnitech-range .egnitech-range__item--12 {
+		grid-column: 1 / -1;
+	}
+
+	/* The large product beside four others: the picture takes the height the text leaves. */
+	.egnitech-range__lead.is-beside {
+		grid-column: span 6;
+		grid-row: span 2;
+	}
+
+	.is-beside .egnitech-shop-lead {
+		grid-template-columns: minmax(0, 1fr);
+		grid-template-rows: minmax(300px, 1fr) auto;
+		box-sizing: border-box;
+		height: 100%;
+	}
+
+	.is-beside .egnitech-shop-lead__picture {
+		order: 0;
+		position: relative;
+		width: 100%;
+		height: 100%;
+		aspect-ratio: auto;
+	}
+
+	.is-beside .egnitech-shop-lead__picture img {
+		position: absolute;
+		inset: 0;
+	}
+
+	.is-beside .egnitech-shop-lead__text {
+		gap: 12px;
+		padding: 24px 18px 14px;
+	}
+
+	.is-beside .egnitech-shop-lead h2 {
+		font-size: clamp(1.75rem, 1rem + 1.8vw, 2.5rem);
+	}
+
+	.egnitech-home-reviews {
+		grid-auto-flow: column;
+		grid-auto-columns: minmax(0, 1fr);
+		gap: 40px;
+	}
+
+	.egnitech-home-story {
+		grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+		gap: 48px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.egnitech-range__picture img {
+		transition: none;
+	}
+}
+
+/* ─── In the editor: what an empty section says to the owner ─── */
+.egnitech-home-note {
+	padding: 20px 24px;
+	border: 1px dashed var(--wp--preset--color--border);
+	border-radius: 12px;
+	color: var(--wp--preset--color--secondary);
+	font-size: var(--wp--preset--font-size--small);
+}

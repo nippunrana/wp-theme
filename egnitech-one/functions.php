@@ -108,6 +108,10 @@ require_once get_theme_file_path( 'inc/menus.php' );
 require_once get_theme_file_path( 'inc/still-image.php' );
 require_once get_theme_file_path( 'inc/woocommerce-shop.php' );
 
+// The homepage for a shop with a small range: its slides, and the blocks that fill themselves from the shop.
+// After the shop page: it uses its products, pictures and prices.
+require_once get_theme_file_path( 'inc/shop-home.php' );
+
 // 21. New JPEG and PNG uploads are saved as WebP; the Theme Options card in wp-admin.
 // After 20: it uses egnitech_one_is_animated_file().
 require_once get_theme_file_path( 'inc/webp-uploads.php' );

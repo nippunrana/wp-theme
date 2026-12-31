@@ -96,8 +96,8 @@ if ( ! function_exists( 'egnitech_one_render_breadcrumbs' ) ) {
 			return;
 		}
 
-		// Only show on singular content.
-		if ( ! is_singular() ) {
+		// Only show on singular content, and not on the homepage, where they would say "Home › Home".
+		if ( ! is_singular() || is_front_page() ) {
 			return;
 		}
 

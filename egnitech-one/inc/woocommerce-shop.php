@@ -174,7 +174,8 @@ function egnitech_one_shop_lead( array $products ): array {
 		)
 	);
 	$best_seller = array_find( $popular, static fn( WC_Product $product ): bool => $can_lead( $product ) && $product->get_total_sales() > 0 );
-	$starred     = array_find( array_map( 'wc_get_product', wc_get_featured_product_ids() ), $can_lead );
+	// Not wc_get_featured_product_ids(): on WordPress 7.0 it can return "post_parent:12" in place of 12, and keeps that for 30 days.
+	$starred     = array_find( wc_get_products( array( 'featured' => true, 'status' => 'publish', 'limit' => -1 ) ), $can_lead );
 
 	$lead = $starred ?? $best_seller ?? array_find( $products, $can_lead );
 	if ( $lead && $lead->get_id() === $best_seller?->get_id() ) {
@@ -184,9 +185,11 @@ function egnitech_one_shop_lead( array $products ): array {
 }
 
 /**
- * The large product at the top of the shop page.
+ * The large product at the top of the shop page, and among the products of the homepage.
+ *
+ * @param bool $is_page_lead Whether its picture is the page's first one, which must not wait.
  */
-function egnitech_one_render_shop_lead( WC_Product $product, string $label ): string {
+function egnitech_one_render_shop_lead( WC_Product $product, string $label, bool $is_page_lead = true ): string {
 	$name   = egnitech_one_shop_name_parts( $product )[0];
 	$line   = egnitech_one_shop_product_line( $product );
 	$url    = $product->get_permalink();
@@ -216,7 +219,7 @@ function egnitech_one_render_shop_lead( WC_Product $product, string $label ): st
 	}
 
 	return '<article class="egnitech-shop-lead">'
-		. '<a class="egnitech-shop-lead__picture" href="' . esc_url( $url ) . '" tabindex="-1" aria-hidden="true">' . egnitech_one_shop_image( $product, '(min-width: 900px) 600px, 100vw', true ) . '</a>'
+		. '<a class="egnitech-shop-lead__picture" href="' . esc_url( $url ) . '" tabindex="-1" aria-hidden="true">' . egnitech_one_shop_image( $product, '(min-width: 900px) 600px, 100vw', $is_page_lead ) . '</a>'
 		. '<div class="egnitech-shop-lead__text">'
 		. ( '' === $label ? '' : '<p class="egnitech-shop-label">' . esc_html( $label ) . '</p>' )
 		. '<h2><a href="' . esc_url( $url ) . '">' . esc_html( $name ) . '</a></h2>'

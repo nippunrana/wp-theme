@@ -1,0 +1,327 @@
+/* ─── Homepage slider (patterns/home-slider.php). The script adds the bar under the slides. ─── */
+.egnitech-slider {
+	--egnitech-slider-bar: 60px;
+}
+
+/* Room for the bar before the script draws it, so that the page does not move. */
+.egnitech-slider:not(.is-ready):has(.egnitech-slide + .egnitech-slide) {
+	padding-bottom: var(--egnitech-slider-bar);
+}
+
+.egnitech-slider__track {
+	display: flex;
+	gap: 24px;
+	overflow-x: auto;
+	overscroll-behavior-x: contain;
+	scroll-snap-type: x mandatory;
+	scrollbar-width: none;
+}
+
+.egnitech-slider__track::-webkit-scrollbar {
+	display: none;
+}
+
+.egnitech-slider__track:focus-visible {
+	outline-offset: 4px;
+	border-radius: 28px;
+}
+
+.egnitech-slide {
+	flex: 0 0 100%;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 24px;
+	scroll-snap-align: start;
+	scroll-snap-stop: always;
+}
+
+/* WordPress puts a margin above every slide but the first. */
+.egnitech-slider .egnitech-slide {
+	margin: 0;
+}
+
+/* The picture comes first on a phone; the text comes first for a screen reader. */
+.egnitech-slide .egnitech-slide__picture {
+	order: -1;
+	overflow: hidden;
+	aspect-ratio: 5 / 4;
+	margin: 0;
+	border-radius: 28px;
+	background-color: color-mix(in oklab, var(--wp--preset--color--accent) 9%, var(--wp--preset--color--base));
+}
+
+.egnitech-slide .egnitech-slide__picture img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.egnitech-slide__text {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 14px;
+}
+
+.egnitech-slider .egnitech-slide__text > * {
+	margin: 0;
+}
+
+.egnitech-slide__label {
+	padding: 5px 12px;
+	border-radius: 999px;
+	background-color: var(--wp--preset--color--contrast);
+	color: var(--wp--preset--color--base);
+	font-size: 0.8125rem;
+	font-weight: 600;
+	line-height: 1.4;
+}
+
+.egnitech-slide__text :is(h1, h2) {
+	font-size: clamp(2.375rem, 1.35rem + 3.5vw, 4.75rem);
+	font-weight: 700;
+	line-height: 1.02;
+	letter-spacing: -0.045em;
+	text-wrap: balance;
+	overflow-wrap: break-word;
+}
+
+.egnitech-slide__text .is-long {
+	font-size: clamp(1.875rem, 1.35rem + 1.8vw, 3rem);
+	line-height: 1.08;
+}
+
+.egnitech-slide__text p:not(.egnitech-slide__label) {
+	max-width: 36ch;
+	font-size: clamp(1.0625rem, 0.95rem + 0.5vw, 1.375rem);
+	line-height: 1.45;
+	color: var(--wp--preset--color--secondary);
+}
+
+.egnitech-slider .egnitech-slide__text > .wp-block-buttons {
+	margin-top: 8px;
+}
+
+.egnitech-slide__text .wp-block-button__link {
+	display: inline-flex;
+	align-items: center;
+	min-height: 54px;
+	padding: 12px 32px;
+	border-radius: 12px;
+	font-size: 1.0625rem;
+	font-weight: 600;
+}
+
+.egnitech-slide__text .wp-block-button__link:active {
+	transform: translateY(1px);
+}
+
+/* ─── The bar: one tab per slide, then the arrows and pause ─── */
+.egnitech-slider__bar {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	height: var(--egnitech-slider-bar);
+	margin: 0;
+	padding-top: 16px;
+	box-sizing: border-box;
+}
+
+.egnitech-slider__tabs {
+	flex: 1;
+	display: flex;
+	gap: 8px;
+	min-width: 0;
+	margin-right: 12px;
+}
+
+.egnitech-slider__tab {
+	flex: 1 1 0;
+	min-width: 0;
+	min-height: 44px;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	gap: 10px;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--wp--preset--color--secondary);
+	font: inherit;
+	font-size: var(--wp--preset--font-size--small);
+	font-weight: 500;
+	line-height: 1.35;
+	text-align: start;
+	cursor: pointer;
+}
+
+.egnitech-slider__line {
+	display: block;
+	overflow: hidden;
+	width: 100%;
+	height: 3px;
+	border-radius: 3px;
+	background-color: color-mix(in srgb, var(--wp--preset--color--contrast) 16%, transparent);
+}
+
+.egnitech-slider__line::after {
+	content: "";
+	display: block;
+	height: 100%;
+	border-radius: inherit;
+	background-color: var(--wp--preset--color--contrast);
+	transform: scaleX(0);
+	transform-origin: left;
+}
+
+[dir="rtl"] .egnitech-slider__line::after {
+	transform-origin: right;
+}
+
+.egnitech-slider__tab[aria-current] {
+	color: var(--wp--preset--color--contrast);
+}
+
+.egnitech-slider__tab[aria-current] .egnitech-slider__line::after {
+	transform: none;
+}
+
+/* The line fills while the slide stands. The script moves on when it is full. */
+.egnitech-slider.is-playing .egnitech-slider__tab[aria-current] .egnitech-slider__line::after {
+	animation: egnitech-slider-line 7s linear;
+}
+
+.egnitech-slider.is-held .egnitech-slider__line::after {
+	animation-play-state: paused !important;
+}
+
+@keyframes egnitech-slider-line {
+	from {
+		transform: scaleX(0);
+	}
+}
+
+.egnitech-slider__name {
+	display: none;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.egnitech-slider__button {
+	flex: none;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 44px;
+	height: 44px;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background-color: var(--wp--preset--color--surface);
+	color: inherit;
+	cursor: pointer;
+}
+
+[dir="rtl"] .egnitech-slider__button:not(.egnitech-slider__play) svg {
+	transform: scaleX(-1);
+}
+
+.egnitech-slider__play,
+.egnitech-slider.is-playing .egnitech-slider__play .is-play,
+.egnitech-slider:not(.is-playing) .egnitech-slider__play .is-pause {
+	display: none;
+}
+
+@media (hover: hover) {
+	.egnitech-slider__tab:hover {
+		color: var(--wp--preset--color--contrast);
+	}
+
+	.egnitech-slider__button:hover {
+		background-color: var(--wp--preset--color--contrast);
+		color: var(--wp--preset--color--base);
+	}
+}
+
+@media (min-width: 900px) {
+	.egnitech-slider {
+		--egnitech-slider-bar: 84px;
+	}
+
+	.egnitech-slide {
+		display: grid;
+		grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+		align-items: center;
+		gap: clamp(32px, 5vw, 80px);
+	}
+
+	.egnitech-slide .egnitech-slide__picture {
+		order: 0;
+		/* The whole first screen, with the bar and a glimpse of what follows. */
+		height: clamp(380px, 100vh - 330px, 580px);
+		aspect-ratio: auto;
+	}
+
+	.egnitech-slide__text {
+		gap: 20px;
+	}
+
+	.egnitech-slider__tabs {
+		gap: 20px;
+		margin-right: 24px;
+	}
+
+	.egnitech-slider__name {
+		display: block;
+		padding-bottom: 2px;
+	}
+}
+
+/* Where slides move by themselves (index.js), they can be stopped. */
+@media (min-width: 900px) and (hover: hover) and (prefers-reduced-motion: no-preference) {
+	.egnitech-slider__play {
+		display: inline-flex;
+	}
+}
+
+/* The pictures drift a little behind their frames while a slide moves. */
+@media (prefers-reduced-motion: no-preference) {
+	@supports (animation-timeline: view()) {
+		html:not(.block-editor-iframe__html) .egnitech-slide__picture img {
+			animation: egnitech-slide-drift linear both;
+			animation-timeline: view(inline);
+		}
+
+		@keyframes egnitech-slide-drift {
+			from {
+				transform: translateX(-9%) scale(1.02);
+			}
+
+			50% {
+				transform: none;
+			}
+
+			to {
+				transform: translateX(9%) scale(1.02);
+			}
+		}
+	}
+}
+
+/* ─── In the editor every slide is in view, one under the other ─── */
+.editor-styles-wrapper .egnitech-slider:has(.egnitech-slide + .egnitech-slide) {
+	padding-bottom: 0;
+}
+
+.editor-styles-wrapper .egnitech-slider__track {
+	flex-direction: column;
+	gap: 32px;
+	overflow: visible;
+}
+
+.editor-styles-wrapper .egnitech-slide {
+	flex: none;
+}

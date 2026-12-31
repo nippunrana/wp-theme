@@ -68,18 +68,44 @@ if ( ! function_exists( 'egnitech_one_enqueue_styles' ) ) {
 
 		wp_add_inline_style( 'egnitech-one-style', $custom_css );
 
-		// The footer on every page, the shop on its own pages, the questions and the contact form on any page that holds them.
+		// The footer on every page, the shop on its own pages, the questions, the contact form and the homepage's parts on any page that holds them.
 		$is_shop        = function_exists( 'is_shop' ) && ( is_shop() || is_product_taxonomy() );
 		$page           = $is_shop ? get_post( wc_get_page_id( 'shop' ) ) : ( is_singular() ? get_post() : null );
+		$home_styles    = egnitech_one_shop_home_styles();
 		$pattern_styles = array(
 			'footer'         => true,
-			'shop'           => $is_shop,
+			'shop'           => $is_shop || $home_styles['shop-home-small-range'],
 			'shop-questions' => $page && str_contains( $page->post_content, 'egnitech-questions' ),
 			'contact'        => $page && ( is_page_template( 'contact-us' ) || str_contains( $page->post_content, '[egnitech_contact_' ) ),
-		);
+		) + $home_styles;
 		foreach ( array_keys( array_filter( $pattern_styles ) ) as $slug ) {
 			$file = "patterns/$slug/style.css";
 			wp_enqueue_style( "egnitech-one-$slug", get_theme_file_uri( $file ), array(), egnitech_one_asset_version( get_theme_file_path( $file ) ) );
+		}
+		if ( $home_styles['home-slider'] ) {
+			$slider_js = 'patterns/home-slider/index.js';
+			wp_enqueue_script(
+				'egnitech-one-home-slider',
+				get_theme_file_uri( $slider_js ),
+				array(),
+				egnitech_one_asset_version( get_theme_file_path( $slider_js ) ),
+				array(
+					'strategy'  => 'defer',
+					'in_footer' => true,
+				)
+			);
+			wp_localize_script(
+				'egnitech-one-home-slider',
+				'egnitechSlider',
+				array(
+					'label'    => __( 'Highlights', 'egnitech-one' ),
+					'carousel' => __( 'carousel', 'egnitech-one' ),
+					'previous' => __( 'Previous slide', 'egnitech-one' ),
+					'next'     => __( 'Next slide', 'egnitech-one' ),
+					'pause'    => __( 'Stop the slides', 'egnitech-one' ),
+					'play'     => __( 'Let the slides move', 'egnitech-one' ),
+				)
+			);
 		}
 		if ( $pattern_styles['contact'] ) {
 			$contact_js = 'patterns/contact/index.js';

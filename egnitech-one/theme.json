@@ -493,6 +493,13 @@
     ],
     "customTemplates": [
         {
+            "name": "shop-home-small-range",
+            "title": "Shop homepage: small range (5–10 products)",
+            "postTypes": [
+                "page"
+            ]
+        },
+        {
             "name": "contact-us",
             "title": "Contact us",
             "postTypes": [
