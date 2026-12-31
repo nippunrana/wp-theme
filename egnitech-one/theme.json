@@ -228,7 +228,7 @@
             }
         },
         "typography": {
-            "fontFamily": "var:preset|font-family|figtree",
+            "fontFamily": "var:preset|font-family|plus-jakarta-sans",
             "fontSize": "var:preset|font-size|medium",
             "fontWeight": "400",
             "letterSpacing": "-0.011em",
