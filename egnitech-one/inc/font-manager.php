@@ -5,8 +5,8 @@ declare(strict_types=1);
  * EgniTech One — Fonts
  *
  * For the Fonts card in Theme Options: the fonts the site can use, which of them body text and headings
- * are set to, and saving another choice. The choice lives in Global Styles, where the Site Editor keeps
- * it too, so there is one value and no copy of it.
+ * are set to, the letter spacing and line height of the text, and saving another choice. The choices live
+ * in Global Styles, where the Site Editor keeps them too, so there is one value and no copy of it.
  *
  * @package EgniTech_One
  * @since   1.2.0
@@ -93,41 +93,72 @@ if ( ! function_exists( 'egnitech_one_parse_font_preset' ) ) {
 }
 
 /**
- * What the picker for a font shows as chosen.
+ * What each picker on the Fonts card offers.
  *
- * @param string $use "body" or "heading".
- * @return string The font's slug; an empty string for headings that follow the text; "other" for
- *                something only the Site Editor can set.
+ * @return array<string, array<string, string>> "body", "heading", "letter_spacing" and "line_height" => value => label.
  */
-function egnitech_one_picked_font( string $use ): string {
-	$styles = wp_get_global_styles();
-	$value  = 'heading' === $use ? $styles['elements']['heading']['typography']['fontFamily'] ?? '' : $styles['typography']['fontFamily'] ?? 'other';
-	if ( '' === $value ) {
-		return '';
-	}
-	$slug = is_string( $value ) ? egnitech_one_parse_font_preset( $value ) : '';
-	return isset( egnitech_one_get_installed_fonts()[ $slug ] ) ? $slug : 'other';
+function egnitech_one_type_choices(): array {
+	$fonts = array_column( egnitech_one_get_installed_fonts(), 'name', 'slug' );
+	return array(
+		'body'           => $fonts,
+		'heading'        => array( '' => __( 'Same as the text', 'egnitech-one' ) ) + $fonts,
+		'letter_spacing' => array(
+			'-0.02em'  => __( 'Tight', 'egnitech-one' ),
+			'-0.011em' => __( 'Slightly tight', 'egnitech-one' ),
+			'0em'      => __( 'Normal', 'egnitech-one' ),
+			'0.02em'   => __( 'Slightly wide', 'egnitech-one' ),
+			'0.04em'   => __( 'Wide', 'egnitech-one' ),
+		),
+		'line_height'    => array(
+			'1.4'  => __( 'Tight', 'egnitech-one' ),
+			'1.5'  => __( 'Slightly tight', 'egnitech-one' ),
+			'1.6'  => __( 'Normal', 'egnitech-one' ),
+			'1.75' => __( 'Slightly wide', 'egnitech-one' ),
+			'1.9'  => __( 'Wide', 'egnitech-one' ),
+		),
+	);
 }
 
 /**
- * Save the fonts picked in Theme Options into Global Styles.
+ * What a picker on the Fonts card shows as chosen.
+ *
+ * @param string $use A key of egnitech_one_type_choices().
+ * @return string One of its values, or "other" for something only the Site Editor can set.
+ */
+function egnitech_one_picked_type( string $use ): string {
+	$styles = wp_get_global_styles();
+	$value  = match ( $use ) {
+		'body'           => $styles['typography']['fontFamily'] ?? null,
+		'heading'        => $styles['elements']['heading']['typography']['fontFamily'] ?? '',
+		'letter_spacing' => $styles['typography']['letterSpacing'] ?? null,
+		'line_height'    => $styles['typography']['lineHeight'] ?? null,
+	};
+	$value  = is_scalar( $value ) ? (string) $value : 'other';
+	if ( '' !== $value && in_array( $use, array( 'body', 'heading' ), true ) ) {
+		$value = egnitech_one_parse_font_preset( $value ) ?: 'other';
+	} elseif ( 'letter_spacing' === $use && preg_match( '/^0(px|rem)?$/', $value ) ) {
+		$value = '0em';
+	}
+	return isset( egnitech_one_type_choices()[ $use ][ $value ] ) ? $value : 'other';
+}
+
+/**
+ * Save the pickers of the Fonts card into Global Styles.
  *
  * The form sends what each picker showed when the page was opened ("body_was"), and only a picker that
  * was changed is saved. Without that, saving a page left open would undo a font chosen in the Site
  * Editor since.
  *
  * @param mixed $input The pickers, from the form.
- * @return array{} Always empty, so that no second copy of the choice is ever kept in the options.
+ * @return array{} Always empty, so that no second copy of the choices is ever kept in the options.
  */
-function egnitech_one_save_fonts( mixed $input ): array {
-	$fonts  = egnitech_one_get_installed_fonts();
+function egnitech_one_save_type( mixed $input ): array {
 	$input  = is_array( $input ) ? $input : array();
 	$picked = array();
-	foreach ( array( 'body', 'heading' ) as $use ) {
-		$font     = $input[ $use ] ?? null;
-		$is_known = is_string( $font ) && ( isset( $fonts[ $font ] ) || ( 'heading' === $use && '' === $font ) );
-		if ( $is_known && $font !== ( $input[ "{$use}_was" ] ?? null ) ) {
-			$picked[ $use ] = $font;
+	foreach ( egnitech_one_type_choices() as $use => $choices ) {
+		$value = $input[ $use ] ?? null;
+		if ( is_string( $value ) && isset( $choices[ $value ] ) && $value !== ( $input[ "{$use}_was" ] ?? null ) ) {
+			$picked[ $use ] = $value;
 		}
 	}
 	if ( ! $picked ) {
@@ -136,7 +167,7 @@ function egnitech_one_save_fonts( mixed $input ): array {
 
 	$id = egnitech_one_palette_global_styles_id(); // inc/palette/palette-admin.php
 	if ( ! $id ) {
-		add_settings_error( 'egnitech_one_options', 'fonts', __( 'The font could not be saved. Please choose it in the Site Editor.', 'egnitech-one' ) );
+		add_settings_error( 'egnitech_one_options', 'fonts', __( 'The fonts could not be saved. Please choose them in the Site Editor.', 'egnitech-one' ) );
 		return array();
 	}
 	$content = json_decode( (string) get_post_field( 'post_content', $id, 'raw' ), true );
@@ -152,6 +183,12 @@ function egnitech_one_save_fonts( mixed $input ): array {
 	} elseif ( isset( $picked['heading'] ) ) {
 		unset( $content['styles']['elements']['heading']['typography']['fontFamily'] );
 	}
+	if ( isset( $picked['letter_spacing'] ) ) {
+		$content['styles']['typography']['letterSpacing'] = $picked['letter_spacing'];
+	}
+	if ( isset( $picked['line_height'] ) ) {
+		$content['styles']['typography']['lineHeight'] = $picked['line_height'];
+	}
 
 	// wp_update_post() strips slashes, so the JSON is slashed first or its escapes (\", \n) are lost.
 	wp_update_post(
@@ -162,7 +199,7 @@ function egnitech_one_save_fonts( mixed $input ): array {
 	);
 	wp_clean_theme_json_cache();
 
-	// Cached pages still carry the old font in their inline styles.
+	// Cached pages still carry the old values in their inline styles.
 	egnitech_one_purge_all_site_cache();
 	return array();
 }

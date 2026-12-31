@@ -72,6 +72,17 @@ if ( ! function_exists( 'egnitech_one_enqueue_styles' ) ) {
 			$custom_css .= " html { font-size: {$text_size}%; }";
 		}
 
+		// Gaps between words, which the Site Editor has no setting for.
+		$word_gap = EGNITECH_ONE_WORD_GAPS[ egnitech_one_get_option( 'egnitech_one_word_gap', 'auto' ) ] ?? '';
+		if ( '' === $word_gap ) {
+			$font     = wp_get_global_styles( array( 'typography', 'fontFamily' ) );
+			$font     = is_string( $font ) && preg_match( '/font-family(?:\||--)([a-z0-9-]+)/', $font, $match ) ? $match[1] : '';
+			$word_gap = EGNITECH_ONE_FONT_WORD_GAPS[ $font ] ?? '0em';
+		}
+		if ( '0em' !== $word_gap ) {
+			$custom_css .= " body { word-spacing: {$word_gap}; }";
+		}
+
 		wp_add_inline_style( 'egnitech-one-style', $custom_css );
 
 		// The footer on every page, the shop on its own pages, the questions, the contact form and the homepage's parts on any page that holds them.

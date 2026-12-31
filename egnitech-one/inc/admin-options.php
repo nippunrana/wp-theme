@@ -100,13 +100,18 @@ register_setting( 'egnitech_one_options', 'egnitech_one_wide_width', [
 register_setting( 'egnitech_one_options', 'egnitech_one_fonts', [
 'type'              => 'array',
 'default'           => [],
-'sanitize_callback' => 'egnitech_one_save_fonts',
+'sanitize_callback' => 'egnitech_one_save_type',
 ] );
-// Reader in inc/helpers.php.
+// The choices are in inc/helpers.php, the reader in inc/enqueue-assets.php.
 register_setting( 'egnitech_one_options', 'egnitech_one_text_size', [
 'type'              => 'string',
 'default'           => 'normal',
 'sanitize_callback' => static fn( mixed $input ): string => is_string( $input ) && isset( EGNITECH_ONE_TEXT_SIZES[ $input ] ) ? $input : 'normal',
+] );
+register_setting( 'egnitech_one_options', 'egnitech_one_word_gap', [
+'type'              => 'string',
+'default'           => 'auto',
+'sanitize_callback' => static fn( mixed $input ): string => is_string( $input ) && isset( EGNITECH_ONE_WORD_GAPS[ $input ] ) ? $input : 'auto',
 ] );
 
 /* ----- Footer ----- */

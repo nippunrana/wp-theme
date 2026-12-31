@@ -183,6 +183,36 @@ function egnitech_one_render_colours_section(): void {
 			'words' => __( 'font size bigger smaller letters typography zoom readable', 'egnitech-one' ),
 		)
 	);
+	egnitech_one_type_setting(
+		'line_height',
+		array(
+			'title' => __( 'Line height', 'egnitech-one' ),
+			'help'  => __( 'The space between the lines of longer text. The same value as in the Site Editor. Headings, prices and buttons keep their own.', 'egnitech-one' ),
+			'words' => __( 'line spacing leading typography readable', 'egnitech-one' ),
+		)
+	);
+	egnitech_one_type_setting(
+		'letter_spacing',
+		array(
+			'title' => __( 'Letter spacing', 'egnitech-one' ),
+			'help'  => __( 'The space between letters. The same value as in the Site Editor. Headings and small labels keep their own.', 'egnitech-one' ),
+			'words' => __( 'character spacing tracking kerning typography', 'egnitech-one' ),
+		)
+	);
+	egnitech_one_select_setting(
+		'egnitech_one_word_gap',
+		array(
+			'auto'   => __( 'Automatic: suits the font', 'egnitech-one' ),
+			'normal' => __( 'Normal', 'egnitech-one' ),
+			'wide'   => __( 'Slightly wide', 'egnitech-one' ),
+			'wider'  => __( 'Wide', 'egnitech-one' ),
+		),
+		array(
+			'title' => __( 'Gaps between words', 'egnitech-one' ),
+			'help'  => __( 'Automatic makes them slightly wide for Plus Jakarta Sans, whose own are tight, and leaves the other fonts as they are.', 'egnitech-one' ),
+			'words' => __( 'word spacing word gap space typography', 'egnitech-one' ),
+		)
+	);
 	egnitech_one_card_end();
 }
 
@@ -225,31 +255,53 @@ function egnitech_one_render_colours_in_use(): void {
 }
 
 /**
+ * Print a picker of the Fonts card, and what it showed. Saved by egnitech_one_save_type().
+ *
+ * @param string $use A key of egnitech_one_type_choices().
+ */
+function egnitech_one_type_picker( string $use ): void {
+	$fonts   = egnitech_one_get_installed_fonts();
+	$picked  = egnitech_one_picked_type( $use );
+	$choices = egnitech_one_type_choices()[ $use ] + ( 'other' === $picked ? array( 'other' => __( 'Set in the Site Editor', 'egnitech-one' ) ) : array() );
+	?>
+	<select class="egnitech-input" id="egnitech-type-<?php echo esc_attr( $use ); ?>" name="egnitech_one_fonts[<?php echo esc_attr( $use ); ?>]">
+		<?php foreach ( $choices as $value => $label ) : ?>
+			<option value="<?php echo esc_attr( $value ); ?>"<?php echo egnitech_one_attributes( array( 'data-family' => $fonts[ $value ]['family'] ?? null, 'data-gap' => EGNITECH_ONE_FONT_WORD_GAPS[ $value ] ?? null ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped there. ?> <?php selected( $value, $picked ); ?>><?php echo esc_html( $label ); ?></option>
+		<?php endforeach; ?>
+	</select>
+	<input type="hidden" name="egnitech_one_fonts[<?php echo esc_attr( $use ); ?>_was]" value="<?php echo esc_attr( $picked ); ?>" />
+	<?php
+}
+
+/**
+ * Print a setting that holds one picker of the Fonts card.
+ *
+ * @param string               $use     A key of egnitech_one_type_choices().
+ * @param array<string, mixed> $setting As for egnitech_one_setting(); id and for are filled in.
+ */
+function egnitech_one_type_setting( string $use, array $setting ): void {
+	egnitech_one_setting(
+		$setting + array( 'id' => egnitech_one_setting_id( $use ), 'for' => "egnitech-type-{$use}" ),
+		static fn() => egnitech_one_type_picker( $use )
+	);
+}
+
+/**
  * The pickers for the text and the heading font, each with a sample (assets/js/admin-options-fields.js
- * keeps it in step), and the way to more fonts. Saved by egnitech_one_save_fonts().
+ * keeps it in step), and the way to more fonts.
  */
 function egnitech_one_render_font_pickers(): void {
-	$fonts  = egnitech_one_get_installed_fonts();
-	$in_use = egnitech_one_fonts_in_use();
+	$samples = array(
+		'body'    => array( __( 'Text', 'egnitech-one' ), __( 'Made to be easy to read, on a phone and on a computer. Order today from ₹1,299 and pay when it arrives at your door.', 'egnitech-one' ) ),
+		'heading' => array( __( 'Headings', 'egnitech-one' ), __( 'Made to be easy to read', 'egnitech-one' ) ),
+	);
 	?>
 	<div class="egnitech-fonts">
-		<?php foreach ( array( 'body' => __( 'Text', 'egnitech-one' ), 'heading' => __( 'Headings', 'egnitech-one' ) ) as $use => $label ) : ?>
-			<?php $picked = egnitech_one_picked_font( $use ); ?>
+		<?php foreach ( $samples as $use => list( $label, $sample ) ) : ?>
 			<div class="egnitech-font">
-				<label class="egnitech-font__use" for="egnitech-font-<?php echo esc_attr( $use ); ?>"><?php echo esc_html( $label ); ?></label>
-				<select class="egnitech-input" id="egnitech-font-<?php echo esc_attr( $use ); ?>" name="egnitech_one_fonts[<?php echo esc_attr( $use ); ?>]">
-					<?php if ( 'heading' === $use ) : ?>
-						<option value="" <?php selected( '', $picked ); ?>><?php esc_html_e( 'Same as the text', 'egnitech-one' ); ?></option>
-					<?php endif; ?>
-					<?php if ( 'other' === $picked ) : ?>
-						<option value="other" selected><?php esc_html_e( 'Set in the Site Editor', 'egnitech-one' ); ?></option>
-					<?php endif; ?>
-					<?php foreach ( $fonts as $slug => $font ) : ?>
-						<option value="<?php echo esc_attr( $slug ); ?>" data-family="<?php echo esc_attr( $font['family'] ); ?>" <?php selected( $slug, $picked ); ?>><?php echo esc_html( $font['name'] ); ?></option>
-					<?php endforeach; ?>
-				</select>
-				<input type="hidden" name="egnitech_one_fonts[<?php echo esc_attr( $use ); ?>_was]" value="<?php echo esc_attr( $picked ); ?>" />
-				<span class="egnitech-font__sample egnitech-font__sample--<?php echo esc_attr( $use ); ?>" style="font-family: <?php echo esc_attr( $in_use[ $use ]['family'] ); ?>"><?php esc_html_e( 'Made to be easy to read, from ₹1,299', 'egnitech-one' ); ?></span>
+				<label class="egnitech-font__use" for="egnitech-type-<?php echo esc_attr( $use ); ?>"><?php echo esc_html( $label ); ?></label>
+				<?php egnitech_one_type_picker( $use ); ?>
+				<span class="egnitech-font__sample egnitech-font__sample--<?php echo esc_attr( $use ); ?>" style="font-family: <?php echo esc_attr( egnitech_one_fonts_in_use()[ $use ]['family'] ); ?>"><?php echo esc_html( $sample ); ?></span>
 			</div>
 		<?php endforeach; ?>
 	</div>

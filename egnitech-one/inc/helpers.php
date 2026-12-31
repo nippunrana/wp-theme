@@ -22,6 +22,17 @@ const EGNITECH_ONE_TEXT_SIZES = array(
 	'x-large' => 116,
 );
 
+/** The gaps between words in Theme Options, added to the font's own. "auto" suits the font. */
+const EGNITECH_ONE_WORD_GAPS = array(
+	'auto'   => '',
+	'normal' => '0em',
+	'wide'   => '0.06em',
+	'wider'  => '0.12em',
+);
+
+/** Fonts whose own gaps between words are tight, and what "auto" adds to them. */
+const EGNITECH_ONE_FONT_WORD_GAPS = array( 'plus-jakarta-sans' => '0.06em' );
+
 /**
  * Get a theme option with an optional default value.
  *
@@ -138,6 +149,7 @@ if ( ! function_exists( 'egnitech_one_prime_options' ) ) {
 				'egnitech_one_logo_width_desktop',
 				'egnitech_one_logo_width_mobile',
 				'egnitech_one_text_size',
+				'egnitech_one_word_gap',
 				'egnitech_one_dark_logo_url',
 				'egnitech_one_scroll_to_top',
 				'egnitech_one_reading_progress',

@@ -46,11 +46,20 @@
 
 	/* ----- Fonts: a sample under each picker ----- */
 
-	const fontOf = ( use ) => byId( `egnitech-font-${ use }` ).selectedOptions[ 0 ].dataset.family;
-	document.querySelector( '.egnitech-fonts' ).addEventListener( 'change', () => {
-		document.querySelector( '.egnitech-font__sample--body' ).style.fontFamily = fontOf( 'body' ) || '';
-		document.querySelector( '.egnitech-font__sample--heading' ).style.fontFamily = fontOf( 'heading' ) || fontOf( 'body' ) || '';
-	} );
+	const typeOf = ( use ) => byId( `egnitech-type-${ use }` ).selectedOptions[ 0 ];
+	const wordGaps = { normal: '0em', wide: '0.06em', wider: '0.12em' };
+	const showType = () => {
+		const text = document.querySelector( '.egnitech-font__sample--body' ).style;
+		const heading = document.querySelector( '.egnitech-font__sample--heading' ).style;
+		text.fontFamily = typeOf( 'body' ).dataset.family || '';
+		heading.fontFamily = typeOf( 'heading' ).dataset.family || text.fontFamily;
+		// "other" is no CSS value, so the browser leaves it out.
+		text.letterSpacing = typeOf( 'letter_spacing' ).value;
+		text.lineHeight = typeOf( 'line_height' ).value;
+		text.wordSpacing = wordGaps[ byId( 'egnitech_one_word_gap' ).value ] || typeOf( 'body' ).dataset.gap || '0em';
+	};
+	document.querySelector( '.egnitech-fonts' ).closest( '.egnitech-card' ).addEventListener( 'change', showType );
+	showType();
 
 	/* ----- Sliders: the value beside them ----- */
 
