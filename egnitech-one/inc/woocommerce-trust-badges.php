@@ -245,7 +245,10 @@ function egnitech_one_trust_badge_icon_svg( string $name ): string {
 		}
 		// U+FE0E asks phones for the plain drawing of symbols such as ☑, which they turn into colour emoji.
 		$plain = preg_match( '/^[\x{80}-\x{FFFF}]\z/u', $symbol ) ? '&#xFE0E;' : '';
-		return '<span class="trust-icon trust-icon--char" aria-hidden="true">' . esc_html( $symbol ) . $plain . '</span>';
+		// Emoji fill their whole square, other symbols about two thirds of it: the stylesheets even them out.
+		// The codes listed are those such as ✅ and ❌ that have no plain drawing.
+		$class = preg_match( '/^(?![\x{2705}\x{270A}\x{270B}\x{2728}\x{274C}\x{274E}\x{2753}-\x{2755}\x{2757}\x{2795}-\x{2797}\x{2B55}])[\x{0}-\x{FFFF}]\z/u', $symbol ) ? '' : ' trust-icon--emoji';
+		return '<span class="trust-icon trust-icon--char' . $class . '" aria-hidden="true">' . esc_html( $symbol ) . $plain . '</span>';
 	}
 
 	if ( str_starts_with( $name, 'core/' ) ) {

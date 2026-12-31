@@ -341,8 +341,13 @@
 	justify-content: center;
 	width: 16px;
 	height: 16px;
-	font-size: 16px;
+	font-size: 20px;
 	line-height: 1;
+}
+
+/* Emoji fill their whole square, other symbols about two thirds of it. */
+.egnitech-trust-badge .trust-icon--emoji {
+	font-size: 16px;
 }
 
 /* WordPress draws its icons smaller inside their square, so they are enlarged to match,
@@ -369,10 +374,10 @@
 
 .egnitech-trust-badges--soft .egnitech-trust-badge .trust-icon {
 	box-sizing: content-box;
-	width: 14px;
-	height: 14px;
+	width: 16px;
+	height: 16px;
 	margin: 0;
-	padding: 6px;
+	padding: 5px;
 	border-radius: 50%;
 	background-color: var(--egnitech-badge-color, #ffd43b);
 	background-image: linear-gradient(180deg, color-mix(in srgb, var(--egnitech-badge-color, #ffd43b), #fff 30%), var(--egnitech-badge-color, #ffd43b));
@@ -383,9 +388,9 @@
 
 /* WordPress's icons, enlarged here too, with less padding so the disc stays the same size. */
 .egnitech-trust-badges--soft .egnitech-trust-badge .trust-icon--core {
-	width: 18px;
-	height: 18px;
-	padding: 4px;
+	width: 20px;
+	height: 20px;
+	padding: 3px;
 }
 
 /* Glossy: full colour with a light top, a white inner highlight, a deeper rim and a shadow

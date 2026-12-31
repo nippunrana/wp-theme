@@ -153,6 +153,7 @@
 	const symbolIcon = ( symbol ) => {
 		const icon = document.createElement( 'span' );
 		icon.className = 'trust-icon trust-icon--char';
+		icon.classList.toggle( 'trust-icon--emoji', ! /^(?![\u2705\u270A\u270B\u2728\u274C\u274E\u2753-\u2755\u2757\u2795-\u2797\u2B55])[\u0000-\uFFFF]$/.test( symbol ) );
 		icon.setAttribute( 'aria-hidden', 'true' );
 		icon.textContent = symbol + ( /^[\u0080-\uFFFF]$/.test( symbol ) ? '\uFE0E' : '' );
 		return icon;
