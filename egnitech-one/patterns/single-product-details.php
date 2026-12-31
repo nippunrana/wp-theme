@@ -41,7 +41,6 @@ $gallery_layout = get_option( 'egnitech_one_woocommerce_gallery_layout', 'custom
 			<!-- wp:group {"layout":{"type":"flex","flexWrap":"nowrap"}} -->
 			<div class="wp-block-group">
 				<!-- wp:woocommerce/product-sku /-->
-				<!-- wp:post-terms {"term":"product_cat","prefix":"Category: "} /-->
 				<!-- wp:post-terms {"term":"product_tag","prefix":"Tags: "} /-->
 			</div>
 			<!-- /wp:group -->

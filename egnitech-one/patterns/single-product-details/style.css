@@ -395,7 +395,7 @@
 		0 6px 14px -4px color-mix(in srgb, var(--egnitech-badge-color, #ffd43b), transparent 40%);
 }
 
-/* Product Meta (SKU, Category, Tags) */
+/* Product Meta (SKU, Tags) */
 .egnitech-product-info-column .wp-block-woocommerce-product-meta {
 	font-size: 0.85rem;
 	color: var(--wp--preset--color--contrast);

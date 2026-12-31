@@ -391,7 +391,6 @@ if ( ! function_exists( 'egnitech_one_product_sections_shortcode' ) ) {
 		<div class="egnitech-product-sections">
 			<?php if ( $has_description ) : ?>
 				<div class="egnitech-product-section egnitech-section-description">
-					<h3 class="egnitech-section-title"><?php esc_html_e( 'Description', 'egnitech-one' ); ?></h3>
 					<?php echo do_blocks( '<!-- wp:woocommerce/product-description /-->' ); ?>
 				</div>
 			<?php endif; ?>
