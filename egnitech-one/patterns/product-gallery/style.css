@@ -339,7 +339,6 @@
 	margin-top: 20px;
 	color: rgba(255, 255, 255, 0.7);
 	font-size: 0.95rem;
-	font-family: var(--wp--preset--font-family--inter), sans-serif;
 	letter-spacing: -0.01em;
 	text-align: center;
 	max-width: 600px;
@@ -398,7 +397,6 @@
 }
 
 .egnitech-gallery-mobile-fraction {
-	font-family: var(--wp--preset--font-family--inter), sans-serif;
 	font-size: 0.95rem;
 	font-weight: 500;
 	color: light-dark(#333333, #ffffff);

@@ -142,6 +142,54 @@
             ],
             "fontFamilies": [
                 {
+                    "name": "Figtree",
+                    "slug": "figtree",
+                    "fontFamily": "Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+                    "fontFace": [
+                        {
+                            "src": [
+                                "file:./assets/fonts/figtree/Figtree-Variable.woff2"
+                            ],
+                            "fontWeight": "400 800",
+                            "fontStyle": "normal",
+                            "fontFamily": "Figtree",
+                            "fontDisplay": "swap"
+                        }
+                    ]
+                },
+                {
+                    "name": "Geist",
+                    "slug": "geist",
+                    "fontFamily": "Geist, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+                    "fontFace": [
+                        {
+                            "src": [
+                                "file:./assets/fonts/geist/Geist-Variable.woff2"
+                            ],
+                            "fontWeight": "400 800",
+                            "fontStyle": "normal",
+                            "fontFamily": "Geist",
+                            "fontDisplay": "swap"
+                        }
+                    ]
+                },
+                {
+                    "name": "Plus Jakarta Sans",
+                    "slug": "plus-jakarta-sans",
+                    "fontFamily": "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+                    "fontFace": [
+                        {
+                            "src": [
+                                "file:./assets/fonts/plus-jakarta-sans/PlusJakartaSans-Variable.woff2"
+                            ],
+                            "fontWeight": "400 800",
+                            "fontStyle": "normal",
+                            "fontFamily": "Plus Jakarta Sans",
+                            "fontDisplay": "swap"
+                        }
+                    ]
+                },
+                {
                     "name": "Inter",
                     "slug": "inter",
                     "fontFamily": "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
@@ -150,7 +198,7 @@
                             "src": [
                                 "file:./assets/fonts/inter/Inter-Variable.woff2"
                             ],
-                            "fontWeight": "100 900",
+                            "fontWeight": "400 800",
                             "fontStyle": "normal",
                             "fontFamily": "Inter",
                             "fontDisplay": "swap"
@@ -180,7 +228,7 @@
             }
         },
         "typography": {
-            "fontFamily": "var:preset|font-family|inter",
+            "fontFamily": "var:preset|font-family|figtree",
             "fontSize": "var:preset|font-size|medium",
             "fontWeight": "400",
             "letterSpacing": "-0.011em",

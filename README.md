@@ -42,7 +42,7 @@ wp-theme/
 └── egnitech-one/                   # Parent Theme Root Directory
     ├── assets/                     # Scoped CSS, JS, and font resources
     │   ├── css/                    # Component stylesheets (admin, dark-mode-toggle, scroll-top, etc.)
-    │   ├── fonts/                  # Local typography assets (Inter Variable)
+    │   ├── fonts/                  # Local typography assets (Figtree, Geist, Plus Jakarta Sans, Inter)
     │   └── js/                     # Modular vanilla scripts (toggle, scroll, progress-bar)
     ├── docs/child-theme/           # How to use and create a child theme (none ships in this repo)
     ├── inc/                        # Core PHP helper files and configuration modules

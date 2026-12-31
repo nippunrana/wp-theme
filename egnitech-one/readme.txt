@@ -4,7 +4,7 @@ Contributors: Nippun Rana
 Requires at least: 7.0
 Tested up to: 7.0
 Requires PHP: 8.4
-Stable tag: 1.8.0
+Stable tag: 1.9.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -17,7 +17,7 @@ EgniTech One is a modern, performance-first WordPress block theme designed for s
 **Key Features:**
 
 * Native dark/light mode — respects OS preference, toggleable by users
-* Self-hosted Inter variable font for modern, crisp typography
+* Four self-hosted fonts to choose from in the Site Editor: Figtree (the default), Geist, Plus Jakarta Sans and Inter
 * Under 50 KB theme weight (excluding font)
 * Vanilla JavaScript: jQuery is loaded only on WooCommerce stores, for WooCommerce's own cart and variation events
 * Full Site Editing support — customize everything visually
@@ -27,6 +27,12 @@ EgniTech One is a modern, performance-first WordPress block theme designed for s
 * Cloudflare Turnstile on the login, registration, comment, contact and My Account forms — set the keys in Theme Options
 
 == Changelog ==
+
+= 1.9.0 =
+* Choose from four fonts in the Site Editor: Figtree, Geist, Plus Jakarta Sans and Inter. Visitors download only the ones your site uses
+* Figtree is the new default. A site that chose a font in the Site Editor keeps it
+* The font file is 21 KB instead of 344 KB. The fonts hold Latin letters in weights 400 to 800
+* The product page follows the font you choose. Parts of it always used Inter
 
 = 1.8.0 =
 * New page template "Shop homepage: small range (5–10 products)", with a slider that is edited in the page. Products, promises and good reviews fill themselves
@@ -72,7 +78,7 @@ EgniTech One is a modern, performance-first WordPress block theme designed for s
 
 == Credits ==
 
-* Inter font by Rasmus Andersson (https://rsms.me/inter/), licensed under SIL Open Font License 1.1
+* Fonts: Figtree by Erik Kennedy (https://github.com/erikdkennedy/figtree), Geist by Vercel (https://github.com/vercel/geist-font), Plus Jakarta Sans by Tokotype (https://github.com/tokotype/PlusJakartaSans) and Inter by Rasmus Andersson (https://rsms.me/inter/), licensed under SIL Open Font License 1.1. Trimmed to Latin letters and weights 400 to 800. Notices in assets/fonts/
 * UPI, RuPay, Visa and Mastercard pictures from payment_icons (https://github.com/activemerchant/payment_icons), licensed under the MIT License. Notice in assets/images/payments/LICENSE.txt
 * WhatsApp logo from Simple Icons (https://simpleicons.org), CC0 1.0. The logo is a trademark of WhatsApp LLC
 * Trust badge and order email icons by Lucide (https://lucide.dev), licensed under the ISC License, and Feather (https://feathericons.com), licensed under the MIT License. Notices in inc/woocommerce-trust-badges.php
