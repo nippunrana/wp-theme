@@ -21,9 +21,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * The human name of a badge icon, for labels.
  *
- * @param string $name A theme icon ("lock") or a WordPress core icon ("core/shield").
+ * @param string $name A theme icon ("lock"), a WordPress core icon ("core/shield") or a symbol ("char/2611").
  */
 function egnitech_one_trust_badge_icon_label( string $name ): string {
+	if ( str_starts_with( $name, 'char/' ) ) {
+		return egnitech_one_trust_badge_symbol( $name );
+	}
 	if ( str_starts_with( $name, 'core/' ) ) {
 		return (string) ( WP_Icons_Registry::get_instance()->get_registered_icon( $name )['label'] ?? '' );
 	}
@@ -56,6 +59,7 @@ function egnitech_one_render_trust_badges_box( \WP_Post $post ): void {
 		/* translators: %s: colour name. */
 		'allColor'   => __( 'Every badge is now %s.', 'egnitech-one' ),
 		'sample'     => __( 'Your badge text', 'egnitech-one' ),
+		'notSymbol'  => __( 'This is not one symbol or its code. Icon font codes, pictures and SVG do not work here.', 'egnitech-one' ),
 	);
 	?>
 	<div class="egnitech-trust-badges<?php echo 0 === $count ? ' is-empty' : ''; ?>" data-limit="<?php echo (int) EGNITECH_ONE_TRUST_BADGE_LIMIT; ?>" data-next-index="<?php echo (int) $count; ?>" data-i18n="<?php echo esc_attr( (string) wp_json_encode( $i18n ) ); ?>">
@@ -178,8 +182,8 @@ function egnitech_one_render_trust_badge_item( string $index, array $badge ): vo
 }
 
 /**
- * Prints the icon dialog all rows share: a search box and the icons in two groups.
- * The search box has no name, so it is never posted with the product.
+ * Prints the icon dialog all rows share: a search box, the icons in two groups, and a field for
+ * a symbol of the owner's own. Neither field has a name, so they are never posted with the product.
  */
 function egnitech_one_render_trust_badge_icon_dialog(): void {
 	$groups = array(
@@ -213,6 +217,18 @@ function egnitech_one_render_trust_badge_icon_dialog(): void {
 					</section>
 				<?php endforeach; ?>
 				<p class="egnitech-icon-dialog__none" hidden><?php esc_html_e( 'No icons match your search.', 'egnitech-one' ); ?></p>
+			</div>
+
+			<div class="egnitech-icon-dialog__own">
+				<label for="egnitech-icon-dialog-symbol" class="egnitech-icon-dialog__own-label"><?php esc_html_e( 'Or use your own symbol', 'egnitech-one' ); ?></label>
+				<div class="egnitech-icon-dialog__own-row">
+					<?php /* &amp; keeps the codes below readable as codes: esc_html() alone would let the browser draw them. */ ?>
+					<input type="text" id="egnitech-icon-dialog-symbol" class="egnitech-icon-dialog__symbol" placeholder="<?php esc_attr_e( 'e.g. &amp;#9745;', 'egnitech-one' ); ?>" aria-describedby="egnitech-icon-dialog-symbol-help egnitech-icon-dialog-symbol-error" autocomplete="off" spellcheck="false" />
+					<span class="egnitech-icon-dialog__symbol-preview" aria-hidden="true"></span>
+					<button type="button" class="button" data-action="use-symbol"><?php esc_html_e( 'Use symbol', 'egnitech-one' ); ?></button>
+				</div>
+				<p id="egnitech-icon-dialog-symbol-help" class="description"><?php esc_html_e( 'Paste one symbol or emoji, or its code: &amp;#9745; or &amp;#x2611; or U+2611.', 'egnitech-one' ); ?></p>
+				<p id="egnitech-icon-dialog-symbol-error" class="egnitech-icon-dialog__symbol-error" role="alert"></p>
 			</div>
 		</div>
 	</dialog>

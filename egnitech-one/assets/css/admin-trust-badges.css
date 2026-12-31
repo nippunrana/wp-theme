@@ -366,6 +366,54 @@
 	text-align: center;
 }
 
+/* The owner's own symbol: always in view below the icons. */
+.egnitech-icon-dialog__own {
+	padding: 12px 16px;
+	border-top: 1px solid #dcdcde;
+}
+
+.egnitech-icon-dialog__own-label {
+	font-weight: 600;
+}
+
+.egnitech-icon-dialog__own-row {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-top: 6px;
+}
+
+.egnitech-icon-dialog__symbol {
+	flex: 1;
+	min-width: 0;
+}
+
+.egnitech-icon-dialog__symbol-preview {
+	width: 24px;
+	height: 24px;
+	color: #1d2327;
+}
+
+.egnitech-icon-dialog__own .egnitech-icon-dialog__symbol-error {
+	margin: 4px 0 0;
+	color: #b32d2e;
+}
+
+.egnitech-icon-dialog__symbol-error:empty {
+	display: none;
+}
+
+.egnitech-trust-badge-item__svg .trust-icon--char,
+.egnitech-icon-dialog__symbol-preview .trust-icon--char {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 24px;
+	height: 24px;
+	font-size: 20px;
+	line-height: 1;
+}
+
 /* Colour dialog: each choice drawn as a plain pill in its colour, with the page's fixed near-black text. */
 .egnitech-color-dialog__grid {
 	display: grid;
@@ -442,14 +490,14 @@
 	background: #f8f9fc;
 }
 
-/* WordPress's own icons are solid shapes, drawn smaller inside their square: enlarged to
-   match the theme's, as on the product page. */
+/* WordPress's own icons, solid before 7.2, are drawn smaller inside their square: enlarged
+   to match the theme's, as on the product page. */
 .egnitech-trust-badges .trust-icon--solid {
 	fill: currentColor;
 }
 
-.egnitech-trust-badge-item__svg .trust-icon--solid,
-.egnitech-icon-dialog__icon .trust-icon--solid {
+.egnitech-trust-badge-item__svg .trust-icon--core,
+.egnitech-icon-dialog__icon .trust-icon--core {
 	width: 32px;
 	height: 32px;
 	margin: -4px;

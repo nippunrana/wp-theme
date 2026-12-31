@@ -7,8 +7,9 @@ declare(strict_types=1);
  * save handler and the [egnitech_product_trust_badges] shortcode are hooked in
  * inc/theme-setup.php; the meta box markup is in inc/woocommerce-trust-badges-admin.php.
  *
- * Icons are stored by name, never as markup: a theme icon ("lock") or a WordPress core
- * icon ("core/shield"). The product page prints only the chosen icons, inline.
+ * Icons are stored by name, never as markup: a theme icon ("lock"), a WordPress core icon
+ * ("core/shield") or a symbol of the owner's own by its Unicode code ("char/2611"). The
+ * product page prints only the chosen icons, inline.
  *
  * Icon credits:
  * - zap, shield and lock: Feather (https://feathericons.com), MIT License,
@@ -216,24 +217,53 @@ function egnitech_one_trust_badge_core_icons(): array {
 }
 
 /**
- * The complete <svg> for a badge icon name, or '' when the name is not an offered icon.
+ * The symbol a "char/2611" icon name stands for, or '' when the name is not one visible symbol.
+ * An emoji can be several codes that draw as one: "char/1f468-200d-1f373".
+ */
+function egnitech_one_trust_badge_symbol( string $name ): string {
+	if ( ! preg_match( '~^char/([0-9a-f]{2,6}(?:-[0-9a-f]{2,6}){0,9})\z~', $name, $match ) ) {
+		return '';
+	}
+	$symbol = html_entity_decode( '&#x' . str_replace( '-', ';&#x', $match[1] ) . ';', ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+
+	// \X is one symbol as a reader sees it. Private-use codes (icon fonts) draw as an empty box,
+	// and U+FFFD is what a browser makes of a code that stands for nothing.
+	return preg_match( '/^(?![\p{Cc}\p{Cf}\p{Co}\p{Cs}\p{Z}\p{M}\x{FFFD}])\X\z/u', $symbol ) ? $symbol : '';
+}
+
+/**
+ * The complete markup for a badge icon name: an <svg>, or a <span> for a symbol. '' when the
+ * name is not an offered icon.
  *
- * @param string $name A theme icon ("lock") or a WordPress core icon ("core/shield").
+ * @param string $name A theme icon ("lock"), a WordPress core icon ("core/shield") or a symbol ("char/2611").
  */
 function egnitech_one_trust_badge_icon_svg( string $name ): string {
+	if ( str_starts_with( $name, 'char/' ) ) {
+		$symbol = egnitech_one_trust_badge_symbol( $name );
+		if ( '' === $symbol ) {
+			return '';
+		}
+		// U+FE0E asks phones for the plain drawing of symbols such as ☑, which they turn into colour emoji.
+		$plain = preg_match( '/^[\x{80}-\x{FFFF}]\z/u', $symbol ) ? '&#xFE0E;' : '';
+		return '<span class="trust-icon trust-icon--char" aria-hidden="true">' . esc_html( $symbol ) . $plain . '</span>';
+	}
+
 	if ( str_starts_with( $name, 'core/' ) ) {
 		$icon = WP_Icons_Registry::get_instance()->get_registered_icon( $name );
 		if ( empty( $icon['content'] ) ) {
 			return '';
 		}
 
-		// Core icons are solid shapes with no size of their own.
+		// Core icons have no size of their own. WordPress 7.2 draws them as outlines, older versions as solid shapes.
 		$svg = new WP_HTML_Tag_Processor( $icon['content'] );
 		if ( ! $svg->next_tag( 'svg' ) ) {
 			return '';
 		}
 		$svg->add_class( 'trust-icon' );
-		$svg->add_class( 'trust-icon--solid' );
+		$svg->add_class( 'trust-icon--core' );
+		if ( null === $svg->get_attribute( 'stroke' ) ) {
+			$svg->add_class( 'trust-icon--solid' );
+		}
 		$svg->set_attribute( 'width', '16' );
 		$svg->set_attribute( 'height', '16' );
 		$svg->set_attribute( 'aria-hidden', 'true' );

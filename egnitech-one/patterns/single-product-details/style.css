@@ -327,12 +327,27 @@
 	flex-shrink: 0;
 }
 
-/* WordPress's own icons are solid shapes: filled, not outlined. They are drawn smaller
-   inside their square, so they are enlarged to match, overlapping their padding so the
-   badge keeps its height. */
+/* WordPress's own icons before 7.2 are solid shapes: filled, not outlined. From 7.2 they are
+   outlines with "fill: none" written on them, so without a stroke nothing of them shows. */
 .egnitech-trust-badge .trust-icon--solid {
 	fill: currentColor;
 	stroke: none;
+}
+
+/* A symbol of the owner's own: a character, centred in the square an icon takes. */
+.egnitech-trust-badge .trust-icon--char {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 16px;
+	height: 16px;
+	font-size: 16px;
+	line-height: 1;
+}
+
+/* WordPress draws its icons smaller inside their square, so they are enlarged to match,
+   overlapping their padding so the badge keeps its height. */
+.egnitech-trust-badge .trust-icon--core {
 	width: 24px;
 	height: 24px;
 	margin: -4px;
@@ -366,8 +381,8 @@
 		0 2px 6px -1px color-mix(in srgb, var(--egnitech-badge-color, #ffd43b), transparent 30%);
 }
 
-/* Solid icons fill more of their square, so they get a smaller drawing and more padding. */
-.egnitech-trust-badges--soft .egnitech-trust-badge .trust-icon--solid {
+/* WordPress's icons, enlarged here too, with less padding so the disc stays the same size. */
+.egnitech-trust-badges--soft .egnitech-trust-badge .trust-icon--core {
 	width: 18px;
 	height: 18px;
 	padding: 4px;
