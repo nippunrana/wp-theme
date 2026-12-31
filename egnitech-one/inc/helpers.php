@@ -12,6 +12,17 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
+ * The text sizes in Theme Options, in per cent of the browser's own. Nearly every size in the theme and
+ * in theme.json is in rem, so they all follow.
+ */
+const EGNITECH_ONE_TEXT_SIZES = array(
+	'small'   => 94,
+	'normal'  => 100,
+	'large'   => 108,
+	'x-large' => 116,
+);
+
+/**
  * Get a theme option with an optional default value.
  *
  * @param string $option  Option name.
@@ -126,6 +137,7 @@ if ( ! function_exists( 'egnitech_one_prime_options' ) ) {
 				'egnitech_one_header_padding_mobile_bottom',
 				'egnitech_one_logo_width_desktop',
 				'egnitech_one_logo_width_mobile',
+				'egnitech_one_text_size',
 				'egnitech_one_dark_logo_url',
 				'egnitech_one_scroll_to_top',
 				'egnitech_one_reading_progress',

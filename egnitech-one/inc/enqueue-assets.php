@@ -66,6 +66,12 @@ if ( ! function_exists( 'egnitech_one_enqueue_styles' ) ) {
 			);
 		}
 
+		// Text size. In per cent, so that a visitor's own browser setting still counts.
+		$text_size = EGNITECH_ONE_TEXT_SIZES[ egnitech_one_get_option( 'egnitech_one_text_size', 'normal' ) ] ?? 100;
+		if ( 100 !== $text_size ) {
+			$custom_css .= " html { font-size: {$text_size}%; }";
+		}
+
 		wp_add_inline_style( 'egnitech-one-style', $custom_css );
 
 		// The footer on every page, the shop on its own pages, the questions, the contact form and the homepage's parts on any page that holds them.

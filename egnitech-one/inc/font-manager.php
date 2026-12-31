@@ -2,11 +2,11 @@
 declare(strict_types=1);
 
 /**
- * EgniTech One — Font overview
+ * EgniTech One — Fonts
  *
- * Read-only helpers for the Typography card in Theme Options: the fonts the site
- * can use, and which of them body text and headings are set to. Nothing here
- * installs or assigns a font. Fonts are changed in the Site Editor.
+ * For the Fonts card in Theme Options: the fonts the site can use, which of them body text and headings
+ * are set to, and saving another choice. The choice lives in Global Styles, where the Site Editor keeps
+ * it too, so there is one value and no copy of it.
  *
  * @package EgniTech_One
  * @since   1.2.0
@@ -17,58 +17,22 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Get all fonts that are available for use (installed locally).
- * Merges theme-bundled fonts with any installed via the Font Library.
+ * Get all fonts the site can use now: the theme's own, and those switched on in the Site Editor.
  *
- * @return array Installed fonts list.
+ * @return array<string, array{name: string, slug: string, family: string}> By slug.
  */
 if ( ! function_exists( 'egnitech_one_get_installed_fonts' ) ) {
 	function egnitech_one_get_installed_fonts(): array {
 		$fonts = array();
-
-		// 1. Theme-bundled fonts from theme.json.
-		$theme_json_path = get_theme_file_path( 'theme.json' );
-		if ( file_exists( $theme_json_path ) ) {
-			$theme_json = json_decode( (string) file_get_contents( $theme_json_path ), true );
-			if ( is_array( $theme_json ) && isset( $theme_json['settings']['typography']['fontFamilies'] ) ) {
-				foreach ( $theme_json['settings']['typography']['fontFamilies'] as $family ) {
-					if ( isset( $family['name'] ) && isset( $family['slug'] ) ) {
-						$fonts[ $family['slug'] ] = array(
-							'name'     => $family['name'],
-							'slug'     => $family['slug'],
-							'family'   => isset( $family['fontFamily'] ) ? $family['fontFamily'] : $family['name'],
-							'source'   => 'theme',
-						);
-					}
-				}
+		foreach ( wp_get_global_settings( array( 'typography', 'fontFamilies' ) ) as $families ) {
+			foreach ( $families as $family ) {
+				$fonts[ $family['slug'] ] = array(
+					'name'   => $family['name'] ?? $family['slug'],
+					'slug'   => $family['slug'],
+					'family' => $family['fontFamily'],
+				);
 			}
 		}
-
-		// 2. Fonts installed via the WP Font Library (wp_font_family CPT).
-		$font_families = get_posts( array(
-			'post_type'      => 'wp_font_family',
-			'post_status'    => 'publish',
-			'posts_per_page' => 100,
-			'no_found_rows'  => true,
-		) );
-
-		foreach ( $font_families as $family_post ) {
-			$content = json_decode( $family_post->post_content, true );
-			if ( ! is_array( $content ) ) {
-				continue;
-			}
-			$slug = isset( $content['slug'] ) ? $content['slug'] : sanitize_title( $family_post->post_title );
-			$name = isset( $content['name'] ) ? $content['name'] : $family_post->post_title;
-			$css_family = isset( $content['fontFamily'] ) ? $content['fontFamily'] : $name;
-
-			$fonts[ $slug ] = array(
-				'name'     => $name,
-				'slug'     => $slug,
-				'family'   => $css_family,
-				'source'   => 'library',
-			);
-		}
-
 		return $fonts;
 	}
 }
@@ -126,4 +90,79 @@ if ( ! function_exists( 'egnitech_one_parse_font_preset' ) ) {
 		}
 		return '';
 	}
+}
+
+/**
+ * What the picker for a font shows as chosen.
+ *
+ * @param string $use "body" or "heading".
+ * @return string The font's slug; an empty string for headings that follow the text; "other" for
+ *                something only the Site Editor can set.
+ */
+function egnitech_one_picked_font( string $use ): string {
+	$styles = wp_get_global_styles();
+	$value  = 'heading' === $use ? $styles['elements']['heading']['typography']['fontFamily'] ?? '' : $styles['typography']['fontFamily'] ?? 'other';
+	if ( '' === $value ) {
+		return '';
+	}
+	$slug = is_string( $value ) ? egnitech_one_parse_font_preset( $value ) : '';
+	return isset( egnitech_one_get_installed_fonts()[ $slug ] ) ? $slug : 'other';
+}
+
+/**
+ * Save the fonts picked in Theme Options into Global Styles.
+ *
+ * The form sends what each picker showed when the page was opened ("body_was"), and only a picker that
+ * was changed is saved. Without that, saving a page left open would undo a font chosen in the Site
+ * Editor since.
+ *
+ * @param mixed $input The pickers, from the form.
+ * @return array{} Always empty, so that no second copy of the choice is ever kept in the options.
+ */
+function egnitech_one_save_fonts( mixed $input ): array {
+	$fonts  = egnitech_one_get_installed_fonts();
+	$input  = is_array( $input ) ? $input : array();
+	$picked = array();
+	foreach ( array( 'body', 'heading' ) as $use ) {
+		$font     = $input[ $use ] ?? null;
+		$is_known = is_string( $font ) && ( isset( $fonts[ $font ] ) || ( 'heading' === $use && '' === $font ) );
+		if ( $is_known && $font !== ( $input[ "{$use}_was" ] ?? null ) ) {
+			$picked[ $use ] = $font;
+		}
+	}
+	if ( ! $picked ) {
+		return array();
+	}
+
+	$id = egnitech_one_palette_global_styles_id(); // inc/palette/palette-admin.php
+	if ( ! $id ) {
+		add_settings_error( 'egnitech_one_options', 'fonts', __( 'The font could not be saved. Please choose it in the Site Editor.', 'egnitech-one' ) );
+		return array();
+	}
+	$content = json_decode( (string) get_post_field( 'post_content', $id, 'raw' ), true );
+	if ( ! is_array( $content ) ) {
+		$content = array( 'version' => 3, 'isGlobalStylesUserThemeJSON' => true );
+	}
+
+	if ( isset( $picked['body'] ) ) {
+		$content['styles']['typography']['fontFamily'] = 'var:preset|font-family|' . $picked['body'];
+	}
+	if ( ! empty( $picked['heading'] ) ) {
+		$content['styles']['elements']['heading']['typography']['fontFamily'] = 'var:preset|font-family|' . $picked['heading'];
+	} elseif ( isset( $picked['heading'] ) ) {
+		unset( $content['styles']['elements']['heading']['typography']['fontFamily'] );
+	}
+
+	// wp_update_post() strips slashes, so the JSON is slashed first or its escapes (\", \n) are lost.
+	wp_update_post(
+		array(
+			'ID'           => $id,
+			'post_content' => wp_slash( wp_json_encode( $content ) ),
+		)
+	);
+	wp_clean_theme_json_cache();
+
+	// Cached pages still carry the old font in their inline styles.
+	egnitech_one_purge_all_site_cache();
+	return array();
 }

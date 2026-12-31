@@ -95,6 +95,20 @@ register_setting( 'egnitech_one_options', 'egnitech_one_wide_width', [
 'sanitize_callback' => 'egnitech_one_sanitize_wide_width',
 ] );
 
+/* ----- Fonts ----- */
+// Saved in Global Styles, never here: inc/font-manager.php.
+register_setting( 'egnitech_one_options', 'egnitech_one_fonts', [
+'type'              => 'array',
+'default'           => [],
+'sanitize_callback' => 'egnitech_one_save_fonts',
+] );
+// Reader in inc/helpers.php.
+register_setting( 'egnitech_one_options', 'egnitech_one_text_size', [
+'type'              => 'string',
+'default'           => 'normal',
+'sanitize_callback' => static fn( mixed $input ): string => is_string( $input ) && isset( EGNITECH_ONE_TEXT_SIZES[ $input ] ) ? $input : 'normal',
+] );
+
 /* ----- Footer ----- */
 register_setting( 'egnitech_one_options', 'egnitech_one_footer_copyright', [
 'type'              => 'string',

@@ -162,12 +162,26 @@ function egnitech_one_render_colours_section(): void {
 	egnitech_one_setting(
 		array(
 			'id'    => 'setting-fonts',
-			'title' => __( 'Fonts in use', 'egnitech-one' ),
-			'help'  => __( 'Fonts are chosen and added in the Site Editor.', 'egnitech-one' ),
+			'title' => __( 'Text and heading fonts', 'egnitech-one' ),
+			'help'  => __( 'The same choice as in the Site Editor: change it in either place. More fonts can be added there.', 'egnitech-one' ),
 			'words' => __( 'typography typeface letters text style heading font body font', 'egnitech-one' ),
 			'wide'  => true,
 		),
-		'egnitech_one_render_fonts_in_use'
+		'egnitech_one_render_font_pickers'
+	);
+	egnitech_one_select_setting(
+		'egnitech_one_text_size',
+		array(
+			'small'   => __( 'Small', 'egnitech-one' ),
+			'normal'  => __( 'Normal', 'egnitech-one' ),
+			'large'   => __( 'Large', 'egnitech-one' ),
+			'x-large' => __( 'Extra large', 'egnitech-one' ),
+		),
+		array(
+			'title' => __( 'Text size', 'egnitech-one' ),
+			'help'  => __( 'Makes all text on the site smaller or larger, headings and prices too. Sizes chosen in the Site Editor grow and shrink with it, but the Site Editor itself always shows Normal.', 'egnitech-one' ),
+			'words' => __( 'font size bigger smaller letters typography zoom readable', 'egnitech-one' ),
+		)
 	);
 	egnitech_one_card_end();
 }
@@ -211,22 +225,35 @@ function egnitech_one_render_colours_in_use(): void {
 }
 
 /**
- * The heading and body fonts, each in its own letters, and the way to change them.
+ * The pickers for the text and the heading font, each with a sample (assets/js/admin-options-fields.js
+ * keeps it in step), and the way to more fonts. Saved by egnitech_one_save_fonts().
  */
-function egnitech_one_render_fonts_in_use(): void {
-	$fonts = egnitech_one_fonts_in_use();
+function egnitech_one_render_font_pickers(): void {
+	$fonts  = egnitech_one_get_installed_fonts();
+	$in_use = egnitech_one_fonts_in_use();
 	?>
 	<div class="egnitech-fonts">
-		<div class="egnitech-font">
-			<span class="egnitech-font__use"><?php esc_html_e( 'Headings', 'egnitech-one' ); ?></span>
-			<span class="egnitech-font__sample egnitech-font__sample--heading" style="font-family: <?php echo esc_attr( $fonts['heading']['family'] ); ?>"><?php echo esc_html( $fonts['heading']['name'] ); ?></span>
-		</div>
-		<div class="egnitech-font">
-			<span class="egnitech-font__use"><?php esc_html_e( 'Text', 'egnitech-one' ); ?></span>
-			<span class="egnitech-font__sample" style="font-family: <?php echo esc_attr( $fonts['body']['family'] ); ?>"><?php echo esc_html( $fonts['body']['name'] ); ?></span>
-		</div>
+		<?php foreach ( array( 'body' => __( 'Text', 'egnitech-one' ), 'heading' => __( 'Headings', 'egnitech-one' ) ) as $use => $label ) : ?>
+			<?php $picked = egnitech_one_picked_font( $use ); ?>
+			<div class="egnitech-font">
+				<label class="egnitech-font__use" for="egnitech-font-<?php echo esc_attr( $use ); ?>"><?php echo esc_html( $label ); ?></label>
+				<select class="egnitech-input" id="egnitech-font-<?php echo esc_attr( $use ); ?>" name="egnitech_one_fonts[<?php echo esc_attr( $use ); ?>]">
+					<?php if ( 'heading' === $use ) : ?>
+						<option value="" <?php selected( '', $picked ); ?>><?php esc_html_e( 'Same as the text', 'egnitech-one' ); ?></option>
+					<?php endif; ?>
+					<?php if ( 'other' === $picked ) : ?>
+						<option value="other" selected><?php esc_html_e( 'Set in the Site Editor', 'egnitech-one' ); ?></option>
+					<?php endif; ?>
+					<?php foreach ( $fonts as $slug => $font ) : ?>
+						<option value="<?php echo esc_attr( $slug ); ?>" data-family="<?php echo esc_attr( $font['family'] ); ?>" <?php selected( $slug, $picked ); ?>><?php echo esc_html( $font['name'] ); ?></option>
+					<?php endforeach; ?>
+				</select>
+				<input type="hidden" name="egnitech_one_fonts[<?php echo esc_attr( $use ); ?>_was]" value="<?php echo esc_attr( $picked ); ?>" />
+				<span class="egnitech-font__sample egnitech-font__sample--<?php echo esc_attr( $use ); ?>" style="font-family: <?php echo esc_attr( $in_use[ $use ]['family'] ); ?>"><?php esc_html_e( 'Made to be easy to read, from ₹1,299', 'egnitech-one' ); ?></span>
+			</div>
+		<?php endforeach; ?>
 	</div>
-	<a class="egnitech-btn" href="<?php echo esc_url( admin_url( 'site-editor.php?p=%2Fstyles&section=%2Ftypography' ) ); ?>"><?php esc_html_e( 'Change fonts in the Site Editor', 'egnitech-one' ); ?></a>
+	<a class="egnitech-btn" href="<?php echo esc_url( admin_url( 'site-editor.php?p=%2Fstyles&section=%2Ftypography' ) ); ?>"><?php esc_html_e( 'Add fonts in the Site Editor', 'egnitech-one' ); ?></a>
 	<?php
 }
 

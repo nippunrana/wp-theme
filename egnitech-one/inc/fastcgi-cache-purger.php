@@ -315,6 +315,10 @@ add_action( 'add_option_egnitech_one_dark_mode_enabled', 'egnitech_one_purge_cac
 add_action( 'update_option_site_icon', 'egnitech_one_purge_all_site_cache', 10, 0 );
 add_action( 'add_option_site_icon', 'egnitech_one_purge_all_site_cache', 10, 0 );
 
+// Every page prints the text size.
+add_action( 'update_option_egnitech_one_text_size', 'egnitech_one_purge_all_site_cache', 10, 0 );
+add_action( 'add_option_egnitech_one_text_size', 'egnitech_one_purge_all_site_cache', 10, 0 );
+
 /**
  * Format bytes into human readable size.
  *

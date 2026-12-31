@@ -405,6 +405,7 @@
 
 .egnitech-font {
 	display: grid;
+	align-content: start;
 	gap: 6px;
 	padding: 14px 16px;
 	border: 1px solid var(--egnitech-border);

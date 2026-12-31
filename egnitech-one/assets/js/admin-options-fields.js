@@ -1,8 +1,8 @@
 /**
- * EgniTech One — the Theme Options fields that need a script: the logo pickers, the sliders, the
- * addresses that get contact messages, the suggested promises, the code snippets, the ad platforms and
- * the page cache buttons. The favicon and the palettes have scripts of their own (admin-favicon.js,
- * admin-palettes.js).
+ * EgniTech One — the Theme Options fields that need a script: the logo pickers, the font samples, the
+ * sliders, the addresses that get contact messages, the suggested promises, the code snippets, the ad
+ * platforms and the page cache buttons. The favicon and the palettes have scripts of their own
+ * (admin-favicon.js, admin-palettes.js).
  */
 ( () => {
 	'use strict';
@@ -43,6 +43,14 @@
 	logoPicker( { select: 'egnitech_select_light_logo', remove: 'egnitech_remove_light_logo', field: 'egnitech_one_light_logo_id', preview: 'egnitech-light-logo-preview', title: i18n.selectLogo, saves: 'id' } );
 	logoPicker( { select: 'egnitech_select_logo', remove: 'egnitech_remove_logo', field: 'egnitech_one_dark_logo_url', preview: 'egnitech-dark-logo-preview', title: i18n.selectDarkLogo, saves: 'url' } );
 	logoPicker( { select: 'egnitech_select_footer_logo', remove: 'egnitech_remove_footer_logo', field: 'egnitech-store-logo', preview: 'egnitech-footer-logo-preview', title: i18n.footerLogo, saves: 'id' } );
+
+	/* ----- Fonts: a sample under each picker ----- */
+
+	const fontOf = ( use ) => byId( `egnitech-font-${ use }` ).selectedOptions[ 0 ].dataset.family;
+	document.querySelector( '.egnitech-fonts' ).addEventListener( 'change', () => {
+		document.querySelector( '.egnitech-font__sample--body' ).style.fontFamily = fontOf( 'body' ) || '';
+		document.querySelector( '.egnitech-font__sample--heading' ).style.fontFamily = fontOf( 'heading' ) || fontOf( 'body' ) || '';
+	} );
 
 	/* ----- Sliders: the value beside them ----- */
 
