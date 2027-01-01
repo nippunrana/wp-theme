@@ -453,6 +453,15 @@ register_setting( 'egnitech_one_options', EGNITECH_ONE_TRUST_BADGE_STYLE_OPTION,
 'default'           => EGNITECH_ONE_TRUST_BADGE_STYLE,
 'sanitize_callback' => 'egnitech_one_sanitize_trust_badge_style',
 ] );
+// The choices are in inc/helpers.php, the reader in inc/enqueue-assets.php.
+foreach ( [ 'egnitech_one_woocommerce_title_size', 'egnitech_one_woocommerce_price_size' ] as $size_option ) {
+register_setting( 'egnitech_one_options', $size_option, [
+'type'              => 'string',
+'default'           => 'normal',
+'sanitize_callback' => static fn( mixed $input ): string => is_string( $input ) && isset( EGNITECH_ONE_PRODUCT_SIZES[ $input ] ) ? $input : 'normal',
+] );
+}
+
 // Featured reviews: sanitizers and defaults in inc/woocommerce-featured-reviews.php, the card in
 // inc/woocommerce-featured-reviews-admin.php.
 register_setting( 'egnitech_one_options', EGNITECH_ONE_FEATURED_REVIEWS_HEADING_OPTION, [

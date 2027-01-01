@@ -48,6 +48,33 @@ function egnitech_one_render_shop_section(): void {
 	);
 	egnitech_one_card_end();
 
+	$sizes = array(
+		'small'   => __( 'Small', 'egnitech-one' ),
+		'normal'  => __( 'Normal', 'egnitech-one' ),
+		'large'   => __( 'Large', 'egnitech-one' ),
+		'x-large' => __( 'Extra large', 'egnitech-one' ),
+	);
+	egnitech_one_card_start( __( 'Title and price', 'egnitech-one' ), __( 'On every product page. Both also grow and shrink with Text size, under Colours & fonts.', 'egnitech-one' ) );
+	egnitech_one_select_setting(
+		'egnitech_one_woocommerce_title_size',
+		$sizes,
+		array(
+			'title' => __( 'Product title size', 'egnitech-one' ),
+			'help'  => __( 'The product\'s name beside or below its pictures. A little larger on computers than on phones.', 'egnitech-one' ),
+			'words' => __( 'product name heading font size bigger smaller', 'egnitech-one' ),
+		)
+	);
+	egnitech_one_select_setting(
+		'egnitech_one_woocommerce_price_size',
+		$sizes,
+		array(
+			'title' => __( 'Price size', 'egnitech-one' ),
+			'help'  => __( 'The price, the old price and the discount beside them. The same on every device.', 'egnitech-one' ),
+			'words' => __( 'product price sale price discount font size bigger smaller', 'egnitech-one' ),
+		)
+	);
+	egnitech_one_card_end();
+
 	egnitech_one_card_start( __( 'Product pictures', 'egnitech-one' ) );
 	egnitech_one_choice_setting(
 		'egnitech_one_woocommerce_gallery_layout',

@@ -22,6 +22,14 @@ const EGNITECH_ONE_TEXT_SIZES = array(
 	'x-large' => 116,
 );
 
+/** The sizes of the product title and the price in Theme Options, as a factor of their normal size. */
+const EGNITECH_ONE_PRODUCT_SIZES = array(
+	'small'   => 0.85,
+	'normal'  => 1,
+	'large'   => 1.2,
+	'x-large' => 1.4,
+);
+
 /** The gaps between words in Theme Options, added to the font's own. "auto" suits the font. */
 const EGNITECH_ONE_WORD_GAPS = array(
 	'auto'   => '',
@@ -186,6 +194,8 @@ if ( ! function_exists( 'egnitech_one_prime_options' ) ) {
 				'egnitech_one_woocommerce_buy_now',
 				'egnitech_one_woocommerce_buy_now_behaviour',
 				'egnitech_one_woocommerce_trust_badge_style',
+				'egnitech_one_woocommerce_title_size',
+				'egnitech_one_woocommerce_price_size',
 				'egnitech_one_woocommerce_featured_reviews',
 				'egnitech_one_woocommerce_featured_reviews_heading',
 				'egnitech_one_woocommerce_featured_reviews_desktop',

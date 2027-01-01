@@ -321,6 +321,12 @@ add_action( 'add_option_egnitech_one_text_size', 'egnitech_one_purge_all_site_ca
 add_action( 'update_option_egnitech_one_word_gap', 'egnitech_one_purge_all_site_cache', 10, 0 );
 add_action( 'add_option_egnitech_one_word_gap', 'egnitech_one_purge_all_site_cache', 10, 0 );
 
+// Every product page prints the sizes of its title and price.
+add_action( 'update_option_egnitech_one_woocommerce_title_size', 'egnitech_one_purge_all_site_cache', 10, 0 );
+add_action( 'add_option_egnitech_one_woocommerce_title_size', 'egnitech_one_purge_all_site_cache', 10, 0 );
+add_action( 'update_option_egnitech_one_woocommerce_price_size', 'egnitech_one_purge_all_site_cache', 10, 0 );
+add_action( 'add_option_egnitech_one_woocommerce_price_size', 'egnitech_one_purge_all_site_cache', 10, 0 );
+
 /**
  * Format bytes into human readable size.
  *

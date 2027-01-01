@@ -142,6 +142,12 @@ if ( ! function_exists( 'egnitech_one_enqueue_styles' ) ) {
 		if ( function_exists( 'is_product' ) && is_product() ) {
 			// Registered, with its address and version, in inc/theme-setup.php.
 			wp_enqueue_style( 'egnitech-one-single-product-details' );
+			foreach ( array( 'title', 'price' ) as $part ) {
+				$size = EGNITECH_ONE_PRODUCT_SIZES[ egnitech_one_get_option( "egnitech_one_woocommerce_{$part}_size", 'normal' ) ] ?? 1;
+				if ( 1 !== $size ) {
+					wp_add_inline_style( 'egnitech-one-single-product-details', ".egnitech-product-info-column { --egnitech-{$part}-size: {$size}; }" );
+				}
+			}
 
 			// Sticky Buy Now bar below 992px; the script builds it from the add-to-cart form.
 			$sticky_buy_path = 'patterns/single-product-details/sticky-buy-now';

@@ -61,9 +61,9 @@
 
 
 /* Info Column Details */
-/* Fixed sizes, not fluid ones: the price reads the same on every device, the title steps up once on desktop. */
+/* Not fluid: the price reads the same on every device, the title steps up once on desktop. Theme Options sets the factors. */
 .egnitech-product-info-column .wp-block-post-title {
-	font-size: 1.25rem;
+	font-size: calc(1.25rem * var(--egnitech-title-size, 1));
 	font-weight: 400;
 	line-height: 1.45;
 	letter-spacing: normal;
@@ -73,7 +73,7 @@
 
 @media (min-width: 992px) {
 	.egnitech-product-info-column .wp-block-post-title {
-		font-size: 1.75rem;
+		font-size: calc(1.75rem * var(--egnitech-title-size, 1));
 	}
 }
 
@@ -99,7 +99,7 @@
 	align-items: baseline;
 	gap: 0 12px;
 	margin-bottom: var(--wp--preset--spacing--30);
-	font-size: 1.75rem;
+	font-size: calc(1.75rem * var(--egnitech-price-size, 1));
 	font-weight: 700;
 	line-height: 1.2;
 	color: var(--wp--preset--color--contrast);

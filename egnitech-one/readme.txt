@@ -31,6 +31,7 @@ EgniTech One is a modern, performance-first WordPress block theme designed for s
 = 1.9.0 =
 * Choose the font for text and for headings in Theme Options > Colours & fonts, or in the Site Editor: Figtree, Geist, Plus Jakarta Sans and Inter. Visitors download only the ones your site uses
 * Text size, in the same place, makes all text on the site smaller or larger. Line height, letter spacing and the gaps between words can be changed there too
+* Product title size and Price size, in Theme Options > Shop & product page
 * Letter spacing is normal now, and words in Plus Jakarta Sans stand slightly further apart
 * Plus Jakarta Sans is the new default. A site that chose a font in the Site Editor keeps it
 * The font file is 21 KB instead of 344 KB. The fonts hold Latin letters in weights 400 to 800
