@@ -36,6 +36,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 /** Most badges a product can have. Enforced on save, not only in the admin screen. */
 const EGNITECH_ONE_TRUST_BADGE_LIMIT = 10;
 
+/** Most badges a product can show in the cart drawer, chosen with each badge's star. Enforced on save too. */
+const EGNITECH_ONE_TRUST_BADGE_STAR_LIMIT = 4;
+
 /** Icon for a new badge, and for a stored icon that is no longer offered. */
 const EGNITECH_ONE_TRUST_BADGE_ICON = 'circle-check';
 
@@ -138,7 +141,7 @@ function egnitech_one_trust_badge_colors(): array {
 
 /**
  * The badge styles offered in Theme Options and per product. Each is a class on the badge
- * strip, styled in patterns/single-product-details/style.css.
+ * strip, styled in assets/css/trust-badges.css.
  *
  * @return array<string, array{label: string, description: string}>
  */
@@ -284,10 +287,11 @@ function egnitech_one_trust_badge_icon_svg( string $name ): string {
 /**
  * Cleans a badge list before it is stored (the meta's sanitize callback) and when it is read.
  * Drops badges without text, replaces an icon that is not offered, empties a colour that is
- * not offered (the badge then takes its position's colour), keeps at most the limit.
+ * not offered (the badge then takes its position's colour), keeps at most the limit, and keeps
+ * the star on at most the first EGNITECH_ONE_TRUST_BADGE_STAR_LIMIT starred badges.
  *
- * @param mixed $badges Raw list: array of array{text, icon, color, active}.
- * @return list<array{text: string, icon: string, color: string, active: bool}>
+ * @param mixed $badges Raw list: array of array{text, icon, color, active, starred}.
+ * @return list<array{text: string, icon: string, color: string, active: bool, starred: bool}>
  */
 function egnitech_one_sanitize_trust_badges( mixed $badges ): array {
 	if ( ! is_array( $badges ) ) {
@@ -295,6 +299,7 @@ function egnitech_one_sanitize_trust_badges( mixed $badges ): array {
 	}
 
 	$clean = array();
+	$stars = 0;
 	foreach ( $badges as $badge ) {
 		if ( ! is_array( $badge ) ) {
 			continue;
@@ -315,11 +320,15 @@ function egnitech_one_sanitize_trust_badges( mixed $badges ): array {
 			$color = '';
 		}
 
+		$starred = ! empty( $badge['starred'] ) && $stars < EGNITECH_ONE_TRUST_BADGE_STAR_LIMIT;
+		$stars  += (int) $starred;
+
 		$clean[] = array(
-			'text'   => $text,
-			'icon'   => $icon,
-			'color'  => $color,
-			'active' => ! empty( $badge['active'] ),
+			'text'    => $text,
+			'icon'    => $icon,
+			'color'   => $color,
+			'active'  => ! empty( $badge['active'] ),
+			'starred' => $starred,
 		);
 
 		if ( count( $clean ) === EGNITECH_ONE_TRUST_BADGE_LIMIT ) {
@@ -360,7 +369,7 @@ add_action( 'init', 'egnitech_one_register_trust_badges_meta' );
  * A product whose list was never saved gets its three old fixed rows, read from their old
  * meta keys, with the default badge for each row left empty. A saved empty list means no badges.
  *
- * @return list<array{text: string, icon: string, color: string, active: bool}>
+ * @return list<array{text: string, icon: string, color: string, active: bool, starred: bool}>
  */
 function egnitech_one_get_trust_badges( int $product_id ): array {
 	if ( metadata_exists( 'post', $product_id, EGNITECH_ONE_TRUST_BADGES_META ) ) {
@@ -373,10 +382,11 @@ function egnitech_one_get_trust_badges( int $product_id ): array {
 		$icon = (string) get_post_meta( $product_id, "_egnitech_trust_badge_{$row}_icon", true );
 
 		$badges[] = array(
-			'text'   => empty( $text ) ? $default['text'] : (string) $text,
-			'icon'   => '' === egnitech_one_trust_badge_icon_svg( $icon ) ? $default['icon'] : $icon,
-			'color'  => '',
-			'active' => 'no' !== get_post_meta( $product_id, "_egnitech_trust_badge_{$row}_active", true ),
+			'text'    => empty( $text ) ? $default['text'] : (string) $text,
+			'icon'    => '' === egnitech_one_trust_badge_icon_svg( $icon ) ? $default['icon'] : $icon,
+			'color'   => '',
+			'active'  => 'no' !== get_post_meta( $product_id, "_egnitech_trust_badge_{$row}_active", true ),
+			'starred' => false,
 		);
 	}
 	return $badges;
@@ -390,16 +400,18 @@ function egnitech_one_trust_badge_pill( string $icon, string $text, string $hex 
 }
 
 /**
- * The product page's badge strip: the switched-on badges in order, or '' when there are none.
+ * A product's badge strip, or '' when it has nothing to show: every switched-on badge in order
+ * for the product page, or only the starred ones of them for the cart drawer.
  */
-function egnitech_one_render_trust_badges( int $product_id ): string {
+function egnitech_one_render_trust_badges( int $product_id, bool $for_cart = false ): string {
 	$colors = egnitech_one_trust_badge_colors();
 	$badges = '';
 	foreach ( egnitech_one_get_trust_badges( $product_id ) as $position => $badge ) {
-		if ( $badge['active'] ) {
+		if ( $badge['active'] && ( $badge['starred'] || ! $for_cart ) ) {
 			$badges .= egnitech_one_trust_badge_pill( $badge['icon'], $badge['text'], $colors[ egnitech_one_trust_badge_color( $badge['color'], $position ) ]['hex'] );
 		}
 	}
 
-	return '' === $badges ? '' : '<div class="egnitech-product-trust-badges egnitech-trust-badges--' . esc_attr( egnitech_one_trust_badge_style( $product_id ) ) . '">' . $badges . '</div>';
+	$class = $for_cart ? 'egnitech-cart-trust-badges' : 'egnitech-product-trust-badges';
+	return '' === $badges ? '' : '<div class="' . $class . ' egnitech-trust-badges--' . esc_attr( egnitech_one_trust_badge_style( $product_id ) ) . '">' . $badges . '</div>';
 }

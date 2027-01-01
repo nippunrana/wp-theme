@@ -2,6 +2,7 @@
  * Product Trust Badges meta box (product edit screen): add, remove and reorder badges, choose
  * each badge's icon and colour from shared dialogs, randomise or unify all colours, and choose
  * the product's badge style from a dialog that previews each style with this product's badges.
+ * Each badge's star, which shows it in the cart drawer, is a plain checkbox: this only counts them.
  *
  * Random colours are picked here, once, and saved. The product page never picks one: it is
  * cached whole, so a colour picked there would freeze into the cache and change on each purge.
@@ -19,6 +20,7 @@
 	const list = box.querySelector( '.egnitech-trust-badges__list' );
 	const addButton = box.querySelector( '.egnitech-trust-badges__add' );
 	const counter = box.querySelector( '.egnitech-trust-badges__count' );
+	const starCounter = box.querySelector( '.egnitech-trust-badges__stars' );
 	const template = box.querySelector( '.egnitech-trust-badges__template' );
 	const dialog = box.querySelector( '.egnitech-icon-dialog' );
 	const search = dialog.querySelector( '.egnitech-icon-dialog__search' );
@@ -35,6 +37,7 @@
 	const styleField = box.querySelector( 'input[name="egnitech_trust_badge_style"]' );
 	const styleButton = box.querySelector( '.egnitech-trust-badges__style' );
 	const limit = Number( box.dataset.limit );
+	const starLimit = Number( box.dataset.starLimit );
 	const i18n = JSON.parse( box.dataset.i18n );
 	let nextIndex = Number( box.dataset.nextIndex );
 	let editing = null; // The row whose icon the dialog is choosing.
@@ -49,7 +52,17 @@
 	const announce = ( message ) => window.wp?.a11y?.speak( message );
 	const announcePosition = ( row ) => announce( fill( i18n.moved, rows().indexOf( row ) + 1, rows().length ) );
 
-	// Counter, Add button, empty state, and the move buttons at either end.
+	// The star counter; with every star used, the other badges' stars cannot be pressed.
+	const refreshStars = () => {
+		const stars = [ ...list.querySelectorAll( '.egnitech-trust-badge-star input' ) ];
+		const used = stars.filter( ( star ) => star.checked ).length;
+		starCounter.textContent = fill( i18n.stars, used, starLimit );
+		stars.forEach( ( star ) => {
+			star.disabled = ! star.checked && used >= starLimit;
+		} );
+	};
+
+	// Counters, Add button, empty state, and the move buttons at either end.
 	const refresh = () => {
 		const all = rows();
 		counter.textContent = fill( i18n.count, all.length, limit );
@@ -59,6 +72,7 @@
 			row.querySelector( '[data-action="up"]' ).disabled = 0 === i;
 			row.querySelector( '[data-action="down"]' ).disabled = i === all.length - 1;
 		} );
+		refreshStars();
 	};
 
 	// Keeps focus on a moved row: on the same button, or its partner once the row reaches an end.
@@ -240,6 +254,13 @@
 			refresh();
 			( next?.querySelector( '[data-action="remove"]' ) || addButton ).focus();
 			announce( i18n.removed );
+		}
+	} );
+
+	list.addEventListener( 'change', ( event ) => {
+		if ( event.target.closest( '.egnitech-trust-badge-star' ) ) {
+			refreshStars();
+			announce( starCounter.textContent );
 		}
 	} );
 

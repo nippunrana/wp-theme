@@ -43,6 +43,10 @@ function egnitech_one_render_trust_badges_box( \WP_Post $post ): void {
 	/* translators: 1: number of badges, 2: most badges allowed. */
 	$count_format = __( '%1$d of %2$d badges', 'egnitech-one' );
 
+	$stars = count( array_filter( array_column( $badges, 'starred' ) ) );
+	/* translators: 1: number of starred badges, 2: most starred badges allowed. */
+	$stars_format = __( '%1$d of %2$d stars used', 'egnitech-one' );
+
 	// Strings the script needs, kept here so each is written once.
 	$i18n = array(
 		'count'      => $count_format,
@@ -59,12 +63,24 @@ function egnitech_one_render_trust_badges_box( \WP_Post $post ): void {
 		/* translators: %s: colour name. */
 		'allColor'   => __( 'Every badge is now %s.', 'egnitech-one' ),
 		'sample'     => __( 'Your badge text', 'egnitech-one' ),
+		'stars'      => $stars_format,
 		'notSymbol'  => __( 'This is not one symbol or its code. Icon font codes, pictures and SVG do not work here.', 'egnitech-one' ),
 	);
 	?>
-	<div class="egnitech-trust-badges<?php echo 0 === $count ? ' is-empty' : ''; ?>" data-limit="<?php echo (int) EGNITECH_ONE_TRUST_BADGE_LIMIT; ?>" data-next-index="<?php echo (int) $count; ?>" data-i18n="<?php echo esc_attr( (string) wp_json_encode( $i18n ) ); ?>">
+	<div class="egnitech-trust-badges<?php echo 0 === $count ? ' is-empty' : ''; ?>" data-limit="<?php echo (int) EGNITECH_ONE_TRUST_BADGE_LIMIT; ?>" data-star-limit="<?php echo (int) EGNITECH_ONE_TRUST_BADGE_STAR_LIMIT; ?>" data-next-index="<?php echo (int) $count; ?>" data-i18n="<?php echo esc_attr( (string) wp_json_encode( $i18n ) ); ?>">
 		<p class="description">
 			<?php esc_html_e( 'Shown under the Add to Cart button, in this order. Switch a badge off to hide it without deleting it. A badge left without text is removed when the product is saved.', 'egnitech-one' ); ?>
+		</p>
+		<p class="description">
+			<?php
+			echo esc_html(
+				sprintf(
+					/* translators: %d: most starred badges allowed. */
+					__( 'Star up to %d badges to show them under this product in the cart drawer. With no star, the drawer shows the short description instead.', 'egnitech-one' ),
+					EGNITECH_ONE_TRUST_BADGE_STAR_LIMIT
+				)
+			);
+			?>
 		</p>
 
 		<div class="egnitech-trust-badges__colors">
@@ -110,6 +126,7 @@ function egnitech_one_render_trust_badges_box( \WP_Post $post ): void {
 				<span class="dashicons dashicons-plus-alt2" aria-hidden="true"></span>
 				<?php esc_html_e( 'Add badge', 'egnitech-one' ); ?>
 			</button>
+			<span class="egnitech-trust-badges__stars"><?php echo esc_html( sprintf( $stars_format, $stars, EGNITECH_ONE_TRUST_BADGE_STAR_LIMIT ) ); ?></span>
 			<span class="egnitech-trust-badges__count"><?php echo esc_html( sprintf( $count_format, $count, EGNITECH_ONE_TRUST_BADGE_LIMIT ) ); ?></span>
 		</div>
 
@@ -118,10 +135,11 @@ function egnitech_one_render_trust_badges_box( \WP_Post $post ): void {
 			egnitech_one_render_trust_badge_item(
 				'__INDEX__',
 				array(
-					'text'   => '',
-					'icon'   => EGNITECH_ONE_TRUST_BADGE_ICON,
-					'color'  => '', // The script picks one when the row is added.
-					'active' => true,
+					'text'    => '',
+					'icon'    => EGNITECH_ONE_TRUST_BADGE_ICON,
+					'color'   => '', // The script picks one when the row is added.
+					'active'  => true,
+					'starred' => false,
 				)
 			);
 			?>
@@ -138,8 +156,8 @@ function egnitech_one_render_trust_badges_box( \WP_Post $post ): void {
  * Prints one badge row. Also printed once inside the <template>, with index "__INDEX__",
  * which the script replaces with a fresh number. No ids in here: clones would repeat them.
  *
- * @param string                                                         $index Position in the posted list.
- * @param array{text: string, icon: string, color: string, active: bool} $badge The badge.
+ * @param string                                                                        $index Position in the posted list.
+ * @param array{text: string, icon: string, color: string, active: bool, starred: bool} $badge The badge.
  */
 function egnitech_one_render_trust_badge_item( string $index, array $badge ): void {
 	$name  = 'egnitech_trust_badges[' . $index . ']';
@@ -167,6 +185,12 @@ function egnitech_one_render_trust_badge_item( string $index, array $badge ): vo
 		<input type="hidden" name="<?php echo esc_attr( $name ); ?>[color]" value="<?php echo esc_attr( $badge['color'] ); ?>" />
 
 		<input type="text" name="<?php echo esc_attr( $name ); ?>[text]" value="<?php echo esc_attr( $badge['text'] ); ?>" class="egnitech-trust-badge-item__text" aria-label="<?php esc_attr_e( 'Badge text', 'egnitech-one' ); ?>" placeholder="<?php esc_attr_e( 'Badge text, e.g. Free delivery', 'egnitech-one' ); ?>" />
+
+		<label class="egnitech-trust-badge-star" title="<?php esc_attr_e( 'Show in the cart drawer', 'egnitech-one' ); ?>">
+			<input type="checkbox" name="<?php echo esc_attr( $name ); ?>[starred]" value="1" <?php checked( $badge['starred'] ); ?> />
+			<svg width="20" height="20" viewBox="0 0 24 24" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><?php echo egnitech_one_trust_badge_theme_icons()['star']['svg']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- theme markup. ?></svg>
+			<span class="screen-reader-text"><?php esc_html_e( 'Show this badge in the cart drawer', 'egnitech-one' ); ?></span>
+		</label>
 
 		<button type="button" class="egnitech-trust-badge-item__tool" data-action="up" aria-label="<?php esc_attr_e( 'Move up', 'egnitech-one' ); ?>" title="<?php esc_attr_e( 'Move up', 'egnitech-one' ); ?>">
 			<span class="dashicons dashicons-arrow-up-alt2" aria-hidden="true"></span>

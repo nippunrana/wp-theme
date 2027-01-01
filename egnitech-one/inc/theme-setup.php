@@ -246,9 +246,16 @@ add_filter( 'render_block', 'egnitech_one_filter_post_meta_blocks', 10, 2 );
 if ( ! function_exists( 'egnitech_one_register_block_styles' ) ) {
 	function egnitech_one_register_block_styles(): void {
 		wp_register_style(
+			'egnitech-one-trust-badges',
+			get_template_directory_uri() . '/assets/css/trust-badges.css',
+			array(),
+			egnitech_one_asset_version( get_template_directory() . '/assets/css/trust-badges.css' )
+		);
+
+		wp_register_style(
 			'egnitech-one-single-product-details',
 			get_template_directory_uri() . '/patterns/single-product-details/style.css',
-			array(),
+			array( 'egnitech-one-trust-badges' ),
 			egnitech_one_asset_version( get_template_directory() . '/patterns/single-product-details/style.css' )
 		);
 

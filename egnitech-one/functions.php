@@ -51,6 +51,7 @@ require_once get_theme_file_path( 'inc/woocommerce-bulk-discount.php' );
 
 // 8. WooCommerce Cart Drawer Auto-Open System
 require_once get_theme_file_path( 'inc/woocommerce-cart-drawer.php' );
+require_once get_theme_file_path( 'inc/woocommerce-cart-drawer-content.php' );
 
 // 9. FastCGI Cache Purging System
 require_once get_theme_file_path( 'inc/fastcgi-cache-purger.php' );

@@ -170,6 +170,7 @@
 	opacity: 0.3;
 }
 
+.egnitech-trust-badge-star:has(input:focus-visible),
 .egnitech-trust-badge-item__icon:focus-visible,
 .egnitech-trust-badge-item__color:focus-visible,
 .egnitech-color-dialog__swatch:focus-visible,
@@ -225,7 +226,52 @@
 	transform: translateX(16px);
 }
 
-/* Empty state, Add button and counter. */
+/* Cart drawer star: the checkbox drawn as a star. Out of reach while every star is used. */
+.egnitech-trust-badge-star {
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 32px;
+	border-radius: 4px;
+	cursor: pointer;
+}
+
+.egnitech-trust-badge-star input[type="checkbox"] {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	margin: 0;
+	opacity: 0;
+	cursor: inherit;
+}
+
+.egnitech-trust-badge-star svg {
+	fill: none;
+	stroke: #646970;
+}
+
+.egnitech-trust-badge-star:hover {
+	background: #f0f0f1;
+}
+
+.egnitech-trust-badge-star input:checked + svg {
+	fill: #f0b429;
+	stroke: #996800;
+}
+
+.egnitech-trust-badge-star:has(input:disabled) {
+	background: none;
+	cursor: not-allowed;
+}
+
+.egnitech-trust-badge-star input:disabled + svg {
+	opacity: 0.3;
+}
+
+/* Empty state, Add button and counters. */
 .egnitech-trust-badges__empty {
 	display: none;
 	margin: 0;
@@ -259,8 +305,17 @@
 	line-height: 1;
 }
 
-.egnitech-trust-badges__count {
+.egnitech-trust-badges__count,
+.egnitech-trust-badges__stars {
 	color: #646970;
+}
+
+.egnitech-trust-badges__stars {
+	margin-left: auto;
+}
+
+.egnitech-trust-badges.is-empty .egnitech-trust-badges__stars {
+	display: none;
 }
 
 /* Icon, colour and style dialogs. They open in the browser's top layer, so the meta box cannot clip them. */
@@ -509,8 +564,13 @@
 		flex-wrap: wrap;
 	}
 
+	/* The text and the star share the second line. */
 	.egnitech-trust-badge-item__text {
-		flex-basis: 100%;
+		flex-basis: calc(100% - 48px);
+		order: 1;
+	}
+
+	.egnitech-trust-badge-star {
 		order: 1;
 	}
 

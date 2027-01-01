@@ -494,9 +494,9 @@ if ( ! function_exists( 'egnitech_one_admin_scripts' ) ) {
 			wp_enqueue_style( $handle, get_theme_file_uri( $file ), array(), egnitech_one_asset_version( get_theme_file_path( $file ) ) );
 		}
 
-		// The product page's stylesheet draws the Trust Badges style previews (inc/theme-setup.php).
+		// The stylesheet of the badges draws the Trust Badges style previews (inc/theme-setup.php).
 		if ( class_exists( 'WooCommerce' ) ) {
-			wp_enqueue_style( 'egnitech-one-single-product-details' );
+			wp_enqueue_style( 'egnitech-one-trust-badges' );
 		}
 
 		// In this order: the fields script tidies the snippets' field before the page script notes what is saved.
@@ -565,8 +565,8 @@ if ( ! function_exists( 'egnitech_one_trust_badges_admin_assets' ) ) {
 		wp_enqueue_style(
 			'egnitech-one-admin-trust-badges',
 			get_theme_file_uri( 'assets/css/admin-trust-badges.css' ),
-			// The product page's stylesheet draws the style picker's preview pills (inc/theme-setup.php).
-			array( 'egnitech-one-single-product-details' ),
+			// The stylesheet of the badges draws the style picker's preview pills (inc/theme-setup.php).
+			array( 'egnitech-one-trust-badges' ),
 			egnitech_one_asset_version( get_theme_file_path( 'assets/css/admin-trust-badges.css' ) )
 		);
 

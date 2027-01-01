@@ -173,7 +173,7 @@ function egnitech_one_render_badge_styles(): void {
 				<input type="radio" name="<?php echo esc_attr( EGNITECH_ONE_TRUST_BADGE_STYLE_OPTION ); ?>" value="<?php echo esc_attr( $style ); ?>" <?php checked( $style, get_option( EGNITECH_ONE_TRUST_BADGE_STYLE_OPTION ) ); ?> />
 				<span class="egnitech-choice__label"><?php echo esc_html( $details['label'] ); ?></span>
 				<span class="egnitech-choice__help"><?php echo esc_html( $details['description'] ); ?></span>
-				<?php // The pills are drawn by the product page's stylesheet, loaded on this screen (inc/enqueue-assets.php). ?>
+				<?php // The pills are drawn by assets/css/trust-badges.css, loaded on this screen (inc/enqueue-assets.php). ?>
 				<span class="egnitech-choice__badges egnitech-trust-badges--<?php echo esc_attr( $style ); ?>" aria-hidden="true"><?php echo $samples; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts. ?></span>
 			</label>
 		<?php endforeach; ?>

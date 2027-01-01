@@ -291,7 +291,7 @@
 	transform: translateY(0);
 }
 
-/* Trust Badges */
+/* Trust Badges: the strip. The pills are in assets/css/trust-badges.css, which the cart drawer uses too. */
 .egnitech-product-trust-badges {
 	display: flex;
 	flex-wrap: wrap;
@@ -300,116 +300,6 @@
 	margin: 24px 0 var(--wp--preset--spacing--40) 0;
 	border-top: 1px solid var(--wp--preset--color--border, rgba(0, 0, 0, 0.08));
 	border-bottom: 1px solid var(--wp--preset--color--border, rgba(0, 0, 0, 0.08));
-}
-
-/* Each pill's colour comes from the theme's badge palette, set inline per badge
-   (inc/woocommerce-trust-badges.php). The text and icon are a fixed near-black in light and
-   dark mode alike: every palette colour is chosen to read with it. This plain fill is also what
-   cached pages printed before badges had colours or styles show. The finishes below are chosen
-   in Theme Options, or per product. */
-.egnitech-trust-badge {
-	display: flex;
-	align-items: center;
-	gap: 8px;
-	background: var(--egnitech-badge-color, #ffd43b);
-	color: #111;
-	padding: 6px 14px;
-	border-radius: 30px;
-	font-size: 0.85rem;
-	font-weight: 600;
-}
-
-.egnitech-trust-badge .trust-icon {
-	stroke: currentColor;
-	flex-shrink: 0;
-}
-
-/* WordPress's own icons before 7.2 are solid shapes: filled, not outlined. From 7.2 they are
-   outlines with "fill: none" written on them, so without a stroke nothing of them shows. */
-.egnitech-trust-badge .trust-icon--solid {
-	fill: currentColor;
-	stroke: none;
-}
-
-/* A symbol of the owner's own: a character, centred in the square an icon takes. */
-.egnitech-trust-badge .trust-icon--char {
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	width: 16px;
-	height: 16px;
-	font-size: 20px;
-	line-height: 1;
-}
-
-/* Emoji fill their whole square, other symbols about two thirds of it. */
-.egnitech-trust-badge .trust-icon--emoji {
-	font-size: 16px;
-}
-
-/* WordPress draws its icons smaller inside their square, so they are enlarged to match,
-   overlapping their padding so the badge keeps its height. */
-.egnitech-trust-badge .trust-icon--core {
-	width: 24px;
-	height: 24px;
-	margin: -4px;
-}
-
-/* Each finish sets background-color and background-image separately. A gradient the browser
-   cannot read then drops to the plain colour instead of leaving the pill transparent. */
-
-/* Soft: a pale wash of the colour with a fine rim; the full colour sits in a glossy disc
-   behind the icon. */
-.egnitech-trust-badges--soft .egnitech-trust-badge {
-	padding: 4px 14px 4px 4px;
-	border: 1px solid color-mix(in srgb, var(--egnitech-badge-color, #ffd43b), #fff 45%);
-	background-color: color-mix(in srgb, var(--egnitech-badge-color, #ffd43b), #fff 82%);
-	box-shadow:
-		0 1px 2px rgba(0, 0, 0, 0.04),
-		0 4px 10px -4px color-mix(in srgb, var(--egnitech-badge-color, #ffd43b), transparent 40%);
-}
-
-.egnitech-trust-badges--soft .egnitech-trust-badge .trust-icon {
-	box-sizing: content-box;
-	width: 16px;
-	height: 16px;
-	margin: 0;
-	padding: 5px;
-	border-radius: 50%;
-	background-color: var(--egnitech-badge-color, #ffd43b);
-	background-image: linear-gradient(180deg, color-mix(in srgb, var(--egnitech-badge-color, #ffd43b), #fff 30%), var(--egnitech-badge-color, #ffd43b));
-	box-shadow:
-		inset 0 1px 0 rgba(255, 255, 255, 0.55),
-		0 2px 6px -1px color-mix(in srgb, var(--egnitech-badge-color, #ffd43b), transparent 30%);
-}
-
-/* WordPress's icons, enlarged here too, with less padding so the disc stays the same size. */
-.egnitech-trust-badges--soft .egnitech-trust-badge .trust-icon--core {
-	width: 20px;
-	height: 20px;
-	padding: 3px;
-}
-
-/* Glossy: full colour with a light top, a white inner highlight, a deeper rim and a shadow
-   tinted with the pill's own colour. */
-.egnitech-trust-badges--glossy .egnitech-trust-badge {
-	border: 1px solid color-mix(in srgb, var(--egnitech-badge-color, #ffd43b), #000 12%);
-	background-image: linear-gradient(180deg, color-mix(in srgb, var(--egnitech-badge-color, #ffd43b), #fff 35%) 0%, var(--egnitech-badge-color, #ffd43b) 70%);
-	box-shadow:
-		inset 0 1px 0 rgba(255, 255, 255, 0.6),
-		0 1px 2px rgba(0, 0, 0, 0.06),
-		0 4px 12px -2px color-mix(in srgb, var(--egnitech-badge-color, #ffd43b), transparent 45%);
-}
-
-/* Duotone: a diagonal blend into the next hue at the same lightness, so the black text reads
-   as well as on the plain colour, with Glossy's highlight and tinted shadow. */
-.egnitech-trust-badges--duotone .egnitech-trust-badge {
-	border: 1px solid color-mix(in srgb, var(--egnitech-badge-color, #ffd43b), #000 10%);
-	background-image: linear-gradient(120deg, var(--egnitech-badge-color, #ffd43b) 0%, oklch(from var(--egnitech-badge-color, #ffd43b) l c calc(h + 35)) 100%);
-	box-shadow:
-		inset 0 1px 0 rgba(255, 255, 255, 0.5),
-		0 1px 2px rgba(0, 0, 0, 0.06),
-		0 6px 14px -4px color-mix(in srgb, var(--egnitech-badge-color, #ffd43b), transparent 40%);
 }
 
 /* Product Meta (SKU, Tags) */
