@@ -5,7 +5,7 @@
 .wc-block-mini-cart__items .wc-block-mini-cart__products-table table.wc-block-cart-items .wc-block-cart-items__row {
 	--egnitech-cart-control: 40px;
 	grid-template-columns: 72px minmax(0, 1fr);
-	grid-template-rows: auto auto auto 1fr auto auto;
+	grid-template-rows: auto auto auto auto 1fr auto;
 	column-gap: 14px;
 	padding: 20px 0;
 
@@ -19,7 +19,7 @@
 	}
 
 	.wc-block-cart-item__image {
-		grid-area: 1 / 1 / 5 / 2;
+		grid-area: 1 / 1 / 6 / 2;
 		padding: 0;
 
 		img {
@@ -85,7 +85,7 @@
 	}
 
 	.egnitech-cart-badges {
-		grid-area: 5 / 1 / 6 / 3;
+		grid-area: 5 / 2 / 6 / 3;
 	}
 
 	.wc-block-cart-item__quantity {
@@ -213,17 +213,15 @@
 	}
 }
 
-/* A product's starred badges: a quiet panel, two to a line, with the icons in the accent colour
-   as on the homepage. */
+/* A product's starred badges, under its name: plain, with the icons in the accent colour as on
+   the homepage. Two to a line where the column has room for them, else one. */
 .egnitech-cart-trust-badges {
 	display: grid;
-	grid-template-columns: repeat(2, minmax(0, auto));
-	gap: 10px 8px;
-	margin: 14px 0 0;
-	padding: 12px;
-	border-radius: 12px;
-	background: color-mix(in oklab, var(--wp--preset--color--accent) 9%, var(--wp--preset--color--base));
-	font-size: clamp(0.75rem, 3.4vw, 0.8125rem);
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+	gap: 6px 8px;
+	margin: 8px 0 0;
+	padding: 0;
+	font-size: 0.8125rem;
 	font-weight: 500;
 	line-height: 1.35;
 	text-wrap: balance;
