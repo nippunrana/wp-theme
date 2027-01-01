@@ -185,6 +185,7 @@ if ( ! function_exists( 'egnitech_one_prime_options' ) ) {
 				'egnitech_one_journeys',
 				'egnitech_one_journeys_db',
 				'egnitech_one_woocommerce_shop_heading',
+				'egnitech_one_woocommerce_cart_discount_note',
 				'egnitech_one_woocommerce_gallery_layout',
 				'egnitech_one_woocommerce_gallery_zoom',
 				'egnitech_one_woocommerce_gallery_lightbox',

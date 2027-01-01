@@ -404,6 +404,11 @@ register_setting( 'egnitech_one_options', EGNITECH_ONE_SHOP_HEADING_OPTION, [
 	'default'           => '',
 	'sanitize_callback' => 'egnitech_one_sanitize_shop_heading',
 ] );
+register_setting( 'egnitech_one_options', EGNITECH_ONE_CART_DISCOUNT_NOTE_OPTION, [
+	'type'              => 'string',
+	'default'           => '',
+	'sanitize_callback' => 'egnitech_one_sanitize_cart_discount_note',
+] );
 register_setting( 'egnitech_one_options', 'egnitech_one_woocommerce_gallery_zoom', [
 'type'              => 'string',
 'default'           => 'yes',

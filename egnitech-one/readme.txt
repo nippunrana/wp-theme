@@ -32,7 +32,7 @@ EgniTech One is a modern, performance-first WordPress block theme designed for s
 * Choose the font for text and for headings in Theme Options > Colours & fonts, or in the Site Editor: Figtree, Geist, Plus Jakarta Sans and Inter. Visitors download only the ones your site uses
 * Text size, in the same place, makes all text on the site smaller or larger. Line height, letter spacing and the gaps between words can be changed there too
 * Product title size and Price size, in Theme Options > Shop & product page
-* Cart drawer: star up to 4 trust badges on a product to show them there in place of its short description. Under the subtotal it now says when shipping is free and when the price includes all taxes, from your WooCommerce settings
+* Cart drawer: star up to 4 trust badges on a product to show them there in place of its short description. Under the subtotal it now says when shipping is free and when the price includes all taxes, from your WooCommerce settings. The line about discounts can be your own, in Theme Options > Shop & product page
 * New products start with the trust badges COD Available, 7 Days Easy Returns and Free Delivery. Products whose badges were saved keep their own
 * Letter spacing is normal now, and words in Plus Jakarta Sans stand slightly further apart
 * Plus Jakarta Sans is the new default. A site that chose a font in the Site Editor keeps it

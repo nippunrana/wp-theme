@@ -141,6 +141,21 @@ function egnitech_one_render_shop_section(): void {
 	);
 	egnitech_one_card_end();
 
+	egnitech_one_card_start( __( 'Cart drawer', 'egnitech-one' ), __( 'The panel that opens when a shopper adds a product. What it says about shipping and tax comes from your WooCommerce settings.', 'egnitech-one' ) );
+	egnitech_one_text_setting(
+		EGNITECH_ONE_CART_DISCOUNT_NOTE_OPTION,
+		array(
+			'title' => __( 'Discount line', 'egnitech-one' ),
+			'help'  => __( 'Shown under the subtotal. Change it to your own words, or empty it to get the standard line back. It is only text and gives no discount.', 'egnitech-one' ),
+			'words' => __( 'cart offer prepaid online card upi payment discount message text subtotal coupon', 'egnitech-one' ),
+		),
+		array(
+			'value'     => egnitech_one_sanitize_cart_discount_note( get_option( EGNITECH_ONE_CART_DISCOUNT_NOTE_OPTION, '' ) ) ?: egnitech_one_default_cart_discount_note(),
+			'maxlength' => EGNITECH_ONE_CART_DISCOUNT_NOTE_LIMIT,
+		)
+	);
+	egnitech_one_card_end();
+
 	egnitech_one_card_start( __( 'Shop page', 'egnitech-one' ) );
 	egnitech_one_text_setting(
 		EGNITECH_ONE_SHOP_HEADING_OPTION,

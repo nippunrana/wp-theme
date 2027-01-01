@@ -15,6 +15,26 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/** Theme Options setting holding the shop's own words about discounts, and its length. Empty by default. */
+const EGNITECH_ONE_CART_DISCOUNT_NOTE_OPTION = 'egnitech_one_woocommerce_cart_discount_note';
+const EGNITECH_ONE_CART_DISCOUNT_NOTE_LIMIT  = 90;
+
+/**
+ * The discount line of a shop that has not written its own.
+ */
+function egnitech_one_default_cart_discount_note(): string {
+	return __( 'Any additional discount is calculated at checkout.', 'egnitech-one' );
+}
+
+/**
+ * Cleans the discount line. Runs on save and again on every read. The default line, which Theme
+ * Options shows in the field, is stored as '': it then follows the shop's coupon setting and language.
+ */
+function egnitech_one_sanitize_cart_discount_note( mixed $note ): string {
+	$note = egnitech_one_featured_review_line( $note, EGNITECH_ONE_CART_DISCOUNT_NOTE_LIMIT );
+	return egnitech_one_default_cart_discount_note() === $note ? '' : $note;
+}
+
 /**
  * Adds the theme's data to WooCommerce's cart answer.
  */
@@ -57,7 +77,8 @@ add_action( 'init', 'egnitech_one_register_cart_drawer_data' );
 
 /**
  * The two sentences under the drawer's subtotal: what the price already covers, and what is
- * still worked out at checkout. Either can be ''.
+ * still worked out at checkout. Either can be ''. The shop's own discount line, when it has one,
+ * takes the place of every mention of discounts.
  *
  * @return array{included: string, later: string}
  */
@@ -78,7 +99,19 @@ function egnitech_one_cart_cost_notes(): array {
 	$tax_included = wc_tax_enabled() && wc_prices_include_tax() && $cart->display_prices_including_tax();
 	$tax_later    = wc_tax_enabled() && ! $tax_included;
 
-	$coupons = wc_coupons_enabled();
+	$note    = egnitech_one_sanitize_cart_discount_note( egnitech_one_get_option( EGNITECH_ONE_CART_DISCOUNT_NOTE_OPTION, '' ) );
+	$coupons = '' === $note && wc_coupons_enabled();
+
+	$later = match ( true ) {
+		$shipping_later && $tax_later && $coupons => __( 'Shipping, taxes, and discounts calculated at checkout.', 'egnitech-one' ),
+		$shipping_later && $tax_later             => __( 'Shipping and taxes calculated at checkout.', 'egnitech-one' ),
+		$shipping_later && $coupons               => __( 'Shipping and discounts calculated at checkout.', 'egnitech-one' ),
+		$shipping_later                           => __( 'Shipping calculated at checkout.', 'egnitech-one' ),
+		$tax_later && $coupons                    => __( 'Taxes and discounts calculated at checkout.', 'egnitech-one' ),
+		$tax_later                                => __( 'Taxes calculated at checkout.', 'egnitech-one' ),
+		$coupons                                  => egnitech_one_default_cart_discount_note(),
+		default                                   => '',
+	};
 
 	return array(
 		'included' => match ( true ) {
@@ -87,16 +120,7 @@ function egnitech_one_cart_cost_notes(): array {
 			$tax_included                => __( 'Price includes all taxes.', 'egnitech-one' ),
 			default                      => '',
 		},
-		'later'    => match ( true ) {
-			$shipping_later && $tax_later && $coupons => __( 'Shipping, taxes, and discounts calculated at checkout.', 'egnitech-one' ),
-			$shipping_later && $tax_later             => __( 'Shipping and taxes calculated at checkout.', 'egnitech-one' ),
-			$shipping_later && $coupons               => __( 'Shipping and discounts calculated at checkout.', 'egnitech-one' ),
-			$shipping_later                           => __( 'Shipping calculated at checkout.', 'egnitech-one' ),
-			$tax_later && $coupons                    => __( 'Taxes and discounts calculated at checkout.', 'egnitech-one' ),
-			$tax_later                                => __( 'Taxes calculated at checkout.', 'egnitech-one' ),
-			$coupons                                  => __( 'Any additional discount is calculated at checkout.', 'egnitech-one' ),
-			default                                   => '',
-		},
+		'later'    => trim( $later . ' ' . $note ),
 	);
 }
 
