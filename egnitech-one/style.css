@@ -278,20 +278,6 @@ html[data-scheme="dark"] {
 	}
 }
 
-/* What the subtotal includes and what checkout adds (inc/woocommerce-cart-drawer-content.php).
-   WooCommerce hides its own sentence here on phones; this one shows everywhere. */
-.wc-block-mini-cart__footer .wc-block-mini-cart__footer-subtotal .wc-block-components-totals-item__description.egnitech-cart-costs {
-	display: block;
-}
-
-.egnitech-cart-costs > span {
-	display: block;
-}
-
-.egnitech-cart-costs__included {
-	font-weight: 600;
-}
-
 /* ─── Flexible Sticky Header ─── */
 body.has-fixed-header .wp-site-blocks>header,
 body.has-fixed-header .wp-site-blocks>.wp-block-template-part:first-child {

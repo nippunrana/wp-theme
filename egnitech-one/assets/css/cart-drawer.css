@@ -1,3 +1,51 @@
+/* The cart drawer. Three things are meant to stand out: each product's name, its price, and
+   Checkout. Everything else is smaller or greyer. Gaps are small inside a group and large between
+   groups. */
+.wc-block-mini-cart__drawer {
+	--egnitech-cart-edge: 20px;
+	--egnitech-cart-line: color-mix(in srgb, currentColor 11%, transparent);
+	--egnitech-cart-quiet: var(--wp--preset--color--secondary);
+	--egnitech-cart-saving: light-dark(#1f7a34, #7bd88f);
+}
+
+@media (min-width: 480px) {
+	.wc-block-mini-cart__drawer {
+		--egnitech-cart-edge: 24px;
+	}
+}
+
+/* Top: the title, with the number of items as a side note. */
+.wc-block-mini-cart__drawer h2.wc-block-mini-cart__title {
+	/* Takes back the room WooCommerce keeps above it for messages. */
+	margin: -16px 0 0;
+	padding: 22px calc(var(--egnitech-cart-edge) + 40px) 20px var(--egnitech-cart-edge);
+	border-bottom: 1px solid var(--egnitech-cart-line);
+	font-size: 1.25rem;
+	line-height: 1.4;
+	mask-image: none;
+}
+
+.wc-block-mini-cart__drawer .wp-block-woocommerce-mini-cart-title-items-counter-block {
+	margin-inline-start: 4px;
+	color: var(--egnitech-cart-quiet);
+	font-size: 0.875rem;
+	font-weight: 500;
+	letter-spacing: 0;
+}
+
+.wc-block-mini-cart__drawer .wc-block-components-button.wc-block-components-drawer__close {
+	inset-inline-end: var(--egnitech-cart-edge);
+	top: 24px;
+}
+
+.wc-block-mini-cart__drawer .wc-block-mini-cart__items {
+	padding: 0 var(--egnitech-cart-edge);
+}
+
+.wc-block-mini-cart__drawer table.wc-block-cart-items {
+	border-spacing: 0;
+}
+
 /* The product rows of the cart drawer: picture and name, badges, then the quantity with the
    price of the line. WooCommerce's row is a table row drawn as a grid of three cells; two
    wrappers step aside here (display: contents), so their parts can take places of their own.
@@ -7,10 +55,10 @@
 	grid-template-columns: 72px minmax(0, 1fr);
 	grid-template-rows: auto auto auto auto 1fr auto;
 	column-gap: 14px;
-	padding: 20px 0;
+	padding: 28px 0;
 
 	& + .wc-block-cart-items__row {
-		border-top: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+		border-top: 1px solid var(--egnitech-cart-line);
 	}
 
 	.wc-block-cart-item__product,
@@ -26,7 +74,7 @@
 			display: block;
 			aspect-ratio: 1;
 			object-fit: cover;
-			border-radius: 10px;
+			border-radius: 12px;
 		}
 
 		img[hidden] {
@@ -40,8 +88,9 @@
 		color: inherit;
 		font-size: 0.9375rem;
 		font-weight: 600;
-		line-height: 1.4;
+		line-height: 1.5;
 		text-decoration: none;
+		text-wrap: pretty;
 	}
 
 	a.wc-block-components-product-name:hover {
@@ -67,10 +116,10 @@
 	/* A variation's choices, and the short description of a product without badges. */
 	.wc-block-components-product-metadata {
 		grid-area: 3 / 2 / 4 / 3;
-		margin: 4px 0 0;
-		color: var(--wp--preset--color--secondary);
+		margin: 6px 0 0;
+		color: var(--egnitech-cart-quiet);
 		font-size: 0.8125rem;
-		line-height: 1.5;
+		line-height: 1.6;
 	}
 
 	.wc-block-components-product-metadata__description :is(p, ul, ol) {
@@ -91,8 +140,8 @@
 	.wc-block-cart-item__quantity {
 		grid-area: 6 / 1 / 7 / 3;
 		place-self: center start;
-		gap: 4px;
-		margin-top: 14px;
+		gap: 6px;
+		margin-top: 22px;
 		padding: 0;
 	}
 
@@ -100,8 +149,8 @@
 		/* The same place as the quantity: it takes what the three buttons and the number leave. */
 		grid-area: 6 / 1 / 7 / 3;
 		place-self: center end;
-		max-width: calc(100% - 3 * var(--egnitech-cart-control) - 46px);
-		margin-top: 14px;
+		max-width: calc(100% - 3 * var(--egnitech-cart-control) - 48px);
+		margin-top: 22px;
 	}
 
 	/* Quantity: one rounded control with buttons as large as the remove button beside it. */
@@ -111,7 +160,7 @@
 		min-width: 0;
 		height: var(--egnitech-cart-control);
 		margin: 0;
-		border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+		border: 1px solid color-mix(in srgb, currentColor 16%, transparent);
 		border-radius: 12px;
 		overflow: hidden;
 	}
@@ -156,7 +205,7 @@
 		width: var(--egnitech-cart-control);
 		height: var(--egnitech-cart-control);
 		border-radius: 12px;
-		color: var(--wp--preset--color--secondary);
+		color: var(--egnitech-cart-quiet);
 		transition: background-color 0.15s, color 0.15s;
 
 		svg {
@@ -177,12 +226,12 @@
 		flex-flow: row wrap;
 		align-items: baseline;
 		justify-content: flex-end;
-		gap: 0 7px;
-		line-height: 1.35;
+		gap: 2px 8px;
+		line-height: 1.4;
 	}
 
 	.egnitech-cart-was {
-		color: var(--wp--preset--color--secondary);
+		color: var(--egnitech-cart-quiet);
 		font-size: 0.8125rem;
 
 		&:empty {
@@ -191,7 +240,7 @@
 	}
 
 	.wc-block-cart-item__total .wc-block-components-product-price__value {
-		font-size: 1.0625rem;
+		font-size: 1.125rem;
 		font-weight: 700;
 	}
 
@@ -199,10 +248,20 @@
 		flex-basis: 100%;
 		padding: 0;
 		background: none;
-		color: light-dark(#1f7a34, #7bd88f);
+		color: var(--egnitech-cart-saving);
 		font-size: 0.8125rem;
 		font-weight: 600;
 		text-align: end;
+	}
+}
+
+/* With room for it, the quantity line stands under the name too, and the row has one left edge. */
+@media (min-width: 480px) {
+	.wc-block-mini-cart__items .wc-block-mini-cart__products-table table.wc-block-cart-items .wc-block-cart-items__row {
+		.wc-block-cart-item__quantity,
+		.wc-block-cart-item__total {
+			grid-column-start: 2;
+		}
 	}
 }
 
@@ -213,31 +272,40 @@
 	}
 }
 
-/* A product's starred badges, under its name: plain, with the icons in the accent colour as on
+/* A product's starred badges, under its name: quiet, with the icons in the accent colour as on
    the homepage. Two to a line where the column has room for them, else one. */
+.egnitech-cart-badges {
+	container-type: inline-size;
+}
+
 .egnitech-cart-trust-badges {
 	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
-	gap: 6px 8px;
-	margin: 8px 0 0;
+	gap: 10px 12px;
+	margin: 12px 0 0;
 	padding: 0;
+	color: var(--egnitech-cart-quiet);
 	font-size: 0.8125rem;
-	font-weight: 500;
-	line-height: 1.35;
-	text-wrap: balance;
+	line-height: 1.4;
 	list-style: none;
+}
+
+@container (min-width: 320px) {
+	.egnitech-cart-trust-badges {
+		/* Shares, not the texts' own widths: the columns then line up from product to product. */
+		grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr);
+	}
 }
 
 .egnitech-cart-trust-badges li {
 	display: flex;
 	align-items: center;
-	gap: 6px;
+	gap: 7px;
 }
 
 .egnitech-cart-trust-badges .trust-icon {
 	flex: none;
-	width: 17px;
-	height: 17px;
+	width: 16px;
+	height: 16px;
 	color: var(--wp--preset--color--accent);
 }
 
@@ -253,7 +321,67 @@
 	font-size: 16px;
 }
 
-/* The two buttons at the bottom, rounded like the shop's others. */
-.wc-block-mini-cart__footer .wc-block-mini-cart__footer-actions .wc-block-components-button {
-	border-radius: 12px;
+/* Bottom: what it costs, what that covers, and the way on. */
+.wc-block-mini-cart__drawer .wc-block-mini-cart__footer {
+	padding: 22px var(--egnitech-cart-edge) 24px;
+	border-top-color: var(--egnitech-cart-line);
+}
+
+.wc-block-mini-cart__footer .wc-block-components-totals-item.wc-block-mini-cart__footer-subtotal {
+	align-items: baseline;
+	margin-bottom: 20px;
+
+	.wc-block-components-totals-item__value {
+		font-size: 1.375rem;
+		font-weight: 700;
+		line-height: 1.3;
+	}
+
+	/* WooCommerce hides its own sentence here on phones; this one shows everywhere. */
+	.wc-block-components-totals-item__description.egnitech-cart-costs {
+		display: grid;
+		gap: 4px;
+		margin-top: 8px;
+		color: var(--egnitech-cart-quiet);
+		font-size: 0.8125rem;
+		line-height: 1.5;
+	}
+}
+
+.egnitech-cart-costs > :empty {
+	display: none;
+}
+
+.egnitech-cart-costs__included {
+	color: var(--egnitech-cart-saving);
+	font-weight: 600;
+	text-wrap: balance;
+}
+
+/* Checkout is the wider of the two buttons, and the cart page a quiet second choice. */
+.wc-block-mini-cart__drawer .wc-block-mini-cart__footer .wc-block-mini-cart__footer-actions {
+	flex-flow: row nowrap;
+	gap: 12px;
+
+	.wc-block-components-button {
+		box-sizing: border-box;
+		flex: 1 1 0;
+		width: auto;
+		min-width: 0;
+		height: 52px;
+		min-height: 0;
+		padding: 0 12px;
+		border-radius: 12px;
+		font-size: 1rem;
+		font-weight: 600;
+	}
+
+	/* WooCommerce draws this border as a shadow, and its focus ring too, which stays. */
+	.wc-block-mini-cart__footer-cart:not(:focus) {
+		box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 24%, transparent);
+	}
+
+	.wc-block-mini-cart__footer-checkout {
+		flex-grow: 2;
+	}
 }
