@@ -54,8 +54,14 @@ function egnitech_one_register_cart_drawer_data(): void {
 			'endpoint'        => 'cart-item',
 			'namespace'       => 'egnitech-one',
 			// A variation shows the badges of its product.
-			'data_callback'   => static fn( array $cart_item ): array => array( 'badges' => egnitech_one_render_cart_trust_badges( $cart_item['product_id'] ) ),
-			'schema_callback' => static fn(): array => array( 'badges' => $text ),
+			'data_callback'   => static fn( array $cart_item ): array => array(
+				'badges' => egnitech_one_render_cart_trust_badges( $cart_item['product_id'] ),
+				'was'    => egnitech_one_cart_line_old_price( $cart_item ),
+			),
+			'schema_callback' => static fn(): array => array(
+				'badges' => $text,
+				'was'    => $text,
+			),
 			'schema_type'     => ARRAY_A,
 		)
 	);
@@ -182,12 +188,35 @@ function egnitech_one_zone_ships_free( array $methods, array $package ): bool {
 }
 
 /**
- * Gives each of the drawer's product rows one more cell, a full-width line for the badges.
- * If an update of WooCommerce changes the rows' markup, the short description simply stays.
+ * What a cart line would cost without its discount, as text, or '' when it has none. WooCommerce
+ * gives the old price of one piece only, which does not add up beside the price of two.
+ *
+ * @param array<string, mixed> $cart_item An item of WC_Cart::get_cart().
+ */
+function egnitech_one_cart_line_old_price( array $cart_item ): string {
+	$product = $cart_item['data'];
+	$regular = (float) $product->get_regular_price();
+	if ( $regular <= (float) $product->get_price() ) {
+		return '';
+	}
+
+	$line = array(
+		'qty'   => $cart_item['quantity'],
+		'price' => $regular,
+	);
+	$old = WC()->cart->display_prices_including_tax() ? wc_get_price_including_tax( $product, $line ) : wc_get_price_excluding_tax( $product, $line );
+	return html_entity_decode( wp_strip_all_tags( wc_price( $old ) ), ENT_QUOTES, 'UTF-8' );
+}
+
+/**
+ * Adds two things to each of the drawer's product rows: the badges, above WooCommerce's short
+ * description, and the line's old price beside its total. assets/css/cart-drawer.css lays the row out.
+ * If an update of WooCommerce changes the rows' markup, its own description and prices simply stay.
  */
 function egnitech_one_add_cart_drawer_badges( string $block_content ): string {
 	$badges_js = 'assets/js/cart-drawer-badges.js';
-	wp_enqueue_style( 'egnitech-one-trust-badges' );
+	$css       = 'assets/css/cart-drawer.css';
+	wp_enqueue_style( 'egnitech-one-cart-drawer', get_theme_file_uri( $css ), array(), egnitech_one_asset_version( get_theme_file_path( $css ) ) );
 	wp_enqueue_script_module(
 		'egnitech-one/cart-drawer-badges',
 		get_theme_file_uri( $badges_js ),
@@ -195,9 +224,14 @@ function egnitech_one_add_cart_drawer_badges( string $block_content ): string {
 		egnitech_one_asset_version( get_theme_file_path( $badges_js ) )
 	);
 
-	return (string) preg_replace(
-		'~</tr>(?=\s*</template>)~',
-		'<td class="egnitech-cart-badges" data-wp-watch="egnitech-one/cart-drawer::callbacks.showBadges"></td></tr>',
+	$details = '<div class="wc-block-components-product-metadata">';
+	$total   = '<div class="wc-block-cart-item__total-price-and-sale-badge-wrapper">';
+	return str_replace(
+		array( $details, $total ),
+		array(
+			'<div class="egnitech-cart-badges" data-wp-watch="egnitech-one/cart-drawer::callbacks.showBadges"></div>' . $details,
+			$total . '<del class="egnitech-cart-was notranslate" translate="no" data-wp-text="state.cartItem.extensions.egnitech-one.was"></del>',
+		),
 		$block_content
 	);
 }
