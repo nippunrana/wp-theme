@@ -199,7 +199,7 @@ function egnitech_one_render_shop_lead( WC_Product $product, string $label, bool
 		$offers .= '<li>' . sprintf( esc_html__( 'Buy %1$d, save extra %2$s%%', 'egnitech-one' ), $quantity, esc_html( (string) $percent ) ) . '</li>';
 	}
 
-	// Only badges the owner saved: a product without any would show the theme's defaults, a warranty among them.
+	// Only badges the owner saved: a product without any would show the theme's defaults, promises that another shop may not keep.
 	$points = '';
 	if ( metadata_exists( 'post', $product->get_id(), EGNITECH_ONE_TRUST_BADGES_META ) ) {
 		$badges = array_filter( egnitech_one_get_trust_badges( $product->get_id() ), static fn( array $badge ): bool => $badge['active'] );

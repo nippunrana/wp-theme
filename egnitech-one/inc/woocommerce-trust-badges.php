@@ -50,24 +50,24 @@ const EGNITECH_ONE_TRUST_BADGE_STYLE        = 'soft';
 const EGNITECH_ONE_TRUST_BADGE_STYLE_META = '_egnitech_trust_badge_style';
 
 /**
- * The three fixed rows products had before the badge list, and what each showed when its
- * fields were left empty. Used only for products whose badge list was never saved.
+ * The badges a new product starts with. Used only for products whose badge list was never
+ * saved, and keyed by the three fixed rows such a product may still have in its old meta keys.
  *
  * @return array<int, array{text: string, icon: string}>
  */
 function egnitech_one_trust_badge_defaults(): array {
 	return array(
 		1 => array(
-			'text' => __( 'Eco-Friendly UV Tech', 'egnitech-one' ),
-			'icon' => 'zap',
+			'text' => __( 'COD Available', 'egnitech-one' ),
+			'icon' => 'banknote',
 		),
 		2 => array(
-			'text' => __( '1 Year Warranty', 'egnitech-one' ),
-			'icon' => 'shield',
+			'text' => __( '7 Days Easy Returns', 'egnitech-one' ),
+			'icon' => 'rotate-ccw',
 		),
 		3 => array(
-			'text' => __( 'Secure Checkout', 'egnitech-one' ),
-			'icon' => 'lock',
+			'text' => __( 'Free Delivery', 'egnitech-one' ),
+			'icon' => 'truck',
 		),
 	);
 }
@@ -358,7 +358,7 @@ add_action( 'init', 'egnitech_one_register_trust_badges_meta' );
  * A product's badges, in display order, switched-off ones included.
  *
  * A product whose list was never saved gets its three old fixed rows, read from their old
- * meta keys with the old fallbacks, so it looks as it did. A saved empty list means no badges.
+ * meta keys, with the default badge for each row left empty. A saved empty list means no badges.
  *
  * @return list<array{text: string, icon: string, color: string, active: bool}>
  */
