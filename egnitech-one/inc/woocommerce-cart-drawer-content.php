@@ -54,7 +54,7 @@ function egnitech_one_register_cart_drawer_data(): void {
 			'endpoint'        => 'cart-item',
 			'namespace'       => 'egnitech-one',
 			// A variation shows the badges of its product.
-			'data_callback'   => static fn( array $cart_item ): array => array( 'badges' => egnitech_one_render_trust_badges( $cart_item['product_id'], true ) ),
+			'data_callback'   => static fn( array $cart_item ): array => array( 'badges' => egnitech_one_render_cart_trust_badges( $cart_item['product_id'] ) ),
 			'schema_callback' => static fn(): array => array( 'badges' => $text ),
 			'schema_type'     => ARRAY_A,
 		)
@@ -182,8 +182,8 @@ function egnitech_one_zone_ships_free( array $methods, array $package ): bool {
 }
 
 /**
- * Makes room for the badges in the drawer's product rows, above WooCommerce's short description.
- * If an update of WooCommerce renames that element, the short description simply stays.
+ * Gives each of the drawer's product rows one more cell, a full-width line for the badges.
+ * If an update of WooCommerce changes the rows' markup, the short description simply stays.
  */
 function egnitech_one_add_cart_drawer_badges( string $block_content ): string {
 	$badges_js = 'assets/js/cart-drawer-badges.js';
@@ -195,9 +195,9 @@ function egnitech_one_add_cart_drawer_badges( string $block_content ): string {
 		egnitech_one_asset_version( get_theme_file_path( $badges_js ) )
 	);
 
-	return str_replace(
-		'<div class="wc-block-components-product-metadata">',
-		'<div class="egnitech-cart-badges" data-wp-watch="egnitech-one/cart-drawer::callbacks.showBadges"></div><div class="wc-block-components-product-metadata">',
+	return (string) preg_replace(
+		'~</tr>(?=\s*</template>)~',
+		'<td class="egnitech-cart-badges" data-wp-watch="egnitech-one/cart-drawer::callbacks.showBadges"></td></tr>',
 		$block_content
 	);
 }

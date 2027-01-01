@@ -111,32 +111,60 @@
 		0 6px 14px -4px color-mix(in srgb, var(--egnitech-badge-color, #ffd43b), transparent 40%);
 }
 
-/* In the cart drawer: smaller pills, under the product's price. */
+/* In the cart drawer: no pills but a quiet panel the width of the whole row, two badges to a
+   line, with the icons in the accent colour as on the homepage. */
+/* WooCommerce's row names two columns and lets the price make two more, so -1 is not its end.
+   The containment keeps long badges from widening the price's column. */
+.egnitech-cart-badges {
+	grid-column: 1 / 5;
+	contain: inline-size;
+}
+
+.egnitech-cart-badges:empty {
+	display: none;
+}
+
 .egnitech-cart-trust-badges {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, auto));
+	gap: 10px 8px;
+	margin: 14px 0 0;
+	padding: 12px;
+	border-radius: 10px;
+	background: color-mix(in oklab, var(--wp--preset--color--accent) 9%, var(--wp--preset--color--base));
+	font-size: clamp(0.75rem, 3.4vw, 0.8125rem);
+	font-weight: 500;
+	line-height: 1.35;
+	text-wrap: balance;
+	list-style: none;
+}
+
+.egnitech-cart-trust-badges li {
 	display: flex;
-	flex-wrap: wrap;
+	align-items: center;
 	gap: 6px;
-	margin: 8px 0;
 }
 
-.egnitech-cart-trust-badges .egnitech-trust-badge {
-	gap: 6px;
-	padding: 3px 10px 3px 8px;
-	font-size: 0.75rem;
-	line-height: 1.4;
+.egnitech-cart-trust-badges .trust-icon {
+	flex: none;
+	width: 17px;
+	height: 17px;
+	color: var(--wp--preset--color--accent);
 }
 
-.egnitech-cart-trust-badges.egnitech-trust-badges--soft .egnitech-trust-badge {
-	padding: 2px 10px 2px 2px;
+.egnitech-cart-trust-badges .trust-icon--char {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 20px;
+	line-height: 1;
 }
 
-.egnitech-cart-trust-badges.egnitech-trust-badges--soft .egnitech-trust-badge .trust-icon {
-	width: 14px;
-	height: 14px;
-	padding: 4px;
+.egnitech-cart-trust-badges .trust-icon--emoji {
+	font-size: 16px;
 }
 
 /* A product with badges here does not show its short description too. */
-.egnitech-cart-badges:not(:empty) + .wc-block-components-product-metadata .wc-block-components-product-metadata__description {
+.wc-block-cart-items__row:has(.egnitech-cart-badges:not(:empty)) .wc-block-components-product-metadata__description {
 	display: none;
 }

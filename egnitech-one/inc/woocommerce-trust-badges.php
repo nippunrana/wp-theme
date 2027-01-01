@@ -400,18 +400,30 @@ function egnitech_one_trust_badge_pill( string $icon, string $text, string $hex 
 }
 
 /**
- * A product's badge strip, or '' when it has nothing to show: every switched-on badge in order
- * for the product page, or only the starred ones of them for the cart drawer.
+ * A product's badge strip for its page, every switched-on badge in order, or '' when it has none.
  */
-function egnitech_one_render_trust_badges( int $product_id, bool $for_cart = false ): string {
+function egnitech_one_render_trust_badges( int $product_id ): string {
 	$colors = egnitech_one_trust_badge_colors();
 	$badges = '';
 	foreach ( egnitech_one_get_trust_badges( $product_id ) as $position => $badge ) {
-		if ( $badge['active'] && ( $badge['starred'] || ! $for_cart ) ) {
+		if ( $badge['active'] ) {
 			$badges .= egnitech_one_trust_badge_pill( $badge['icon'], $badge['text'], $colors[ egnitech_one_trust_badge_color( $badge['color'], $position ) ]['hex'] );
 		}
 	}
 
-	$class = $for_cart ? 'egnitech-cart-trust-badges' : 'egnitech-product-trust-badges';
-	return '' === $badges ? '' : '<div class="' . $class . ' egnitech-trust-badges--' . esc_attr( egnitech_one_trust_badge_style( $product_id ) ) . '">' . $badges . '</div>';
+	return '' === $badges ? '' : '<div class="egnitech-product-trust-badges egnitech-trust-badges--' . esc_attr( egnitech_one_trust_badge_style( $product_id ) ) . '">' . $badges . '</div>';
+}
+
+/**
+ * The cart drawer's list of a product's starred badges, or '' when none is starred.
+ */
+function egnitech_one_render_cart_trust_badges( int $product_id ): string {
+	$badges = '';
+	foreach ( egnitech_one_get_trust_badges( $product_id ) as $badge ) {
+		if ( $badge['active'] && $badge['starred'] ) {
+			$badges .= '<li>' . egnitech_one_trust_badge_icon_svg( $badge['icon'] ) . '<span>' . esc_html( $badge['text'] ) . '</span></li>';
+		}
+	}
+
+	return '' === $badges ? '' : '<ul class="egnitech-cart-trust-badges" role="list">' . $badges . '</ul>';
 }
