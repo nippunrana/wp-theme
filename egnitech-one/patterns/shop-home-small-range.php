@@ -19,15 +19,3 @@ require __DIR__ . '/home-slider.php';
 <!-- wp:egnitech-one/product-range {"align":"wide"} /-->
 
 <!-- wp:egnitech-one/product-reviews {"align":"wide"} /-->
-
-<!-- wp:group {"metadata":{"name":"About the shop"},"align":"wide","className":"egnitech-home-story","layout":{"type":"default"}} -->
-<div class="wp-block-group alignwide egnitech-home-story">
-	<!-- wp:heading -->
-	<h2 class="wp-block-heading"><?php esc_html_e( 'Why the range is small', 'egnitech-one' ); ?></h2>
-	<!-- /wp:heading -->
-
-	<!-- wp:paragraph -->
-	<p><?php esc_html_e( 'Fewer products means we know each one well. If you are not sure which one fits, ask us first and buy second.', 'egnitech-one' ); ?></p>
-	<!-- /wp:paragraph -->
-</div>
-<!-- /wp:group -->

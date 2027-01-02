@@ -406,7 +406,7 @@ function egnitech_one_is_empty_shop_home(): bool {
 
 /**
  * Build the homepage from the shop's products while the page is empty. Only what the shop can vouch for:
- * the starter pattern's text about the shop is a sample, so it is left out.
+ * no sample slides.
  */
 function egnitech_one_fill_empty_shop_home( string $block_content ): string {
 	if ( ! egnitech_one_is_empty_shop_home() || post_password_required() ) {

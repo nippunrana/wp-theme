@@ -6,7 +6,8 @@ Code: `templates/shop-home-small-range.html`, `inc/shop-home.php`, `patterns/hom
 
 - **Made for a shop of 5 to 10 products**, and named so (owner's request, 31 Dec 2026). A homepage for a large catalogue is another template, **never** a switch in this one.
 - **The homepage is the page's own text**, so the owner edits the slides in the page editor. **Never** put the slides into the template: a Site Editor save would freeze it (`templates-and-patterns.md`).
-- **An empty page is not blank**: it is built from the shop's products until the owner writes something. The starter pattern's words about the shop are left out there, because they are samples and a claim about one store. So are the sample slides: with no product to show, visitors get no slider.
+- **An empty page is not blank**: it is built from the shop's products until the owner writes something. The sample slides are left out there: with no product to show, visitors get no slider.
+- **Never put ready-made words about the shop into the starter pattern.** They are a claim about one store, and a sample section went live on homegears.in unchanged (owner had it removed, 2 Jan 2027). Its `egnitech-home-story` styles stay for pages that were saved with it.
 - **Every product is on the page, not only in the slider.** Most visitors see only the first slide ([Baymard](https://baymard.com/blog/homepage-carousel)), so nothing may be reachable from a slide alone.
 
 ## Banner

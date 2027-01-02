@@ -30,6 +30,7 @@ EgniTech One is a modern, performance-first WordPress block theme designed for s
 
 = 1.10.0 =
 * New pattern "Homepage banner": one picture across the whole screen, with its own link and, if you like, a second picture for phones. New homepages start with an empty place for it, which visitors do not see
+* New homepages no longer start with the sample text "Why the range is small". Delete it in the page editor on a page that has it
 
 = 1.9.0 =
 * Choose the font for text and for headings in Theme Options > Colours & fonts, or in the Site Editor: Figtree, Geist, Plus Jakarta Sans and Inter. Visitors download only the ones your site uses
