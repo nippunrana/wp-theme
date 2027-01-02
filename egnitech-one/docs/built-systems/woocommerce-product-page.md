@@ -34,7 +34,7 @@ Code: `templates/single-product.html`, `patterns/single-product.php`, `patterns/
 - **Never size or bold the spans inside the price's `<del>` or `<ins>`.** They must inherit from the row. A rule that reached them made the old price as big as the new one while `<del>` still drew its strike line for smaller text, until 24 Nov 2026.
 - **An empty short description prints nothing.** `egnitech_one_render_product_short_description_block` stops WordPress building an excerpt out of the long description, and prints the short description with its HTML kept.
 - **The product page shows no category, and no "Description" heading above the description** (owner's decision, 1 Jan 2027). **Never** add them back to match the Specifications and Reviews headings: the description brings its own headings.
-- **The related-products section is WooCommerce's own pattern, called by slug.** If a WooCommerce update renames or drops that pattern, the section disappears with no error.
+- **The related-products section is WooCommerce's own pattern, called by slug.** If a WooCommerce update renames or drops that pattern, the section disappears with no error. The **Show related products** switch finds the section by WooCommerce's collection name, not by the pattern: if that name changes, the switch stops hiding it, also with no error. **Never** move the switch into the pattern file: a template saved in the Site Editor keeps its own copy and would ignore it.
 
 ## Trust badges
 

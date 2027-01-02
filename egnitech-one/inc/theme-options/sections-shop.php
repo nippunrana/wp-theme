@@ -141,6 +141,17 @@ function egnitech_one_render_shop_section(): void {
 	);
 	egnitech_one_card_end();
 
+	egnitech_one_card_start( __( 'Related products', 'egnitech-one' ), __( 'At the end of every product page. Visitors see a change as soon as you save it.', 'egnitech-one' ) );
+	egnitech_one_switch_setting(
+		'egnitech_one_woocommerce_related_products',
+		array(
+			'title' => __( 'Show related products', 'egnitech-one' ),
+			'help'  => __( 'Other products from the same categories or with the same tags. WooCommerce picks them.', 'egnitech-one' ),
+			'words' => __( 'similar products you may also like recommendations suggestions more products cross sell hide', 'egnitech-one' ),
+		)
+	);
+	egnitech_one_card_end();
+
 	egnitech_one_card_start( __( 'Cart drawer', 'egnitech-one' ), __( 'The panel that opens when a shopper adds a product. What it says about shipping and tax comes from your WooCommerce settings.', 'egnitech-one' ) );
 	egnitech_one_text_setting(
 		EGNITECH_ONE_CART_DISCOUNT_NOTE_OPTION,

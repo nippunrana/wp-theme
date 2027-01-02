@@ -688,6 +688,25 @@ if ( ! function_exists( 'egnitech_one_render_product_gallery_block' ) ) {
 add_filter( 'render_block', 'egnitech_one_render_product_gallery_block', 10, 2 );
 
 /**
+ * Leave the related products out of product pages when Theme Options says so. Done before the block
+ * is rendered, so its products are never looked up.
+ *
+ * @param string|null $pre_render Content to use in place of the block's own, or null.
+ * @param array       $block      Block data.
+ * @return string|null An empty string to leave the block out.
+ */
+if ( ! function_exists( 'egnitech_one_hide_related_products' ) ) {
+	function egnitech_one_hide_related_products( ?string $pre_render, array $block ): ?string {
+		if ( 'woocommerce/product-collection/related' !== ( $block['attrs']['collection'] ?? '' ) || ! is_singular( 'product' ) ) {
+			return $pre_render;
+		}
+
+		return 'yes' === egnitech_one_get_option( 'egnitech_one_woocommerce_related_products', 'yes' ) ? $pre_render : '';
+	}
+}
+add_filter( 'pre_render_block', 'egnitech_one_hide_related_products', 10, 2 );
+
+/**
  * Render the product short description block without auto-generating excerpts
  * from main content when empty, and preserving HTML tags.
  *

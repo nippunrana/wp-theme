@@ -458,6 +458,11 @@ register_setting( 'egnitech_one_options', EGNITECH_ONE_TRUST_BADGE_STYLE_OPTION,
 'default'           => EGNITECH_ONE_TRUST_BADGE_STYLE,
 'sanitize_callback' => 'egnitech_one_sanitize_trust_badge_style',
 ] );
+register_setting( 'egnitech_one_options', 'egnitech_one_woocommerce_related_products', [
+'type'              => 'string',
+'default'           => 'yes',
+'sanitize_callback' => 'sanitize_text_field',
+] );
 // The choices are in inc/helpers.php, the reader in inc/enqueue-assets.php.
 foreach ( [ 'egnitech_one_woocommerce_title_size', 'egnitech_one_woocommerce_price_size' ] as $size_option ) {
 register_setting( 'egnitech_one_options', $size_option, [

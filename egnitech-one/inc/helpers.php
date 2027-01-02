@@ -197,6 +197,7 @@ if ( ! function_exists( 'egnitech_one_prime_options' ) ) {
 				'egnitech_one_woocommerce_trust_badge_style',
 				'egnitech_one_woocommerce_title_size',
 				'egnitech_one_woocommerce_price_size',
+				'egnitech_one_woocommerce_related_products',
 				'egnitech_one_woocommerce_featured_reviews',
 				'egnitech_one_woocommerce_featured_reviews_heading',
 				'egnitech_one_woocommerce_featured_reviews_desktop',

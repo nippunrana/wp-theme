@@ -327,6 +327,10 @@ add_action( 'add_option_egnitech_one_woocommerce_title_size', 'egnitech_one_purg
 add_action( 'update_option_egnitech_one_woocommerce_price_size', 'egnitech_one_purge_all_site_cache', 10, 0 );
 add_action( 'add_option_egnitech_one_woocommerce_price_size', 'egnitech_one_purge_all_site_cache', 10, 0 );
 
+// Every product page shows or hides its related products.
+add_action( 'update_option_egnitech_one_woocommerce_related_products', 'egnitech_one_purge_all_site_cache', 10, 0 );
+add_action( 'add_option_egnitech_one_woocommerce_related_products', 'egnitech_one_purge_all_site_cache', 10, 0 );
+
 /**
  * Format bytes into human readable size.
  *
