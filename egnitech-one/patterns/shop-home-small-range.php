@@ -5,11 +5,12 @@
  * Categories: egnitech-one
  * Block Types: core/post-content
  * Post Types: page
- * Description: A slider to make your own, then your promises, every product and the latest good reviews, which fill themselves. Use it with the page template of the same name.
- * Keywords: home, homepage, shop, store, slider
+ * Description: Room for a banner and a slider to make your own, then your promises, every product and the latest good reviews, which fill themselves. Use it with the page template of the same name.
+ * Keywords: home, homepage, shop, store, slider, banner
  */
 
-// Not a wp:pattern block: WordPress would lock its slides, and the owner could not add or remove one.
+// Not wp:pattern blocks: WordPress would lock the slides, and the owner could not add or remove one.
+require __DIR__ . '/home-banner.php';
 require __DIR__ . '/home-slider.php';
 ?>
 

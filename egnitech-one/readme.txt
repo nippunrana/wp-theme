@@ -4,7 +4,7 @@ Contributors: Nippun Rana
 Requires at least: 7.0
 Tested up to: 7.0
 Requires PHP: 8.4
-Stable tag: 1.9.0
+Stable tag: 1.10.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -27,6 +27,9 @@ EgniTech One is a modern, performance-first WordPress block theme designed for s
 * Cloudflare Turnstile on the login, registration, comment, contact and My Account forms — set the keys in Theme Options
 
 == Changelog ==
+
+= 1.10.0 =
+* New pattern "Homepage banner": one picture across the whole screen, with its own link and, if you like, a second picture for phones. New homepages start with an empty place for it, which visitors do not see
 
 = 1.9.0 =
 * Choose the font for text and for headings in Theme Options > Colours & fonts, or in the Site Editor: Figtree, Geist, Plus Jakarta Sans and Inter. Visitors download only the ones your site uses

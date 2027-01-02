@@ -1,0 +1,39 @@
+/* ─── Homepage banner (patterns/home-banner.php). inc/shop-home.php makes one picture of the two. ─── */
+.egnitech-banner .wp-block-image {
+	margin: 0;
+}
+
+.egnitech-banner .wp-block-image :is(a, picture, img) {
+	display: block;
+	width: 100%;
+}
+
+.egnitech-banner .wp-block-image img {
+	height: auto;
+}
+
+/* The link fills the screen's width, so a ring around it would be cut off. */
+.egnitech-banner a:focus-visible {
+	outline-offset: -4px;
+}
+
+/* Right under the header when it opens the page. */
+.egnitech-home:has(> .entry-content > .egnitech-banner.alignfull:first-child) {
+	padding-top: 0;
+}
+
+.egnitech-banner + * {
+	margin-top: clamp(24px, 3vw, 44px);
+}
+
+/* ─── In the editor: both pictures, each under its name (inc/shop-home.php) ─── */
+.editor-styles-wrapper .egnitech-banner .wp-block-image::before {
+	display: block;
+	padding: 10px 16px;
+	color: var(--wp--preset--color--secondary);
+	font-size: var(--wp--preset--font-size--small);
+}
+
+.editor-styles-wrapper .egnitech-banner .egnitech-banner__phone {
+	max-width: 420px;
+}

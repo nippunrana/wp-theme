@@ -108,7 +108,7 @@ function egnitech_one_home_slides( bool $is_live = false ): array {
  * Which parts of the homepage this request has printed. WordPress prints the whole page before its <head>, so
  * the stylesheets and the footer can go by this, wherever the owner put the part.
  *
- * @param string $part A part to add: 'slider', 'section' or 'promises'.
+ * @param string $part A part to add: 'banner', 'slider', 'section' or 'promises'.
  * @return array<string, bool>
  */
 function egnitech_one_shop_home_parts( string $part = '' ): array {
@@ -118,6 +118,43 @@ function egnitech_one_shop_home_parts( string $part = '' ): array {
 	}
 	return $parts;
 }
+
+/**
+ * Make one picture of the banner's two, so that a phone downloads only its own. The link and the description
+ * are the main picture's. With one picture chosen, it shows on every screen; with none, visitors get nothing.
+ */
+function egnitech_one_home_banner_markup( string $block_content, array $block ): string {
+	if ( ! in_array( 'egnitech-banner', explode( ' ', $block['attrs']['className'] ?? '' ), true ) ) {
+		return $block_content;
+	}
+	if ( ! str_contains( $block_content, '<img' ) ) {
+		return '';
+	}
+	egnitech_one_shop_home_parts( 'banner' );
+
+	$phone = '#<figure\b[^>]*\begnitech-banner__phone\b.*?</figure>#s';
+	if ( substr_count( $block_content, '<img' ) > 1 && preg_match( $phone, $block_content, $figure ) ) {
+		$source = '';
+		$image  = new WP_HTML_Tag_Processor( $figure[0] );
+		if ( $image->next_tag( 'img' ) ) {
+			$id     = preg_match( '/\bwp-image-(\d+)/', (string) $image->get_attribute( 'class' ), $match ) ? (int) $match[1] : 0;
+			$size   = wp_get_attachment_image_src( $id, 'full' );
+			$source = '<source media="(max-width: 599px)" sizes="100vw" srcset="' . esc_attr( wp_get_attachment_image_srcset( $id, 'full' ) ?: (string) $image->get_attribute( 'src' ) ) . '"'
+				. ( $size ? ' width="' . (int) $size[1] . '" height="' . (int) $size[2] . '"' : '' ) . '>';
+		}
+		$block_content = str_replace( $figure[0], '', $block_content );
+		$block_content = (string) preg_replace_callback( '#<img\b[^>]*>#', static fn( array $img ): string => '<picture>' . $source . $img[0] . '</picture>', $block_content, 1 );
+	}
+
+	$tags = new WP_HTML_Tag_Processor( $block_content );
+	if ( $tags->next_tag( 'img' ) ) {
+		$tags->set_attribute( 'loading', 'eager' );
+		$tags->set_attribute( 'fetchpriority', 'high' );
+		$tags->set_attribute( 'sizes', '100vw' );
+	}
+	return $tags->get_updated_html();
+}
+add_filter( 'render_block_core/group', 'egnitech_one_home_banner_markup', 10, 2 );
 
 /**
  * Load the first slide's picture first, and the others only after the page: they are out of sight. Keep
@@ -138,7 +175,8 @@ function egnitech_one_home_slider_markup( string $block_content, array $block ):
 	while ( $tags->next_tag( 'img' ) ) {
 		$tags->set_attribute( 'loading', $is_first ? 'eager' : 'lazy' );
 		$tags->set_attribute( 'sizes', '(min-width: 900px) 680px, 100vw' );
-		if ( $is_first ) {
+		// A banner above the slider goes first.
+		if ( $is_first && ! isset( egnitech_one_shop_home_parts()['banner'] ) ) {
 			$tags->set_attribute( 'fetchpriority', 'high' );
 		}
 		$is_first = false;
@@ -408,6 +446,7 @@ function egnitech_one_page_shows_promises(): bool {
 function egnitech_one_shop_home_styles(): array {
 	$parts = egnitech_one_shop_home_parts();
 	return array(
+		'home-banner'           => isset( $parts['banner'] ),
 		'home-slider'           => isset( $parts['slider'] ),
 		'shop-home-small-range' => isset( $parts['section'] ) || is_page_template( EGNITECH_ONE_SHOP_HOME_TEMPLATE ),
 	);
@@ -420,9 +459,18 @@ function egnitech_one_shop_home_editor_styles(): void {
 	if ( ! is_admin() || ! in_array( get_current_screen()?->id, array( 'page', 'site-editor' ), true ) ) {
 		return;
 	}
-	foreach ( array( 'footer', 'shop', 'home-slider', 'shop-home-small-range' ) as $slug ) {
+	foreach ( array( 'footer', 'shop', 'home-banner', 'home-slider', 'shop-home-small-range' ) as $slug ) {
 		$file = "patterns/$slug/style.css";
 		wp_enqueue_style( "egnitech-one-$slug", get_theme_file_uri( $file ), array(), egnitech_one_asset_version( get_theme_file_path( $file ) ) );
+	}
+
+	// What each of the banner's two pictures is for.
+	$labels = array(
+		'main'  => __( 'Banner. Add its link and description to this picture.', 'egnitech-one' ),
+		'phone' => __( 'Banner for phones (optional). It uses the link and description of the picture above.', 'egnitech-one' ),
+	);
+	foreach ( $labels as $name => $label ) {
+		wp_add_inline_style( 'egnitech-one-home-banner', ".editor-styles-wrapper .egnitech-banner .egnitech-banner__$name::before { content: " . wp_json_encode( $label, JSON_UNESCAPED_UNICODE ) . '; }' );
 	}
 }
 add_action( 'enqueue_block_assets', 'egnitech_one_shop_home_editor_styles' );
